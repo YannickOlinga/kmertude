@@ -7,7 +7,7 @@ import { AdresseFields } from '../fields'
 import { EMPTY_ADRESSE, type Adresse } from '../referentiels'
 import { useEnseignant } from './useEnseignant'
 import {
-  DOCUMENT_LABEL, addZone, deleteDocument, deleteZone, downloadDocument, getCoordonnees, listMesDocuments, listZones,
+  DOCS_FACULTATIFS, DOCS_OBLIGATOIRES, DOCUMENT_LABEL, addZone, obligatoiresEnvoyes, slotDocument, deleteDocument, deleteZone, downloadDocument, getCoordonnees, listMesDocuments, listZones,
   saveCoordonnees, uploadDocument, type DocumentEnseignant, type DocumentType,
 } from '../../lib/backend'
 import { ACCEPTED_FILES, fileError, isCanonicalPhone, normalizePhone } from '../../lib/teacherApplications'
@@ -58,12 +58,12 @@ function Zones({ enseignantId }: { enseignantId: number | undefined }) {
         <div className="ed-zones">
           {zones.data?.map((z) => (
             <div key={z.id} className="ed-zone">
-              <span className="ed-zone-pin" aria-hidden="true">📍</span>
+              <span className="ed-zone-pin" aria-hidden="true"><Icon name="pin" size={18} /></span>
               <span className="ed-zone-txt">
                 <b>{z.quartier || z.commune_arrondissement || z.ville}</b>
                 <small>{[z.quartier && z.commune_arrondissement, z.ville].filter(Boolean).join(' · ')} · rayon {z.rayon_km ?? '—'} km</small>
               </span>
-              <button type="button" className="ed-x" onClick={() => remove(z.id)} aria-label="Supprimer la zone" title="Supprimer">×</button>
+              <button type="button" className="ed-x" onClick={() => remove(z.id)} aria-label="Supprimer la zone" title="Supprimer"><Icon name="trash" size={15} /></button>
             </div>
           ))}
         </div>
@@ -123,41 +123,46 @@ function MobileMoneyForm({ initial, onSaved }: { initial: Awaited<ReturnType<typ
 }
 
 const DOC_STATUS = {
-  valide: { label: 'Validé 🔒', tone: 'ok' },
+  valide: { label: 'Validé', tone: 'ok' },
   refuse: { label: 'Refusé', tone: 'er' },
-  en_attente: { label: 'En attente', tone: 'wn' },
+  en_attente: { label: 'En vérification', tone: 'wn' },
 } as const
+// Icône par type de pièce
+const DOC_ICON: Record<DocumentType, IconName> = {
+  cni: 'idcard', diplome: 'cap', justificatif_etudes: 'cap', casier_judiciaire: 'shield', cv: 'file', rib: 'money', autre: 'file',
+}
+const SLOT_ICON: Record<string, IconName> = { identite: 'idcard', etudes: 'cap' }
+const taille = (o: number) => (o > 1_000_000 ? `${(o / 1_000_000).toFixed(1).replace('.', ',')} Mo` : `${Math.max(1, Math.round(o / 1000))} Ko`)
 
 function Documents() {
   const docs = useApi(listMesDocuments)
-  const [type, setType] = useState<DocumentType>('cni')
+  const [type, setType] = useState<DocumentType>('casier_judiciaire')
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({})
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<string | null>(null)
   const input = useRef<HTMLInputElement>(null)
-  const replacing = useRef<DocumentEnseignant | null>(null)
+  const pending = useRef<{ type: DocumentType; replace: DocumentEnseignant | null; key: string }>({ type: 'cni', replace: null, key: '' })
 
-  const pick = (t: DocumentType, replace: DocumentEnseignant | null = null) => {
-    setType(t)
-    replacing.current = replace
+  const pick = (t: DocumentType, replace: DocumentEnseignant | null = null, key: string = t) => {
+    pending.current = { type: t, replace, key }
     input.current?.click()
   }
   const upload = async (file: File | undefined) => {
     if (!file) return
     const fe = fileError(file)
     if (fe) { setMsg({ error: fe }); return }
-    setBusy(true)
+    const { type: t, replace, key } = pending.current
+    setBusy(key)
     setMsg({})
     try {
-      await uploadDocument(type, file)
+      await uploadDocument(t, file)
       // Remplacement d'un document refusé : l'ancien (non validé) est supprimé
-      if (replacing.current) await deleteDocument(replacing.current.id).catch(() => null)
-      setMsg({ ok: 'Document envoyé : il sera vérifié par notre équipe.' })
+      if (replace) await deleteDocument(replace.id).catch(() => null)
+      setMsg({ ok: `${DOCUMENT_LABEL[t]} envoyé : il sera vérifié par notre équipe.` })
       await docs.reload()
     } catch (x) {
       setMsg({ error: errorMessage(x) })
     } finally {
-      setBusy(false)
-      replacing.current = null
+      setBusy(null)
       if (input.current) input.current.value = ''
     }
   }
@@ -176,40 +181,103 @@ function Documents() {
     try { await deleteDocument(d.id); await docs.reload() } catch (x) { window.alert(errorMessage(x)) }
   }
 
+  const all = docs.data ?? []
+  const fait = obligatoiresEnvoyes(all)
+  const total = DOCS_OBLIGATOIRES.length
+  // Fichiers déjà rattachés à une pièce obligatoire (affichés dans leur créneau)
+  const enCreneau = new Set(DOCS_OBLIGATOIRES.map((sl) => slotDocument(sl, all)?.id).filter(Boolean))
+  const autres = all.filter((d) => !enCreneau.has(d.id))
+
+  const actions = (d: DocumentEnseignant, key: string) => (
+    <span className="ed-doc-act">
+      <button type="button" className="ed-icon-btn" onClick={() => open(d)} title="Télécharger" aria-label={`Télécharger ${d.nom_fichier_original}`}><Icon name="download" size={16} /></button>
+      {d.statut === 'en_attente' && <button type="button" className="ed-icon-btn er" onClick={() => remove(d)} title="Supprimer" aria-label="Supprimer"><Icon name="trash" size={16} /></button>}
+      {d.statut === 'refuse' && (
+        <button type="button" className="ks-btn sm p" disabled={busy !== null} onClick={() => pick(d.type_document, d, key)}>
+          <Icon name="refresh" size={14} /> {busy === key ? 'Envoi…' : 'Remplacer'}
+        </button>
+      )}
+      {d.statut === 'valide' && <span className="ed-locked" title="Un document validé ne peut plus être modifié"><Icon name="lock" size={14} /> Verrouillé</span>}
+    </span>
+  )
+
   return (
     <>
       <input ref={input} type="file" accept={ACCEPTED_FILES} hidden onChange={(e) => upload(e.target.files?.[0])} />
       <Loadable loading={docs.loading} error={docs.error} onRetry={docs.reload}>
-        {docs.data?.map((d) => (
-          <div key={d.id} className={`ed-doc ${d.statut}`}>
-            <div className="ed-doc-top">
-              <span className="ed-doc-ico" aria-hidden="true">📄</span>
-              <span className="ed-doc-txt">
-                <b>{DOCUMENT_LABEL[d.type_document]}</b>
-                <small>{d.nom_fichier_original}</small>
-              </span>
-              <Bd s={DOC_STATUS[d.statut]} />
-            </div>
-            {d.statut === 'refuse' && d.motif_rejet && <p className="ks-err">Motif : {d.motif_rejet}</p>}
-            <div className="ks-row">
-              <button type="button" className="ks-btn sm" onClick={() => open(d)}>Télécharger</button>
-              {d.statut === 'refuse' && <button type="button" className="ks-btn sm p" disabled={busy} onClick={() => pick(d.type_document, d)}>Remplacer le fichier</button>}
-              {d.statut === 'en_attente' && <button type="button" className="ks-btn sm er" onClick={() => remove(d)}>Supprimer</button>}
-            </div>
+        <div className="ed-req-head">
+          <div>
+            <h3>Documents obligatoires</h3>
+            <p className="ks-mu ks-sm">Nécessaires pour certifier votre profil et recevoir des missions.</p>
           </div>
-        ))}
+          <span className={`ks-bd ${fait === total ? 'ok' : 'wn'}`}>{fait}/{total} envoyé{fait > 1 ? 's' : ''}</span>
+        </div>
+        <i className="cm-bar ed-req-bar"><i style={{ width: `${(fait / total) * 100}%` }} /></i>
+
+        <ul className="ed-slots">
+          {DOCS_OBLIGATOIRES.map((sl) => {
+            const d = slotDocument(sl, all)
+            const etat = !d ? 'manquant' : d.statut
+            return (
+              <li key={sl.key} className={`ed-slot ${etat}`}>
+                <span className="ed-slot-ico" aria-hidden="true"><Icon name={SLOT_ICON[sl.key] ?? 'file'} size={20} /></span>
+                <span className="ed-slot-txt">
+                  <b>{sl.label} <em className="ed-req">Obligatoire</em></b>
+                  {d ? <small><Icon name="file" size={12} /> {d.nom_fichier_original} · {taille(d.taille_octets)}</small> : <small>{sl.hint}</small>}
+                  {d?.statut === 'refuse' && d.motif_rejet && <small className="ed-motif"><Icon name="alert" size={12} /> {d.motif_rejet}</small>}
+                </span>
+                <span className="ed-slot-side">
+                  {d ? <Bd s={DOC_STATUS[d.statut]} /> : <span className="ks-bd er">Manquant</span>}
+                  {d ? actions(d, sl.key) : (
+                    <button type="button" className="ks-btn sm p" disabled={busy !== null} onClick={() => pick(sl.types[0]!, null, sl.key)}>
+                      <Icon name="upload" size={14} /> {busy === sl.key ? 'Envoi…' : 'Téléverser'}
+                    </button>
+                  )}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+
+        <div className="ed-sub">
+          <h3>Documents complémentaires <span className="ks-mu ks-sm">· facultatifs</span></h3>
+          <p className="ks-mu ks-sm">Un casier judiciaire ou un CV renforce votre profil auprès des familles.</p>
+          {autres.length > 0 && (
+            <ul className="ed-slots">
+              {autres.map((d) => (
+                <li key={d.id} className={`ed-slot ${d.statut}`}>
+                  <span className="ed-slot-ico" aria-hidden="true"><Icon name={DOC_ICON[d.type_document]} size={20} /></span>
+                  <span className="ed-slot-txt">
+                    <b>{DOCUMENT_LABEL[d.type_document]}</b>
+                    <small><Icon name="file" size={12} /> {d.nom_fichier_original} · {taille(d.taille_octets)}</small>
+                    {d.statut === 'refuse' && d.motif_rejet && <small className="ed-motif"><Icon name="alert" size={12} /> {d.motif_rejet}</small>}
+                  </span>
+                  <span className="ed-slot-side">
+                    <Bd s={DOC_STATUS[d.statut]} />
+                    {actions(d, `x${d.id}`)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="ed-add">
+            <label className="ks-f ed-add-type">
+              Type de document
+              <select value={type} onChange={(e) => setType(e.target.value as DocumentType)}>
+                {DOCS_FACULTATIFS.map((t) => <option key={t} value={t}>{DOCUMENT_LABEL[t]}</option>)}
+                <optgroup label="Pièce supplémentaire">
+                  {DOCS_OBLIGATOIRES.flatMap((sl) => sl.types).map((t) => <option key={t} value={t}>{DOCUMENT_LABEL[t]}</option>)}
+                </optgroup>
+              </select>
+            </label>
+            <button type="button" className="ks-btn ed-add-btn" disabled={busy !== null} onClick={() => pick(type, null, 'add')}>
+              <Icon name="upload" size={16} /> {busy === 'add' ? 'Envoi…' : 'Ajouter'}
+            </button>
+          </div>
+        </div>
+        <Msg {...msg} />
+        <p className="ks-mu ks-sm ks-c ed-formats">PDF, JPG ou PNG · 10 Mo maximum par fichier</p>
       </Loadable>
-      <div className="ed-sub">
-      <h3>Ajouter un document</h3>
-      <Field label="Type de document">
-        <select value={type} onChange={(e) => setType(e.target.value as DocumentType)}>
-          {(Object.keys(DOCUMENT_LABEL) as DocumentType[]).map((t) => <option key={t} value={t}>{DOCUMENT_LABEL[t]}</option>)}
-        </select>
-      </Field>
-      <Msg {...msg} />
-      <button type="button" className="ks-btn w" disabled={busy} onClick={() => pick(type)}>{busy ? 'Envoi…' : '＋ Téléverser un document'}</button>
-      <p className="ks-mu ks-sm ks-c">PDF, JPG ou PNG · 10 Mo max</p>
-      </div>
     </>
   )
 }

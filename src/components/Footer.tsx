@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import './Footer.css'
+import Logo from './Logo'
 
 const COLUMNS: { title: string; links: [string, string][] }[] = [
   {
@@ -36,7 +37,7 @@ export default function Footer() {
     <footer className="ft">
       <div className="ft-inner">
         <div className="ft-brand">
-          <Link to="/" className="ft-logo">Kmer<span>tude</span></Link>
+          <Logo tone="light" className="ft-logo" />
           <p>
             Cours particuliers à domicile et en ligne au Cameroun, avec des enseignants
             vérifiés et un suivi après chaque séance.

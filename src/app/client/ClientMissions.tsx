@@ -10,6 +10,9 @@ import {
   listCourses, listMissions, type Course,
 } from '../../lib/backend'
 import { errorMessage, useApi } from '../../lib/useApi'
+import { ApiError } from '../../lib/api'
+
+const isConflict = (x: unknown) => x instanceof ApiError && x.status === 409
 import '../space.css'
 
 const seanceStatus = (c: Course): Status => {
@@ -41,7 +44,7 @@ export default function ClientMissions() {
 
   const confirm = async (c: Course) => {
     setBusy(c.id)
-    try { await confirmerSeance(c.id); await data.reload() } catch (x) { window.alert(errorMessage(x)) } finally { setBusy(null) }
+    try { await confirmerSeance(c.id); await data.reload() } catch (x) { window.alert(errorMessage(x)); if (isConflict(x)) await data.reload() } finally { setBusy(null) }
   }
   const sendContest = async () => {
     if (!contest) return
@@ -52,7 +55,8 @@ export default function ClientMissions() {
       setContest(null)
       await data.reload()
     } catch (x) {
-      setErr(errorMessage(x))
+      // 409 : séance déjà validée ou arbitrée entre-temps → on ferme et on rafraîchit l'état
+      if (isConflict(x)) { setContest(null); window.alert(errorMessage(x)); await data.reload() } else setErr(errorMessage(x))
     } finally {
       setBusy(null)
     }
@@ -68,6 +72,7 @@ export default function ClientMissions() {
         text={nbConfirmer > 0
           ? `${nbConfirmer} séance${nbConfirmer > 1 ? 's' : ''} attend${nbConfirmer > 1 ? 'ent' : ''} votre confirmation.`
           : 'Suivez les séances, lisez les comptes rendus et échangez avec l’enseignant.'}
+        action={<Link to="/client/historique" className="ks-btn ch-hero-cta"><Icon name="list" size={16} /> Historique des séances</Link>}
       />
 
       <Loadable loading={data.loading} error={data.error} onRetry={data.reload}>
@@ -109,7 +114,7 @@ export default function ClientMissions() {
                 </div>
 
                 <button type="button" className="ks-btn cm-chat" onClick={() => setChat({ id: m.id, title: eleve || m.matiere })}>
-                  💬 Écrire à {prof?.prenom ?? 'l’enseignant'}
+                  <Icon name="chat" size={16} /> Écrire à {prof?.prenom ?? 'l’enseignant'}
                 </button>
               </div>
 
@@ -134,6 +139,7 @@ export default function ClientMissions() {
                         </div>
                       )}
                       {c.motif_contestation && <p className="ks-sm cm-contest"><b>Votre contestation :</b> {c.motif_contestation}</p>}
+                      {c.resolution_admin && <p className="ks-sm cm-contest"><b>Décision de l’équipe{c.pourcentage_facturation != null && c.pourcentage_facturation < 100 ? ` (${c.pourcentage_facturation} % retenus)` : ''} :</b> {c.resolution_admin}</p>}
                       {c.status === 'declaree' && (
                         <div className="ks-row">
                           <button type="button" className="ks-btn ok" disabled={busy === c.id} onClick={() => confirm(c)}>

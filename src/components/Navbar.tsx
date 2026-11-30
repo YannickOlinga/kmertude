@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import './navbar.css'
 import Button from './Button.tsx'
+import Logo from './Logo'
 import { HOME_BY_ROLE, useSession } from '../lib/session'
 
 export default function Navbar() {
@@ -99,13 +100,7 @@ export default function Navbar() {
 
         <nav className="navbar-main">
           <div className="navbar-logo">
-            <Link to="/" className="logo-content" style={{textDecoration: 'none'}}>
-              <h1 className="logo-title">Kmertude</h1>
-              <div className="logo-subtitle">
-                <div className="logo-icon"></div>
-                <span>soutien scolaire</span>
-              </div>
-            </Link>
+            <Logo tone="light" shadow />
           </div>
 
           <div className="navbar-menu">

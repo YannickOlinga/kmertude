@@ -1,19 +1,54 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { displayName, logout, useSession, type UserType } from '../lib/session'
+import { listConversations } from '../lib/backend'
 import { Icon, type IconName } from './icons'
+import Tour from './Tour'
+import Logo from '../components/Logo'
+import NotificationBell from './NotificationBell'
+import { NOTIF_EVENT, type AppNotification } from '../lib/notifications'
+import { restartTour } from './tourSteps'
 import './app.css'
+import './theme-v.css'
 
 const NAV: Record<UserType, [string, string, IconName][]> = {
-  famille: [['/client', 'Accueil', 'home'], ['/client/demande', 'Demande', 'plus'], ['/client/missions', 'Missions', 'book'], ['/client/factures', 'Factures', 'receipt']],
+  famille: [
+    ['/client', 'Accueil', 'home'], ['/client/demande', 'Demande', 'plus'], ['/client/missions', 'Missions', 'book'],
+    ['/client/progression', 'Progression', 'trend'], ['/client/historique', 'Historique', 'clock'], ['/messages', 'Messages', 'chat'], ['/client/factures', 'Factures', 'receipt'],
+  ],
   enseignant: [
     ['/enseignant', 'Accueil', 'home'], ['/enseignant/dossier', 'Dossier', 'folder'], ['/enseignant/propositions', 'Propositions', 'inbox'],
-    ['/enseignant/seance', 'Séance', 'pen'], ['/enseignant/gains', 'Gains', 'wallet'],
+    ['/enseignant/seance', 'Séance', 'pen'], ['/enseignant/historique', 'Historique', 'clock'], ['/messages', 'Messages', 'chat'],
+    ['/enseignant/gains', 'Gains', 'wallet'],
   ],
-  administrateur: [['/admin', 'Cockpit', 'chart'], ['/admin/demandes', 'Demandes', 'list'], ['/admin/finance', 'Finance', 'wallet']],
+  administrateur: [
+    ['/admin', 'Cockpit', 'chart'], ['/admin/statistiques', 'Statistiques', 'trend'], ['/admin/demandes', 'Demandes', 'list'], ['/admin/enseignants', 'Enseignants', 'user'],
+    ['/admin/clients', 'Clients', 'home'], ['/admin/beneficiaires', 'Élèves', 'cap'],
+    ['/admin/litiges', 'Litiges', 'flag'], ['/messages', 'Messages', 'chat'], ['/admin/finance', 'Finance', 'wallet'],
+  ],
 }
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?'
 const ROOTS = ['/client', '/enseignant', '/admin']
+
+// Nombre de messages non lus (badge du menu), rafraîchi toutes les minutes quand l'onglet est visible
+function useUnread(enabled: boolean) {
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    if (!enabled) return
+    let alive = true
+    const load = () => {
+      if (document.visibilityState !== 'visible') return
+      listConversations().then((l) => { if (alive) setN(l.reduce((s, c) => s + c.unread_count, 0)) }).catch(() => null)
+    }
+    load()
+    const t = window.setInterval(load, 60_000)
+    // Nouveau message reçu en temps réel → badge mis à jour immédiatement
+    const onNotif = (e: Event) => { if ((e as CustomEvent<AppNotification>).detail?.type === 'message') load() }
+    window.addEventListener(NOTIF_EVENT, onNotif)
+    return () => { alive = false; window.clearInterval(t); window.removeEventListener(NOTIF_EVENT, onNotif) }
+  }, [enabled])
+  return n
+}
 
 function UserBox() {
   const session = useSession()
@@ -22,7 +57,9 @@ function UserBox() {
   const name = displayName(session.user)
   return (
     <div className="ks-user">
-      <Link to="/profil" title="Mon profil">
+      <NotificationBell />
+      <button type="button" className="ks-help" title="Revoir le tutoriel" aria-label="Revoir le tutoriel" onClick={restartTour}>?</button>
+      <Link to="/profil" title="Mon profil" data-tour="profil">
         <span className="ks-avatar" aria-hidden="true">{initials(name)}</span>
         <span className="ks-uname">{name}</span>
       </Link>
@@ -38,17 +75,24 @@ function UserBox() {
 export default function AppShell({ children, wide }: { children: ReactNode; wide?: boolean }) {
   const session = useSession()
   const role = session?.user.user_type ?? 'famille'
+  const unread = useUnread(Boolean(session))
+  // Entrées secondaires : visibles dans le menu du haut, masquées dans la barre du bas sur mobile (place limitée)
+  const SECONDARY = ['/client/historique', '/enseignant/historique', '/client/factures']
   const links = NAV[role].map(([to, label, icon]) => (
-    <NavLink key={to} to={to} end={ROOTS.includes(to)} className={({ isActive }) => (isActive ? 'active' : '')}>
+    <NavLink key={to} to={to} end={ROOTS.includes(to)} data-tour={to}
+      className={({ isActive }) => [isActive ? 'active' : '', SECONDARY.includes(to) ? 'ks-nav-secondary' : ''].join(' ').trim()}>
       <Icon name={icon} />
       <span>{label}</span>
+      {to === '/messages' && unread > 0 && <i className="ks-nav-badge" aria-label={`${unread} non lus`}>{unread > 9 ? '9+' : unread}</i>}
     </NavLink>
   ))
-  const brand = <Link to="/" className="ks-brand">Kmer<span>tude</span></Link>
+  const brand = <Logo tone="dark" size="sm" className="ks-brand" />
+  const tour = session ? <Tour key={session.user.id} role={role} userId={session.user.id} /> : null
 
   if (role === 'administrateur') {
     return (
-      <div className="ks ks-admin">
+      // Back-office : même thème épuré que l'espace enseignant (theme-v.css)
+      <div className="ks ks-admin ks-v">
         <aside className="ks-side" aria-label="Back-office">
           {brand}
           <span className="ks-side-tag">Back-office</span>
@@ -56,12 +100,14 @@ export default function AppShell({ children, wide }: { children: ReactNode; wide
           <UserBox />
         </aside>
         <div className="ks-content"><main className="ks-main wide">{children}</main></div>
+        {tour}
       </div>
     )
   }
 
   return (
-    <div className="ks">
+    // Espaces famille et enseignant : thème épuré (theme-v.css), comme le back-office
+    <div className="ks ks-v">
       <header className="ks-top">
         {brand}
         <nav className="ks-tabs" aria-label="Navigation principale">{links}</nav>
@@ -69,6 +115,7 @@ export default function AppShell({ children, wide }: { children: ReactNode; wide
       </header>
       <main className={`ks-main ${wide ? 'wide' : ''}`}>{children}</main>
       <nav className="ks-bottom" aria-label="Navigation">{links}</nav>
+      {tour}
     </div>
   )
 }

@@ -5,9 +5,15 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>kmertude</title>
+    <script>
+      try { var t = localStorage.getItem('km:theme'); document.documentElement.dataset.theme = t === 'dark' || t === 'light' ? t : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch (e) {}
+    </script>
+    <!-- Affiche du hero (image LCP) : préchargée à la bonne taille -->
+    <link rel="preload" as="image" type="image/webp" href="%BASE_URL%img/hero-poster-960.webp" media="(max-width: 768px)">
+    <link rel="preload" as="image" type="image/webp" href="%BASE_URL%img/hero-poster-1920.webp" media="(min-width: 769px)">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;600&family=Montserrat:wght@500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;600&family=Montserrat:wght@500;700&family=Poppins:wght@400;500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
     <!-- Restaure le chemin encodé par 404.html (fallback SPA GitHub Pages) -->
     <script type="text/javascript">
       (function () {

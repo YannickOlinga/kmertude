@@ -1,14 +1,77 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { Field, Msg, SelectOther } from './ui'
+import { SelectOther } from './ui'
+import { Icon, type IconName } from './icons'
 import { useReferentiels } from './referentiels'
 import { HOME_BY_ROLE, login, registerEnseignant, registerFamille, useSession, type User } from '../lib/session'
 import { NIVEAUX_ETUDES, isCanonicalPhone, normalizePhone, parseFcfa } from '../lib/teacherApplications'
 import { isValidEmail } from '../lib/teacherRequests'
 import { errorMessage } from '../lib/useApi'
+import { img } from '../lib/asset'
+import Logo from '../components/Logo'
+import ThemeToggle from './ThemeToggle'
 import './app.css'
+import './theme-v.css'
+import './auth.css'
 
+type Role = 'famille' | 'enseignant'
 const EMPTY = { first_name: '', last_name: '', username: '', email: '', phone: '', password: '', specialites: '', niveau_etudes: '', tarif: '' }
+type Champ = keyof typeof EMPTY | 'cgu'
+
+// Panneau visuel : photo + message, selon l'écran et le profil choisi
+const PANNEAU: Record<'login' | Role, { photo: string; titre: string; points: [IconName, string][] }> = {
+  login: {
+    photo: '/etudiante-campus.jpg',
+    titre: 'Heureux de vous revoir.',
+    points: [['book', 'Suivez les séances et les comptes rendus'], ['chat', 'Échangez avec l’enseignant'], ['receipt', 'Réglez vos factures par Mobile Money']],
+  },
+  famille: {
+    photo: '/etudiante.jpg',
+    titre: 'Des enseignants qualifiés, suivis par notre équipe.',
+    points: [['phone', 'Un conseiller vous rappelle et fixe le tarif avec vous'], ['pen', 'Un compte rendu après chaque séance'], ['wallet', 'Une facture par mois, payable par Mobile Money']],
+  },
+  enseignant: {
+    photo: '/z.jpg',
+    titre: 'Donnez des cours près de chez vous.',
+    points: [['inbox', 'Des missions selon vos matières et vos quartiers'], ['calendar', 'Vous planifiez vos séances'], ['wallet', 'Rémunération versée sur votre Mobile Money']],
+  },
+}
+
+// Robustesse du mot de passe : 0 à 4
+function force(pw: string) {
+  if (!pw) return 0
+  let s = pw.length >= 8 ? 1 : 0
+  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s += 1
+  if (/\d/.test(pw)) s += 1
+  if (/[^A-Za-z0-9]/.test(pw) || pw.length >= 12) s += 1
+  return pw.length < 8 ? Math.min(s, 1) : s
+}
+const FORCE = ['Trop court', 'Faible', 'Moyen', 'Bon', 'Excellent']
+const slug = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '')
+
+function Champ({ label, err, hint, children, id }: { label: string; err?: string; hint?: ReactNode; children: ReactNode; id: string }) {
+  return (
+    <div className={`au-f ${err ? 'has-err' : ''}`}>
+      <label htmlFor={id}>{label}</label>
+      {children}
+      {err ? <p className="au-err" id={`${id}-err`} role="alert">{err}</p> : hint ? <p className="au-hint">{hint}</p> : null}
+    </div>
+  )
+}
+
+function MotDePasse({ id, value, onChange, auto, err }: { id: string; value: string; onChange: (v: string) => void; auto: string; err?: string }) {
+  const [voir, setVoir] = useState(false)
+  return (
+    <div className="au-input">
+      <Icon name="lock" size={16} />
+      <input id={id} type={voir ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={auto}
+        aria-invalid={Boolean(err)} aria-describedby={err ? `${id}-err` : undefined} />
+      <button type="button" className="au-eye" onClick={() => setVoir(!voir)} aria-label={voir ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={voir}>
+        <Icon name={voir ? 'eyeOff' : 'eye'} size={16} />
+      </button>
+    </div>
+  )
+}
 
 // 1A — Connexion · 1B — Inscription (jamais de compte Admin public)
 export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
@@ -18,92 +81,217 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const refs = useReferentiels()
   const [id, setId] = useState('')
   const [pw, setPw] = useState('')
-  const [pick, setPick] = useState<'famille' | 'enseignant'>(params.get('profil') === 'enseignant' ? 'enseignant' : 'famille')
+  const [role, setRole] = useState<Role>(params.get('profil') === 'enseignant' ? 'enseignant' : 'famille')
   const [f, setF] = useState(EMPTY)
+  const [userTouched, setUserTouched] = useState(false)
+  const [cgu, setCgu] = useState(false)
+  const [errs, setErrs] = useState<Partial<Record<Champ, string>>>({})
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
 
   if (session && !busy) return <Navigate to={HOME_BY_ROLE[session.user.user_type]} replace />
 
   const next = params.get('next')
   const go = (u: User) => navigate(next?.startsWith('/') ? next : HOME_BY_ROLE[u.user_type], { replace: true })
-  const set = (k: keyof typeof EMPTY, v: string) => setF((x) => ({ ...x, [k]: v }))
+  const set = (k: keyof typeof EMPTY, v: string) => {
+    setF((x) => {
+      const n = { ...x, [k]: v }
+      // Nom d'utilisateur proposé automatiquement (prenom.nom) tant qu'il n'a pas été modifié
+      if (!userTouched && (k === 'first_name' || k === 'last_name')) n.username = [slug(n.first_name), slug(n.last_name)].filter(Boolean).join('.').slice(0, 40)
+      return n
+    })
+    if (errs[k]) setErrs((e) => ({ ...e, [k]: undefined }))
+  }
 
   const run = async (action: () => Promise<User>) => {
     setBusy(true)
     setError('')
     try { go(await action()) } catch (x) { setError(errorMessage(x)); setBusy(false) }
   }
+  // Met le focus sur le premier champ en erreur
+  const focusErreur = (e: Partial<Record<Champ, string>>) => {
+    const first = Object.keys(e)[0]
+    if (first) window.setTimeout(() => formRef.current?.querySelector<HTMLElement>(`#au-${first}`)?.focus(), 0)
+  }
 
   const submitLogin = (e: FormEvent) => {
     e.preventDefault()
-    if (!id.trim() || !pw) { setError('Renseignez votre identifiant et votre mot de passe.'); return }
+    const ers: typeof errs = {}
+    if (!id.trim()) ers.username = 'Saisissez votre email ou nom d’utilisateur.'
+    if (!pw) ers.password = 'Saisissez votre mot de passe.'
+    setErrs(ers)
+    if (Object.keys(ers).length) { focusErreur(ers); return }
     void run(() => login(id, pw))
   }
 
   const submitRegister = (e: FormEvent) => {
     e.preventDefault()
-    if (f.first_name.trim().length < 2 || f.last_name.trim().length < 2) { setError('Prénom et nom requis.'); return }
-    if (f.username.trim().length < 3) { setError('Nom d’utilisateur : 3 caractères minimum.'); return }
-    if (!isValidEmail(f.email)) { setError('Adresse email invalide.'); return }
-    if (!isCanonicalPhone(f.phone)) { setError('Téléphone : numéro camerounais à 9 chiffres commençant par 6.'); return }
-    if (f.password.length < 8) { setError('Mot de passe : 8 caractères minimum.'); return }
+    const ers: typeof errs = {}
+    if (f.first_name.trim().length < 2) ers.first_name = 'Prénom requis.'
+    if (f.last_name.trim().length < 2) ers.last_name = 'Nom requis.'
+    if (!isValidEmail(f.email)) ers.email = 'Adresse email invalide.'
+    if (!isCanonicalPhone(f.phone)) ers.phone = 'Numéro camerounais à 9 chiffres commençant par 6.'
+    if (f.username.trim().length < 3) ers.username = '3 caractères minimum.'
+    if (f.password.length < 8) ers.password = '8 caractères minimum.'
+    let tarif = 0
+    if (role === 'enseignant') {
+      tarif = parseFcfa(f.tarif)
+      if (!f.specialites.trim()) ers.specialites = 'Choisissez au moins une matière.'
+      if (!f.niveau_etudes.trim()) ers.niveau_etudes = 'Indiquez votre niveau d’études.'
+      if (!(tarif >= 500)) ers.tarif = 'Tarif horaire en FCFA (500 minimum).'
+    }
+    if (!cgu) ers.cgu = 'Veuillez accepter les conditions pour continuer.'
+    setErrs(ers)
+    if (Object.keys(ers).length) { focusErreur(ers); return }
     const base = {
       username: f.username.trim(), email: f.email.trim(), password: f.password,
       first_name: f.first_name.trim(), last_name: f.last_name.trim(), phone: normalizePhone(f.phone),
     }
-    if (pick === 'enseignant') {
-      const tarif = parseFcfa(f.tarif)
-      if (!f.specialites.trim() || !f.niveau_etudes.trim()) { setError('Spécialité et niveau d’études requis.'); return }
-      if (!(tarif >= 500)) { setError('Indiquez votre tarif horaire souhaité en FCFA.'); return }
+    if (role === 'enseignant') {
       void run(() => registerEnseignant({ ...base, specialites: f.specialites.trim(), niveau_etudes: f.niveau_etudes.trim(), tarif_horaire: tarif }))
     } else {
       void run(() => registerFamille({ ...base, nombre_enfants: 1 }))
     }
   }
 
+  const pan = PANNEAU[mode === 'login' ? 'login' : role]
+  const fz = force(f.password)
+  const aria = (k: Champ) => ({ id: `au-${k}`, 'aria-invalid': Boolean(errs[k]), 'aria-describedby': errs[k] ? `au-${k}-err` : undefined })
+
   return (
-    <div className="ks">
-      <header className="ks-top"><Link to="/" className="ks-brand">Kmer<span>tude</span></Link></header>
-      <main className="ks-auth">
-        {mode === 'login' ? (
-          <form onSubmit={submitLogin} noValidate>
-            <h1>Connexion</h1>
-            <Field label="Email ou nom d’utilisateur"><input value={id} onChange={(e) => setId(e.target.value)} autoComplete="username" placeholder="mkamga ou mkamga@mail.cm" /></Field>
-            <Field label="Mot de passe"><input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" /></Field>
-            <Msg error={error} />
-            <button type="submit" className="ks-btn p w" disabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</button>
-            <p className="ks-c">Pas de compte ? <Link to="/register">Créer un compte</Link></p>
-          </form>
-        ) : (
-          <form onSubmit={submitRegister} noValidate>
-            <h1>Créer un compte</h1>
-            <div className="ks-pick">
-              <button type="button" className={`ks-bigcard ${pick === 'famille' ? 'on' : ''}`} aria-pressed={pick === 'famille'} onClick={() => setPick('famille')}>
-                <b>Parent ou Apprenant adulte</b><span className="ks-mu ks-sm">Je cherche des cours</span>
+    <div className="ks ks-v au">
+      {/* Panneau visuel (masqué en petit sur mobile) */}
+      {/* Connexion : photo sans voile (texte posé sur une carte translucide) */}
+      <aside className={`au-side ${mode === 'login' ? 'sans-voile' : ''}`}>
+        <img key={pan.photo} {...img(pan.photo, '(max-width: 900px) 100vw, 45vw')} alt="" className={`au-photo ${pan.photo === '/etudiante.jpg' ? 'portrait' : pan.photo === '/etudiante-campus.jpg' ? 'campus' : ''}`} />
+        <div className="au-side-in">
+          <Logo tone="light" />
+          <div className="au-pitch">
+            <h2>{pan.titre}</h2>
+            <ul>
+              {pan.points.map(([ico, t]) => <li key={t}><span><Icon name={ico} size={16} /></span>{t}</li>)}
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+      <main className="au-main">
+        <ThemeToggle className="au-theme" />
+        <div className="au-box">
+          {mode === 'login' ? (
+            <form ref={formRef} onSubmit={submitLogin} noValidate>
+              <h1>Se connecter</h1>
+              <p className="au-lead">Accédez à votre espace Kmertude.</p>
+
+              <Champ label="Email ou nom d’utilisateur" id="au-username" err={errs.username}>
+                <div className="au-input">
+                  <Icon name="user" size={16} />
+                  <input {...aria('username')} value={id} onChange={(e) => { setId(e.target.value); setErrs((x) => ({ ...x, username: undefined })) }}
+                    autoComplete="username" placeholder="mkamga ou mkamga@mail.cm" autoFocus />
+                </div>
+              </Champ>
+              <Champ label="Mot de passe" id="au-password" err={errs.password}>
+                <MotDePasse id="au-password" value={pw} onChange={(v) => { setPw(v); setErrs((x) => ({ ...x, password: undefined })) }} auto="current-password" err={errs.password} />
+              </Champ>
+
+              {error && <div className="au-alert" role="alert"><Icon name="alert" size={16} /> {error}</div>}
+              <button type="submit" className="ks-btn p w au-submit" disabled={busy}>
+                {busy ? <><span className="au-spin" aria-hidden="true" /> Connexion…</> : 'Se connecter'}
               </button>
-              <button type="button" className={`ks-bigcard ${pick === 'enseignant' ? 'on' : ''}`} aria-pressed={pick === 'enseignant'} onClick={() => setPick('enseignant')}>
-                <b>Enseignant</b><span className="ks-mu ks-sm">Je souhaite donner des cours</span>
+
+              <div className="au-sep"><span>Pas encore de compte ?</span></div>
+              <div className="au-alt">
+                <Link to="/register" className="ks-btn w">Créer un compte famille</Link>
+                <Link to="/register?profil=enseignant" className="au-link">Vous êtes enseignant ? Rejoindre l’équipe →</Link>
+              </div>
+            </form>
+          ) : (
+            <form ref={formRef} onSubmit={submitRegister} noValidate>
+              <h1>Créer un compte</h1>
+              <p className="au-lead">Gratuit et sans engagement. Moins de 2 minutes.</p>
+
+              <div className="au-roles" role="radiogroup" aria-label="Je suis">
+                {([['famille', 'users', 'Parent ou apprenant', 'Je cherche des cours'], ['enseignant', 'cap', 'Enseignant', 'Je donne des cours']] as const).map(([r, ico, t, s]) => (
+                  <button key={r} type="button" role="radio" aria-checked={role === r} className={`au-role ${role === r ? 'on' : ''}`} onClick={() => setRole(r)}>
+                    <span className="au-role-ico"><Icon name={ico} size={18} /></span>
+                    <span><b>{t}</b><small>{s}</small></span>
+                    <i className="au-radio" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+
+              <div className="au-row">
+                <Champ label="Prénom" id="au-first_name" err={errs.first_name}>
+                  <input className="au-plain" {...aria('first_name')} value={f.first_name} onChange={(e) => set('first_name', e.target.value)} autoComplete="given-name" />
+                </Champ>
+                <Champ label="Nom" id="au-last_name" err={errs.last_name}>
+                  <input className="au-plain" {...aria('last_name')} value={f.last_name} onChange={(e) => set('last_name', e.target.value)} autoComplete="family-name" />
+                </Champ>
+              </div>
+              <Champ label="Email" id="au-email" err={errs.email}>
+                <div className="au-input">
+                  <Icon name="mail" size={16} />
+                  <input type="email" {...aria('email')} value={f.email} onChange={(e) => set('email', e.target.value)} autoComplete="email" placeholder="vous@exemple.cm" />
+                </div>
+              </Champ>
+              <Champ label="Téléphone" id="au-phone" err={errs.phone} hint="Pour être rappelé par un conseiller.">
+                <div className="au-input">
+                  <span className="au-prefix">+237</span>
+                  <input type="tel" {...aria('phone')} value={f.phone} onChange={(e) => set('phone', e.target.value)} autoComplete="tel" placeholder="6XX XX XX XX" inputMode="tel" />
+                </div>
+              </Champ>
+              <Champ label="Nom d’utilisateur" id="au-username" err={errs.username} hint="Proposé à partir de votre nom, modifiable.">
+                <div className="au-input">
+                  <Icon name="user" size={16} />
+                  <input {...aria('username')} value={f.username} onChange={(e) => { setUserTouched(true); set('username', e.target.value) }} autoComplete="username" />
+                </div>
+              </Champ>
+              <Champ label="Mot de passe" id="au-password" err={errs.password}
+                hint={f.password ? undefined : '8 caractères minimum. Ajoutez chiffres et majuscules pour plus de sécurité.'}>
+                <MotDePasse id="au-password" value={f.password} onChange={(v) => set('password', v)} auto="new-password" err={errs.password} />
+                {f.password && (
+                  <div className={`au-strength s${fz}`} aria-live="polite">
+                    <span>{[1, 2, 3, 4].map((i) => <i key={i} className={i <= fz ? 'on' : ''} />)}</span>
+                    <small>{FORCE[fz]}</small>
+                  </div>
+                )}
+              </Champ>
+
+              {role === 'enseignant' && (
+                <fieldset className="au-teacher">
+                  <legend>Votre profil enseignant</legend>
+                  <div className={`au-sel ${errs.specialites ? 'has-err' : ''}`} id="au-specialites" tabIndex={-1}>
+                    <SelectOther label="Matière principale" options={refs?.systeme_educatif.matieres_courantes ?? []} value={f.specialites} onChange={(v) => set('specialites', v)} />
+                    {errs.specialites && <p className="au-err" role="alert">{errs.specialites}</p>}
+                  </div>
+                  <div className={`au-sel ${errs.niveau_etudes ? 'has-err' : ''}`} id="au-niveau_etudes" tabIndex={-1}>
+                    <SelectOther label="Niveau d’études" options={NIVEAUX_ETUDES.filter((n) => !n.startsWith('Autre'))} value={f.niveau_etudes} onChange={(v) => set('niveau_etudes', v)} />
+                    {errs.niveau_etudes && <p className="au-err" role="alert">{errs.niveau_etudes}</p>}
+                  </div>
+                  <Champ label="Tarif horaire souhaité" id="au-tarif" err={errs.tarif} hint="Indicatif : l’équipe le confirme à chaque mission.">
+                    <div className="au-input">
+                      <input {...aria('tarif')} inputMode="numeric" value={f.tarif} onChange={(e) => set('tarif', e.target.value)} placeholder="3 500" />
+                      <span className="au-suffix">FCFA / h</span>
+                    </div>
+                  </Champ>
+                </fieldset>
+              )}
+
+              <label className={`au-cgu ${errs.cgu ? 'has-err' : ''}`}>
+                <input type="checkbox" id="au-cgu" checked={cgu} onChange={(e) => { setCgu(e.target.checked); setErrs((x) => ({ ...x, cgu: undefined })) }} />
+                <span>J’accepte les <Link to="/conditions-generales" target="_blank">conditions générales</Link> et la <Link to="/donnees-personnelles" target="_blank">politique de données personnelles</Link>.</span>
+              </label>
+              {errs.cgu && <p className="au-err" role="alert">{errs.cgu}</p>}
+
+              {error && <div className="au-alert" role="alert"><Icon name="alert" size={16} /> {error}</div>}
+              <button type="submit" className="ks-btn p w au-submit" disabled={busy}>
+                {busy ? <><span className="au-spin" aria-hidden="true" /> Création du compte…</> : role === 'enseignant' ? 'Créer mon compte enseignant' : 'Créer mon compte'}
               </button>
-            </div>
-            <Field label="Prénom"><input value={f.first_name} onChange={(e) => set('first_name', e.target.value)} autoComplete="given-name" /></Field>
-            <Field label="Nom"><input value={f.last_name} onChange={(e) => set('last_name', e.target.value)} autoComplete="family-name" /></Field>
-            <Field label="Nom d’utilisateur"><input value={f.username} onChange={(e) => set('username', e.target.value)} autoComplete="username" /></Field>
-            <Field label="Email"><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} autoComplete="email" /></Field>
-            <Field label="Téléphone"><input type="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+237 6XX XX XX XX" autoComplete="tel" /></Field>
-            <Field label="Mot de passe (min. 8 caractères)"><input type="password" value={f.password} onChange={(e) => set('password', e.target.value)} autoComplete="new-password" /></Field>
-            {pick === 'enseignant' && (
-              <>
-                <SelectOther label="Spécialités" options={refs?.systeme_educatif.matieres_courantes ?? []} value={f.specialites} onChange={(v) => set('specialites', v)} />
-                <SelectOther label="Niveau d’études" options={NIVEAUX_ETUDES.filter((n) => !n.startsWith('Autre'))} value={f.niveau_etudes} onChange={(v) => set('niveau_etudes', v)} />
-                <Field label="Tarif horaire souhaité (FCFA/h)"><input inputMode="numeric" value={f.tarif} onChange={(e) => set('tarif', e.target.value)} placeholder="3 500" /></Field>
-              </>
-            )}
-            <Msg error={error} />
-            <button type="submit" className="ks-btn p w" disabled={busy}>{busy ? 'Création…' : 'Créer mon compte'}</button>
-            <p className="ks-c">Déjà inscrit ? <Link to="/login">Se connecter</Link></p>
-          </form>
-        )}
+              <p className="au-foot">Déjà inscrit ? <Link to="/login">Se connecter</Link></p>
+            </form>
+          )}
+        </div>
       </main>
     </div>
   )

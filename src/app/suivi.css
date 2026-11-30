@@ -1,0 +1,62 @@
+/* Suivi de progression d'un élève — jetons --ks-* (thème épuré) */
+.su-eleves { margin-bottom: 16px; }
+.su-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.su-trend { display: inline-flex; align-items: center; gap: 6px; }
+.su-trend.up { color: var(--viz-up, #006c10); }
+.su-trend.down { color: var(--viz-down, #c0392b); }
+.su-trend.down .ks-ico { transform: scaleY(-1); }
+.su-trend.eq .ks-ico { transform: rotate(180deg); }
+.su-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+.su-note { margin: 8px 0 0 !important; }
+.su-section { margin-top: 26px; }
+
+.su-list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--ks-ln); border-radius: 12px; background: var(--ks-card); overflow: hidden; }
+.su-item + .su-item { border-top: 1px solid var(--ks-ln); }
+.su-item.abs { background: var(--ks-bg); }
+.su-item-main { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 16px; border: 0; background: none; color: var(--ks-ink); font: inherit; text-align: left; cursor: pointer; }
+.su-item-main:disabled { cursor: default; }
+.su-item-main:not(:disabled):hover { background: var(--ks-bg); }
+.su-date { display: grid; justify-items: center; flex: none; width: 46px; padding: 5px 0; border: 1px solid var(--ks-ln); border-radius: 8px; background: var(--ks-card); }
+.su-date b { font-size: 17px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.su-date span { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--ks-mu); }
+.su-what { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.su-what b { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.su-what small { overflow: hidden; color: var(--ks-mu); font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
+.su-tag { padding: 1px 7px; border-radius: 4px; background: var(--ks-wnb); color: var(--ks-wn); font-size: 11px; font-style: normal; font-weight: 600; }
+.su-notes { display: flex; gap: 18px; flex: none; }
+.su-notes > span { display: grid; gap: 2px; min-width: 120px; }
+.su-notes small { font-size: 11px; color: var(--ks-mu); }
+.su-lvl { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
+.su-dots { display: inline-flex; gap: 2px; }
+.su-dots i { width: 8px; height: 8px; border-radius: 2px; background: var(--ks-ln); }
+.su-lvl.top .su-dots i.on { background: #0aac23; }
+.su-lvl.ok .su-dots i.on { background: #257de0; }
+.su-lvl.mid .su-dots i.on { background: #f5a623; }
+.su-lvl.low .su-dots i.on { background: #dc3c3d; }
+.su-chev { flex: none; width: 14px; color: var(--ks-mu); font-size: 20px; transition: transform .15s ease; }
+.su-chev.on { transform: rotate(90deg); }
+.su-details { display: grid; gap: 8px; padding: 0 16px 14px 76px; }
+.su-details > p { margin: 0 !important; }
+.su-details > div { padding: 10px 12px; border: 1px solid var(--ks-ln); border-radius: 8px; background: var(--ks-bg); }
+.su-details > div.wn { border-color: #ffdfb0; background: var(--ks-wnb); }
+.su-details > div.ok { border-color: #c8ecd2; background: var(--ks-okb); }
+.su-details span { font-size: 12px; font-weight: 600; color: var(--ks-mu); }
+.su-details div p { margin: 4px 0 0 !important; font-size: 14px; white-space: pre-line; }
+
+.su-bilans { display: grid; gap: 10px; }
+.su-bilan p { margin: 8px 0 !important; white-space: pre-line; }
+.su-bilan dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.su-bilan dl > div { padding: 10px 12px; border: 1px solid var(--ks-ln); border-radius: 8px; background: var(--ks-bg); }
+.su-bilan dl > div.ok { border-color: #c8ecd2; background: var(--ks-okb); }
+.su-bilan dl > div.wn { border-color: #ffdfb0; background: var(--ks-wnb); }
+.su-bilan dt { font-size: 12px; font-weight: 600; color: var(--ks-mu); }
+.su-bilan dd { margin: 4px 0 0; font-size: 14px; white-space: pre-line; }
+
+@media (max-width: 1000px) { .su-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .su-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .su-item-main { flex-wrap: wrap; }
+  .su-notes { width: 100%; padding-left: 60px; }
+  .su-details { padding: 0 12px 12px; }
+  .su-bilan dl { grid-template-columns: 1fr; }
+}
+.su-grid .viz-card { align-content: start; }

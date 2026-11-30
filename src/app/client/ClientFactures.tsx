@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
+import { Icon } from '../icons'
 import { Bd, Field, Loadable, Modal, Msg, type Status } from '../ui'
 import {
   FACTURE_STATUT, dateFr, fcfa, getEncours, initierMomo, listFactures, type Facture,
@@ -73,7 +74,7 @@ export default function ClientFactures() {
           <div className={`ks-card cf-due ${totalDu > 0 ? 'has-due' : ''}`}>
             <span>Reste à payer</span>
             <b>{fcfa(totalDu)}</b>
-            <small>{aPayer.length === 0 ? 'Vous êtes à jour 🎉' : `${aPayer.length} facture${aPayer.length > 1 ? 's' : ''} en attente`}</small>
+            <small>{aPayer.length === 0 ? 'Vous êtes à jour' : `${aPayer.length} facture${aPayer.length > 1 ? 's' : ''} en attente`}</small>
             {aPayer.length > 0 && (
               <button type="button" className="ks-btn p" onClick={() => setPaying(aPayer[0]!)}>Payer la plus ancienne</button>
             )}
@@ -83,6 +84,7 @@ export default function ClientFactures() {
               <div><span>Encours total</span><b>{fcfa(enc.encours_net)}</b></div>
               <div><span>Facturé non soldé</span><b>{fcfa(enc.total_facture_non_solde)}</b></div>
               <div><span>Crédit disponible</span><b>{fcfa(enc.credit_disponible)}</b></div>
+              <div className={enc.depassement_plafond ? 'over' : ''}><span>Plafond d’encours</span><b>{fcfa(enc.plafond_encours)}</b></div>
             </div>
           )}
         </div>
@@ -119,7 +121,7 @@ export default function ClientFactures() {
         <Modal title="Payer par Mobile Money" onClose={close}>
           {sent ? (
             <div className="cf-sent">
-              <span className="cp-empty-ico">📲</span>
+              <span className="cp-empty-ico"><Icon name="receipt" size={24} /></span>
               <b>Demande envoyée</b>
               <p className="ks-mu ks-sm">Validez le paiement sur votre téléphone avec votre code secret. La facture sera mise à jour automatiquement.</p>
               <button type="button" className="ks-btn p w" onClick={close}>Fermer</button>

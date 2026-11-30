@@ -70,8 +70,7 @@
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--ks-ln);
 }
-.ks-brand { font-family: var(--ks-title); font-size: 24px; font-weight: 400; letter-spacing: .03em; text-transform: uppercase; color: var(--ks-ink) !important; text-decoration: none; }
-.ks-brand span { color: var(--ks-pk); }
+.ks-brand { flex: none; }
 .ks-tabs { display: flex; gap: 4px; flex: 1; justify-content: center; }
 .ks-tabs a, .ks-side a {
   display: inline-flex;
@@ -136,7 +135,7 @@
   height: 100vh;
   box-sizing: border-box;
 }
-.ks-side .ks-brand { margin: 0 10px 2px; font-size: 26px; color: #fff !important; }
+.ks-side .ks-brand { margin: 0 10px 6px; }
 .ks-side a:not(.ks-brand) { color: rgba(255, 255, 255, .7); border-radius: 999px; }
 .ks-side a:not(.ks-brand):hover { background: rgba(255, 255, 255, .08); color: #fff; }
 .ks-side a.active { background: var(--ks-pk) !important; color: #fff !important; }
@@ -190,7 +189,8 @@
   .ks-bottom a.active .ks-ico { transform: translateY(-1px); }
   .ks-admin { flex-direction: column; }
   .ks-side { width: auto; height: auto; position: sticky; top: 0; z-index: 20; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 4px; padding: 10px 12px; }
-  .ks-side .ks-brand { margin: 0 8px 0 0; font-size: 18px; }
+  .ks-side .ks-brand { margin: 0 8px 0 0; }
+  .ks-side .ks-brand .kl-sub { display: none; }
   .ks-side-tag { display: none; }
   .ks-side a:not(.ks-brand) { padding: 8px 10px; }
   .ks-side a:not(.ks-brand) span { display: none; }
@@ -232,7 +232,8 @@
 /* Bouton noir qui passe au rose, comme « Conseils » sur la homepage */
 .ks .ks-btn.dk { background: var(--ks-ink); border-color: var(--ks-ink); color: #fff; }
 .ks .ks-btn.dk:hover:not(:disabled) { background: var(--ks-pk); border-color: var(--ks-pk); }
-.ks-btn.ok { background: var(--ks-ok); border-color: var(--ks-ok); color: #fff; }
+.ks-btn.ok { background: var(--km-green-dark, #16a34a); border-color: var(--km-green-dark, #16a34a); color: #fff; }
+.ks .ks-btn.ok:hover:not(:disabled) { background: #12813b; border-color: #12813b; }
 .ks-btn.er { border-color: var(--ks-er); color: var(--ks-er); }
 .ks-btn.w { width: 100%; }
 .ks-btn.sm { padding: 6px 14px; font-size: 13px; }
@@ -328,6 +329,7 @@
 /* Modale : bottom sheet sur mobile, centrée sur desktop */
 .ks-ov { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; }
 .ks-sheet > h3 { font-size: 18px; margin: 0 0 12px; }
+.ks-sheet.wide { max-width: 720px; }
 .ks-sheet { background: var(--ks-card); width: 100%; max-width: 480px; max-height: 90vh; overflow: auto; border-radius: 24px; padding: 22px; box-shadow: 0 30px 80px rgba(0, 0, 0, .25); }
 @media (max-width: 768px) {
   .ks-ov { align-items: flex-end; }
@@ -347,3 +349,25 @@
 .ks-auth .ks-pick { display: flex; gap: 10px; margin-bottom: 14px; }
 .ks-auth .ks-pick .ks-bigcard { margin: 0; flex: 1; }
 .ks-c { text-align: center; }
+
+/* Badge de messages non lus dans le menu */
+.ks-nav-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--ks-pk, #e91e63);
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.ks-tabs a.active .ks-nav-badge, .ks-side a.active .ks-nav-badge { background: #fff; color: var(--ks-ink); }
+@media (max-width: 768px) {
+  .ks-bottom a { position: relative; }
+  .ks-bottom .ks-nav-badge { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 16px; height: 16px; font-size: 10px; line-height: 16px; }
+}
+
+@media (max-width: 768px) { .ks-bottom .ks-nav-secondary { display: none; } }

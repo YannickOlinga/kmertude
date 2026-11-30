@@ -156,7 +156,7 @@ function Bordereaux() {
                 </div>
                 <div className="ad-bord-pay">
                   <span className="ks-sm">
-                    📱 {numero ?? 'Numéro Mobile Money manquant'}{' '}
+                    <Icon name="mobile" size={14} /> {numero ?? 'Numéro Mobile Money manquant'}{' '}
                     {c && <Bd s={c.est_verifie ? { label: 'Vérifié', tone: 'ok' } : { label: 'Non vérifié', tone: 'wn' }} />}
                   </span>
                   {b.statut === 'brouillon' && (

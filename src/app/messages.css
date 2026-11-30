@@ -1,0 +1,186 @@
+/* Messagerie — fonctionne dans les deux thèmes (jetons --ks-*) */
+.ms {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  height: calc(100vh - 140px);
+  min-height: 480px;
+  overflow: hidden;
+  border: 1px solid var(--ks-ln);
+  border-radius: 16px;
+  background: var(--ks-card);
+}
+.ks-admin .ms { height: calc(100vh - 84px); }
+
+/* ---------- Liste ---------- */
+.ms-list { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--ks-ln); }
+.ms-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 18px 18px 10px; }
+.ms-list-head h1 { margin: 0 !important; font-size: 22px; }
+.ms-unread-total { font-size: 12px; font-weight: 600; color: var(--ks-mu); }
+.ms-search { display: block; padding: 0 14px 10px; }
+.ms-search .ks-input { margin: 0; }
+.ms-list ul { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 4px 8px 8px; list-style: none; }
+.ms-list .ks-state { padding: 16px 18px; }
+
+.ms-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ks-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ms-item:hover { background: var(--ks-so); }
+.ms-item.on { background: var(--ks-so); box-shadow: inset 0 0 0 1px var(--ks-ln); }
+.ms-item-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ms-item-top, .ms-item-bot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.ms-item-top b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.ms-item.unread .ms-item-top b { font-weight: 700; }
+.ms-item time { flex: none; font-size: 12px; color: var(--ks-mu); }
+.ms-item.unread time { color: var(--ks-ink); font-weight: 600; }
+.ms-item small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--ks-mu); }
+.ms-badge {
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--ks-pk, #e91e63);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.ms-av {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ks-ink);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ---------- Conversation ---------- */
+.ms-thread { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.ms-thread-head { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--ks-ln); }
+.ms-thread-id { flex: 1; min-width: 0; display: grid; }
+.ms-thread-id b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-thread-id small { font-size: 13px; color: var(--ks-mu); }
+.ms-back { display: none; width: 36px; height: 36px; flex: none; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ks-ink); cursor: pointer; place-items: center; }
+.ms-back:hover { background: var(--ks-so); }
+
+.ms-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 8px; background: var(--ks-bg); }
+.ms-day { display: flex; flex-direction: column; gap: 2px; }
+.ms-day-label {
+  align-self: center;
+  margin: 14px 0 10px;
+  padding: 3px 10px;
+  border: 1px solid var(--ks-ln);
+  border-radius: 99px;
+  background: var(--ks-card);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ks-mu);
+}
+.ms-day-label::first-letter { text-transform: uppercase; }
+
+.ms-msg { align-self: flex-start; max-width: min(72%, 560px); display: grid; }
+.ms-msg.first { margin-top: 8px; }
+.ms-msg p {
+  margin: 0 !important;
+  padding: 9px 13px;
+  border: 1px solid var(--ks-ln);
+  border-radius: 6px 16px 16px 6px;
+  background: var(--ks-card);
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ms-msg.first p { border-top-left-radius: 16px; }
+.ms-msg.last p { border-bottom-left-radius: 16px; }
+.ms-msg.mine { align-self: flex-end; justify-items: end; }
+.ms-msg.mine p { border-color: var(--ks-ink); border-radius: 16px 6px 6px 16px; background: var(--ks-ink); color: #fff; }
+.ms-msg.mine.first p { border-top-right-radius: 16px; }
+.ms-msg.mine.last p { border-bottom-right-radius: 16px; }
+.ms-msg.staff p { border-style: dashed; }
+.ms-msg small { margin: 3px 4px 0; font-size: 11px; color: var(--ks-mu); }
+.ms-author { margin: 0 0 3px 4px; font-size: 12px; font-weight: 600; color: var(--ks-mu); }
+
+.ms-empty { display: grid; place-items: center; gap: 6px; height: 100%; min-height: 220px; padding: 24px; text-align: center; }
+.ms-empty > span { font-size: 34px; }
+.ms-empty b { font-size: 16px; }
+.ms-empty p { max-width: 36ch; margin: 0 !important; font-size: 14px; color: var(--ks-mu); }
+.ms-placeholder { background: var(--ks-bg); }
+
+/* ---------- Saisie ---------- */
+.ms-compose { padding: 10px 16px 12px; border-top: 1px solid var(--ks-ln); background: var(--ks-card); }
+.ms-compose-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--ks-ln);
+  border-radius: 14px;
+  background: var(--ks-card);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.ms-compose-box:focus-within { border-color: var(--ks-mu); box-shadow: 0 0 0 3px rgba(0, 0, 0, .06); }
+.ms-compose textarea {
+  flex: 1;
+  min-height: 24px;
+  max-height: 160px;
+  padding: 6px 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: none;
+  color: var(--ks-ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ms-send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--km-violet, #6b46c1);
+  color: #fff;
+  cursor: pointer;
+  transition: opacity .15s ease, background .15s ease;
+}
+.ms-send:hover:not(:disabled) { background: var(--km-violet-dark, #5a3aa8); }
+.ms-send:disabled { opacity: .25; cursor: not-allowed; }
+.ms-hint { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 11px; color: var(--ks-mu); }
+.ms-compose .ks-err { margin: 0 0 6px; }
+
+/* ---------- Mobile : liste OU conversation ---------- */
+@media (max-width: 768px) {
+  .ms { grid-template-columns: 1fr; height: calc(100vh - 56px - 64px - 36px); min-height: 0; border-radius: 12px; }
+  .ms.has-open .ms-list, .ms:not(.has-open) .ms-thread { display: none; }
+  .ms-list { border-right: 0; }
+  .ms-back { display: grid; }
+  .ms-thread-head { padding: 8px 10px; gap: 8px; }
+  .ms-thread-head .ks-btn { display: none; }
+  .ms-scroll { padding: 10px 12px 6px; }
+  .ms-msg { max-width: 85%; }
+  .ms-hint > span:first-child { display: none; }
+}
+.ms-empty-ico { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 4px; border: 1px solid var(--ks-ln); border-radius: 16px; background: var(--ks-card); color: var(--ks-ink); }
+.ms-empty > span.ms-empty-ico { font-size: 0; }

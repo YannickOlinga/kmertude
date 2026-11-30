@@ -6,7 +6,7 @@ import NearYouSection from './NearYouSection'
 import Reveal from './Reveal'
 import ScrollProgress from './ScrollProgress'
 import BackToTop from './BackToTop'
-import { asset } from '../lib/asset'
+import { img } from '../lib/asset'
 import type { LevelData } from '../lib/levels'
 import './LevelPage.css'
 
@@ -44,7 +44,7 @@ export default function LevelPage({ level }: { level: LevelData }) {
                 </div>
               </div>
               <div className="lv-hero-media">
-                <img src={asset(level.hero.image)} alt="" />
+                <img {...img(level.hero.image)} alt="" fetchPriority="high" />
                 <span className="lv-hand-tag">{level.hero.tag}</span>
               </div>
             </div>
@@ -52,7 +52,7 @@ export default function LevelPage({ level }: { level: LevelData }) {
             <div className="lv-challenges">
               {level.challenges.map((c) => (
                 <article key={c.title} className="lv-challenge">
-                  <img src={asset(c.image)} alt="" />
+                  <img {...img(c.image, '(max-width: 768px) 100vw, 33vw')} alt="" loading="lazy" decoding="async" />
                   <div className="lv-challenge-body">
                     <h2>{c.title}</h2>
                     <p>{c.text}</p>
@@ -134,7 +134,7 @@ export default function LevelPage({ level }: { level: LevelData }) {
         <Reveal>
         <section className="lv-cta">
           <div className="lv-wrap lv-cta-grid">
-            <img src={asset(level.cta.image)} alt="" loading="lazy" decoding="async" />
+            <img {...img(level.cta.image)} alt="" loading="lazy" decoding="async" />
             <div className="lv-cta-text">
               <span className="lv-hand">Bilan offert</span>
               <h2>{level.cta.title}</h2>

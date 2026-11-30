@@ -73,6 +73,8 @@ async function refresh(): Promise<string | undefined> {
 }
 
 registerAuthHooks({ getToken: () => current?.accessToken, refresh })
+// Utilisé par la WebSocket des notifications quand le serveur refuse un jeton expiré (code 4401)
+export const refreshAccessToken = refresh
 
 // Après login/register : on récupère le profil complet via /auth/me
 async function openSession(res: AuthResponse) {

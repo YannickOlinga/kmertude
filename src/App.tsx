@@ -1,5 +1,6 @@
-import { lazy, Suspense, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { trackPage } from './lib/analytics'
 import Home from './pages/home.tsx'
 import RequireAuth from './components/RequireAuth.tsx'
 import './App.css'
@@ -30,6 +31,22 @@ const EnsGains = lazy(() => import('./app/enseignant/EnsGains.tsx'))
 const AdminCockpit = lazy(() => import('./app/admin/AdminCockpit.tsx'))
 const AdminDemandes = lazy(() => import('./app/admin/AdminDemandes.tsx'))
 const AdminFinance = lazy(() => import('./app/admin/AdminFinance.tsx'))
+const AdminEnseignants = lazy(() => import('./app/admin/AdminEnseignants.tsx'))
+const AdminLitiges = lazy(() => import('./app/admin/AdminLitiges.tsx'))
+const AdminClients = lazy(() => import('./app/admin/AdminClients.tsx'))
+const ClientFiche = lazy(() => import('./app/admin/ClientFiche.tsx'))
+const AdminBeneficiaires = lazy(() => import('./app/admin/AdminBeneficiaires.tsx'))
+const AdminStatistiques = lazy(() => import('./app/admin/AdminStatistiques.tsx'))
+const MessagesPage = lazy(() => import('./app/MessagesPage.tsx'))
+const SeancesHistory = lazy(() => import('./app/SeancesHistory.tsx'))
+const SuiviEleve = lazy(() => import('./app/SuiviEleve.tsx'))
+
+// Mesure d'audience : une page vue par changement de route (chemin seul, sans paramètres)
+function PageTracker() {
+  const { pathname } = useLocation()
+  useEffect(() => { trackPage(pathname) }, [pathname])
+  return null
+}
 
 // Ancienne URL de connexion : renvoie vers /login en conservant les paramètres
 function LegacyAuthRedirect() {
@@ -51,9 +68,19 @@ const LEGACY: [string, string][] = [
   ['/user-documents', '/enseignant/dossier'], ['/user-profile', '/profil'],
 ]
 
+// Routes nommées dans le cahier des charges (§3), regroupées dans les écrans du wireframe
+const SPEC_ALIASES: [string, string][] = [
+  ['/client/dashboard', '/client'], ['/client/beneficiaires', '/client'], ['/client/demandes', '/client/demande'],
+  ['/client/missions/:id', '/client/missions'],
+  ['/enseignant/dashboard', '/enseignant'], ['/enseignant/missions', '/enseignant/seance'], ['/enseignant/missions/:id', '/enseignant/seance'],
+  ['/enseignant/remunerations', '/enseignant/gains'],
+  ['/admin/dashboard', '/admin'],
+]
+
 function App() {
   return (
     <Router basename={import.meta.env.BASE_URL}>
+      <PageTracker />
       <Suspense fallback={<div aria-hidden="true" style={{ minHeight: '100vh' }} />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -63,6 +90,7 @@ function App() {
           <Route path="/login" element={<AuthPage mode="login" />} />
           <Route path="/register" element={<AuthPage mode="register" />} />
           <Route path="/profil" element={<RequireAuth><ProfilPage /></RequireAuth>} />
+          <Route path="/messages" element={<RequireAuth><MessagesPage /></RequireAuth>} />
 
           <Route path="/client" element={famille(<ClientHome />)} />
           <Route path="/client/demande" element={famille(<ClientDemande />)} />
@@ -74,10 +102,23 @@ function App() {
           <Route path="/enseignant/propositions" element={enseignant(<EnsPropositions />)} />
           <Route path="/enseignant/seance" element={enseignant(<EnsSeance />)} />
           <Route path="/enseignant/gains" element={enseignant(<EnsGains />)} />
+          <Route path="/enseignant/historique" element={enseignant(<SeancesHistory />)} />
+          <Route path="/client/historique" element={famille(<SeancesHistory />)} />
+          <Route path="/client/progression" element={famille(<SuiviEleve />)} />
+          <Route path="/enseignant/progression/:beneficiaireId" element={enseignant(<SuiviEleve />)} />
+          <Route path="/admin/beneficiaires/:beneficiaireId/progression" element={admin(<SuiviEleve />)} />
 
           <Route path="/admin" element={admin(<AdminCockpit />)} />
           <Route path="/admin/demandes" element={admin(<AdminDemandes />)} />
           <Route path="/admin/finance" element={admin(<AdminFinance />)} />
+          <Route path="/admin/enseignants" element={admin(<AdminEnseignants />)} />
+          <Route path="/admin/litiges" element={admin(<AdminLitiges />)} />
+          <Route path="/admin/clients" element={admin(<AdminClients />)} />
+          <Route path="/admin/clients/:userId" element={admin(<ClientFiche />)} />
+          <Route path="/admin/beneficiaires" element={admin(<AdminBeneficiaires />)} />
+          <Route path="/admin/statistiques" element={admin(<AdminStatistiques />)} />
+          {/* URL du cahier des charges → écrans existants */}
+          {SPEC_ALIASES.map(([from, to]) => <Route key={from} path={from} element={go(to)} />)}
 
           {LEGACY.map(([from, to]) => <Route key={from} path={from} element={go(to)} />)}
           <Route path="/user-courses" element={enseignant(<UserCourses />)} />

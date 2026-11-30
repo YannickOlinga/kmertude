@@ -1,6 +1,7 @@
 // Client HTTP du backend FastAPI (repo plateforme-educative-backend).
 // L'URL vient de VITE_API_URL (.env.development / .env.production), préfixe /api/v1 inclus.
 const BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1').replace(/\/$/, '')
+export const API_BASE = BASE
 
 export class ApiError extends Error {
   status: number

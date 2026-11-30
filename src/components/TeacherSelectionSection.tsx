@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { asset } from '../lib/asset'
+import { img } from '../lib/asset'
 import './TeacherSelectionSection.css'
 
 const CRITERIA = [
@@ -45,7 +45,7 @@ export default function TeacherSelectionSection() {
 
           <img
             className="km-teacher-photo"
-            src={asset('/g.jpg')}
+            {...img('/g.jpg')}
             alt="Des élèves accompagnés par un enseignant Kmertude"
             loading="lazy"
             decoding="async"

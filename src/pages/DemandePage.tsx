@@ -2,7 +2,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import RequestFlow from '../components/RequestFlow'
-import { asset } from '../lib/asset'
+import { img } from '../lib/asset'
 import { requestFromParams } from '../lib/teacherRequests'
 import './DemandePage.css'
 
@@ -36,7 +36,7 @@ export default function DemandePage() {
 
             <aside className="dm-aside">
               <div className="dm-advisor">
-                <img src={asset('/p.jpg')} alt="" loading="lazy" decoding="async" />
+                <img {...img('/p.jpg', '(max-width: 900px) 100vw, 380px')} alt="" loading="lazy" decoding="async" />
                 <div>
                   <strong>Votre conseiller pédagogique</strong>
                   <span>vous accompagne de la demande jusqu’au premier cours.</span>

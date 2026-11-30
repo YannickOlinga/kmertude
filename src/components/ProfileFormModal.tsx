@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { SearchFilters } from '../lib/savedSearches'
 import RequestFlow from './RequestFlow'
-import { asset } from '../lib/asset'
+import { img } from '../lib/asset'
 import './ProfileFormModal.css'
 
 export type { Profile } from '../lib/teacherRequests'
@@ -60,7 +60,7 @@ export default function ProfileFormModal({ profile, initial, onClose }: Props) {
         </button>
         <div className="pfm-dialog">
 
-        <img className="pfm-photo" src={asset('/h.jpg')} alt="" loading="lazy" decoding="async" />
+        <img className="pfm-photo" {...img('/h.jpg', '(max-width: 640px) 100vw, 40vw')} alt="" loading="lazy" decoding="async" />
 
         <div className="pfm-content">
           <h2 id="pfm-title">{TITLES[profile]}</h2>
