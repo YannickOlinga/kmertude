@@ -1,18 +1,23 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import AppShell from '../AppShell'
 import MissionChat from '../MissionChat'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { Bd, Field, Loadable, Msg, type Status } from '../ui'
 import {
-  MISSION_STATUS, SEANCE_STATUT, createCourse, dateFr, declarerSeance, fcfa, listCourses, listMissions, type Course,
+  MISSION_STATUS, MODALITE_LABEL, SEANCE_STATUT, createCourse, dateFr, declarerSeance, fcfa, getDemande, getFamille, listCourses, listMissions,
+  type Course, type Mission,
 } from '../../lib/backend'
 import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
 import './ens.css'
+import { lienTel } from '../../lib/securite'
 
+// Libellés affichés → valeurs normalisées envoyées à l'API (excellent, tres_attentif…)
 const ASSIMILATION = ['Excellent', 'Satisfaisant', 'Partiel', 'Insuffisant']
-const ATTITUDE = ['Très attentif', 'Correct', 'Dissipé', 'Fatigué']
+const ATTITUDE = ['Très attentif', 'Correct', 'Fatigué', 'Dissipé']
+const versCle = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/\s+/g, '_')
 const jour = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit' })
 const mois = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '')
 const heureDe = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
@@ -50,8 +55,8 @@ function Declaration({ course, onDone, onCancel }: { course: Course; onDone: () 
         heures_declarees: minutes,
         is_absence_eleve: f.absence,
         notions_abordees: notions,
-        niveau_assimilation: f.assimilation || null,
-        attitude_concentration: f.attitude || null,
+        niveau_assimilation: f.assimilation ? versCle(f.assimilation) : null,
+        attitude_concentration: f.attitude ? versCle(f.attitude) : null,
         points_blocage: f.blocage.trim() || null,
         exercices_recommandes: f.exercices.trim() || null,
         remarques_parents: f.parents.trim() || null,
@@ -88,7 +93,25 @@ function Declaration({ course, onDone, onCancel }: { course: Course; onDone: () 
   )
 }
 
-function Planifier({ missionId, onDone }: { missionId: number; onDone: () => void }) {
+// Séances qui occupent le créneau de l'enseignant (mêmes règles que le serveur)
+const OCCUPE = ['planifiee', 'declaree', 'contestee', 'validee', 'absence_eleve']
+
+// Conflit d'horaire avec une autre séance de l'enseignant, sauf autre enfant de la même famille
+function conflit(mission: Mission, courses: Course[], missions: Mission[], debut: Date, fin: Date) {
+  const benef = mission.beneficiaire_id
+  return courses.find((c) => {
+    if (!OCCUPE.includes(c.status)) return false
+    const d = new Date(c.date_heure_debut)
+    const f = new Date(c.date_heure_fin)
+    if (!(d < fin && f > debut)) return false
+    const cBenef = c.beneficiaire_id ?? missions.find((m) => m.id === c.mission_id)?.beneficiaire_id ?? null
+    const fratrie = c.famille_id === mission.famille_id && benef != null && cBenef != null && cBenef !== benef
+    return !fratrie
+  })
+}
+
+function Planifier({ mission, courses, missions, onDone }: { mission: Mission; courses: Course[]; missions: Mission[]; onDone: () => void }) {
+  const missionId = mission.id
   const [date, setDate] = useState('')
   const [heure, setHeure] = useState('16:00')
   const [minutes, setMinutes] = useState('120')
@@ -102,6 +125,7 @@ function Planifier({ missionId, onDone }: { missionId: number; onDone: () => voi
     const debut = new Date(`${date}T${heure}`)
     if (!date || Number.isNaN(debut.getTime())) { setMsg({ error: 'Date et heure requises.' }); return }
     if (!(m >= 15 && m <= 480)) { setMsg({ error: 'Durée entre 15 et 480 minutes.' }); return }
+    if (occupe) { setMsg({ error: messageConflit(occupe) }); return }
     setBusy(true)
     setMsg({})
     try {
@@ -122,6 +146,18 @@ function Planifier({ missionId, onDone }: { missionId: number; onDone: () => voi
     }
   }
 
+  // Vérification immédiate pendant la saisie
+  const m0 = Number.parseInt(minutes, 10)
+  const debut0 = date ? new Date(`${date}T${heure}`) : null
+  const occupe = debut0 && !Number.isNaN(debut0.getTime()) && m0 >= 15
+    ? conflit(mission, courses, missions, debut0, new Date(debut0.getTime() + m0 * 60_000))
+    : undefined
+  const autre = occupe ? missions.find((x) => x.id === occupe.mission_id) : undefined
+  const messageConflit = (c: Course) => {
+    const h = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    return `Créneau déjà pris : séance ${autre ? `de ${autre.matiere} avec ${autre.beneficiaire?.prenom ?? 'un élève'}` : ''} de ${h(c.date_heure_debut)} à ${h(c.date_heure_fin)}. Deux séances ne peuvent se chevaucher que pour deux enfants d'une même famille.`
+  }
+
   return (
     <form onSubmit={submit} className="ks-card es-plan" noValidate>
       <h2><Icon name="calendar" /> Planifier une séance</h2>
@@ -133,9 +169,55 @@ function Planifier({ missionId, onDone }: { missionId: number; onDone: () => voi
         <Field label="Durée prévue (minutes)"><input type="number" min={15} max={480} step={15} value={minutes} onChange={(e) => setMinutes(e.target.value)} /></Field>
         <Field label="Sujet (facultatif)"><input value={sujet} onChange={(e) => setSujet(e.target.value)} placeholder="Ex. équations du 2nd degré" /></Field>
       </div>
+      {occupe && (
+        <div className="ks-al wn es-conflit" role="alert">
+          <Icon name="alert" size={16} /> <span>{messageConflit(occupe)}</span>
+        </div>
+      )}
       <Msg {...msg} />
-      <button type="submit" className="ks-btn p w" disabled={busy}>Planifier</button>
+      <button type="submit" className="ks-btn p w" disabled={busy || Boolean(occupe)}>Planifier</button>
     </form>
+  )
+}
+
+// Coordonnées démasquées après acceptation : famille (nom, téléphone) et adresse précise de la demande
+function Contact({ mission }: { mission: Mission }) {
+  const info = useApi(async () => {
+    const [famille, demande] = await Promise.all([
+      getFamille(mission.famille_id).catch(() => null),
+      mission.demande_cours_id ? getDemande(mission.demande_cours_id).catch(() => null) : Promise.resolve(null),
+    ])
+    return { famille, demande }
+  }, [mission.id])
+  const f = info.data?.famille
+  const d = info.data?.demande
+  if (info.loading || (!f && !d)) return null
+  const tel = f?.user.phone
+  const lieu = d ? [d.localisation_quartier, d.commune_arrondissement, d.localisation_ville].filter(Boolean).join(', ') : ''
+  return (
+    <div className="es-contact">
+      {f && (
+        <div>
+          <span className="es-contact-ico"><Icon name="phone" size={18} /></span>
+          <span>
+            <small>Famille</small>
+            <b>{f.user.full_name}</b>
+            {tel ? <a href={lienTel(tel)}>{tel}</a> : <em className="ks-mu ks-sm">Téléphone visible après confirmation de l’affectation</em>}
+          </span>
+        </div>
+      )}
+      {d && (
+        <div>
+          <span className="es-contact-ico"><Icon name="pin" size={18} /></span>
+          <span>
+            <small>{MODALITE_LABEL[d.modalite]}</small>
+            <b>{lieu}</b>
+            {d.localisation_point_repere && <span className="ks-sm">Repère : {d.localisation_point_repere}</span>}
+            {d.disponibilites && <span className="ks-sm ks-mu">Dispo : {d.disponibilites}</span>}
+          </span>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -170,7 +252,8 @@ export default function EnsSeance() {
       <PageHero eyebrow="Espace enseignant" title="Mes séances"
         text={aDeclarer > 0
           ? `${aDeclarer} séance${aDeclarer > 1 ? 's' : ''} à déclarer : envoyez le compte rendu pour être rémunéré.`
-          : 'Planifiez vos cours, déclarez-les après chaque séance et échangez avec la famille.'} />
+          : 'Planifiez vos cours, déclarez-les après chaque séance et échangez avec la famille.'}
+        action={<Link to="/enseignant/historique" className="ks-btn ch-hero-cta"><Icon name="list" size={16} /> Historique</Link>} />
       {sent && (
         <div className="ch-todo es-sent" role="status">
           <span className="ch-todo-ico"><Icon name="check" /></span>
@@ -212,10 +295,14 @@ export default function EnsSeance() {
                 <div><span>Heures réalisées</span><b>{mission.nombre_heures_realisees} h</b></div>
                 <div><span>Votre tarif</span><b>{mission.tarif_horaire_enseignant ? `${fcfa(mission.tarif_horaire_enseignant)}/h` : '—'}</b></div>
               </div>
-              <button type="button" className="ks-btn cm-chat" onClick={() => setChat(true)}>💬 Écrire à la famille</button>
+              {mission.status === 'active' && <Contact mission={mission} />}
+              <div className="ks-row">
+                <button type="button" className="ks-btn cm-chat" onClick={() => setChat(true)}><Icon name="chat" size={16} /> Écrire à la famille</button>
+                {mission.beneficiaire_id && <Link to={`/enseignant/progression/${mission.beneficiaire_id}`} className="ks-btn cm-chat"><Icon name="trend" size={16} /> Progression de l’élève</Link>}
+              </div>
             </div>
 
-            {mission.status === 'active' && <Planifier missionId={mission.id} onDone={data.reload} />}
+            {mission.status === 'active' && <Planifier mission={mission} courses={data.data?.courses ?? []} missions={missions} onDone={data.reload} />}
 
             <h2>Séances</h2>
             {seances.length === 0 && <p className="ks-mu ks-sm">Aucune séance planifiée.</p>}
@@ -231,6 +318,7 @@ export default function EnsSeance() {
                         <Bd s={todo ? { label: 'À déclarer', tone: 'wn' } : status(c)} />
                       </div>
                       {c.motif_contestation && <p className="ks-sm cm-contest"><b>Contestation de la famille :</b> {c.motif_contestation}</p>}
+                      {c.resolution_admin && <p className="ks-sm cm-contest"><b>Décision de l’équipe{c.pourcentage_facturation != null && c.pourcentage_facturation < 100 ? ` (${c.pourcentage_facturation} % retenus)` : ''} :</b> {c.resolution_admin}</p>}
                       {c.status === 'planifiee' && (
                         todo
                           ? <div className="ks-row"><button type="button" className="ks-btn p" onClick={() => { setDeclaring(c); setSent(false) }}>Déclarer la séance</button></div>

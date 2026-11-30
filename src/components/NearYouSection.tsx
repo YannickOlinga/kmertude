@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { asset } from '../lib/asset'
+import { img } from '../lib/asset'
 import './NearYouSection.css'
 
 export default function NearYouSection() {
@@ -15,7 +15,7 @@ export default function NearYouSection() {
     <section className="km-near" aria-labelledby="km-near-title">
       <div className="km-near-inner">
         <div className="km-near-media">
-          <img src={asset('/i.jpg')} alt="Un enseignant accompagne deux élèves" loading="lazy" decoding="async" />
+          <img {...img('/i.jpg')} alt="Un enseignant accompagne deux élèves" loading="lazy" decoding="async" />
           <span className="km-near-tag">Près de chez vous</span>
         </div>
 

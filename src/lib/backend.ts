@@ -1,12 +1,23 @@
 // Appels typés vers les endpoints métier du backend (tous authentifiés sauf mention contraire).
 // Les listes sont filtrées côté serveur selon l'utilisateur connecté (famille / enseignant).
-import { api, apiBlob } from './api'
+import { api, apiBlob, ApiError } from './api'
 import type { User } from './session'
 
 const get = <T>(path: string, query?: Record<string, string | number | boolean | undefined>) =>
   api<T>(path, { auth: true, query })
 const send = <T>(method: string, path: string, body?: unknown) =>
   api<T>(path, { auth: true, method, body: body === undefined ? undefined : JSON.stringify(body) })
+
+// Le backend plafonne limit à 100 : on enchaîne les pages jusqu'à la dernière
+async function getAll<T>(path: string, query: Record<string, string | number | boolean | undefined> = {}, max = 2000): Promise<T[]> {
+  const out: T[] = []
+  for (let skip = 0; skip < max; skip += 100) {
+    const page = await get<T[]>(path, { ...query, skip, limit: 100 })
+    out.push(...page)
+    if (page.length < 100) break
+  }
+  return out
+}
 
 /* ---------- Formatage ---------- */
 
@@ -43,8 +54,11 @@ export const getReferentiels = () => {
 
 /* ---------- Utilisateur / profils ---------- */
 
-export type UserUpdate = Partial<Pick<User, 'username' | 'email' | 'phone' | 'first_name' | 'last_name'>>
+export type UserUpdate = Partial<Pick<User, 'username' | 'email' | 'phone' | 'first_name' | 'last_name' | 'is_active'>>
 export const updateUser = (id: number, data: UserUpdate) => send<User>('PUT', `/users/${id}`, data)
+// Admin : liste des comptes (filtrable par type), inclut les comptes désactivés sauf active_only
+export const listUsers = (query?: { user_type?: User['user_type']; active_only?: boolean }) =>
+  getAll<User>('/users', { active_only: false, ...query })
 
 export type Enseignant = {
   id: number
@@ -81,6 +95,10 @@ export type Beneficiaire = {
   date_naissance: string | null
   besoins_specifiques: string | null
   is_active: boolean
+  // Vue admin
+  notes_administratives?: string | null
+  est_mineur?: boolean
+  created_at?: string
 }
 export type BeneficiaireCreate = Pick<Beneficiaire, 'prenom' | 'nom' | 'classe_niveau'> &
   Partial<Pick<Beneficiaire, 'serie' | 'etablissement_scolaire' | 'date_naissance' | 'besoins_specifiques'>>
@@ -89,7 +107,8 @@ export const createBeneficiaire = (data: BeneficiaireCreate) => send<Beneficiair
 // Apprenant adulte : le compte famille est lui-même bénéficiaire
 export const createAutoBeneficiaire = (data: Partial<BeneficiaireCreate> & { classe_niveau: string }) =>
   send<Beneficiaire>('POST', '/beneficiaires/auto', data)
-export const updateBeneficiaire = (id: number, data: Partial<BeneficiaireCreate>) => send<Beneficiaire>('PUT', `/beneficiaires/${id}`, data)
+export const updateBeneficiaire = (id: number, data: Partial<BeneficiaireCreate> & { notes_administratives?: string | null }) =>
+  send<Beneficiaire>('PUT', `/beneficiaires/${id}`, data)
 export const deleteBeneficiaire = (id: number) => send('DELETE', `/beneficiaires/${id}`)
 
 /* ---------- Demandes de cours (famille) ---------- */
@@ -182,6 +201,8 @@ export type Mission = {
   date_fin: string | null
   famille_id: number
   enseignant_id: number
+  beneficiaire_id: number | null
+  demande_cours_id: number | null
   tarif_horaire: number
   tarif_horaire_enseignant: number | null
   nombre_heures_prevues: number | null
@@ -204,6 +225,9 @@ export type SeanceStatut = 'planifiee' | 'declaree' | 'contestee' | 'validee' | 
 export type Course = {
   id: number
   mission_id: number
+  famille_id: number
+  enseignant_id: number
+  beneficiaire_id?: number | null
   date_heure_debut: string
   date_heure_fin: string
   duree_minutes: number
@@ -212,10 +236,23 @@ export type Course = {
   heures_declarees: number | null
   date_expiration_validation: string | null
   motif_contestation: string | null
+  date_contestation: string | null
+  resolution_admin: string | null
+  pourcentage_facturation: number | null
   montant_cours: number | null
   remuneration_enseignant: number | null
   status: SeanceStatut
   is_past: boolean
+  // Détail de la fiche de séance
+  mode_cours?: string | null
+  lien_visio?: string | null
+  objectifs_seance?: string | null
+  progres_eleve?: string | null
+  devoirs_donnes?: string | null
+  date_declaration?: string | null
+  date_validation?: string | null
+  est_tardive?: boolean
+  validation_automatique?: boolean
 }
 export const listCourses = (query?: { mission_id?: number; status?: SeanceStatut }) => get<Course[]>('/courses', query)
 export type DeclarationSeance = {
@@ -234,6 +271,10 @@ export type CourseCreate = { mission_id: number; date_heure_debut: string; date_
 export const createCourse = (data: CourseCreate) => send<Course>('POST', '/courses', data)
 export const confirmerSeance = (id: number) => send<Course>('POST', `/courses/${id}/confirmer`)
 export const contesterSeance = (id: number, motif: string) => send<Course>('POST', `/courses/${id}/contester`, { motif })
+// Arbitrage d'une séance contestée (admin)
+export type DecisionArbitrage = 'valider_totalite' | 'valider_partiel' | 'annuler' | 'absence_enseignant'
+export const arbitrerSeance = (id: number, data: { decision: DecisionArbitrage; resolution: string; pourcentage?: number | null }) =>
+  send<Course>('POST', `/courses/${id}/arbitrer`, data)
 
 export const SEANCE_STATUT: Record<SeanceStatut, { label: string; tone?: 'ok' | 'warn' }> = {
   planifiee: { label: 'Planifiée' },
@@ -247,8 +288,29 @@ export const SEANCE_STATUT: Record<SeanceStatut, { label: string; tone?: 'ok' | 
 
 /* ---------- Messagerie de mission ---------- */
 
-export type Conversation = { id: number; mission_id: number; unread_count: number; dernier_message_at: string | null }
-export type Message = { id: number; sender_user_id: number; sender_role: string; contenu: string; date_envoi: string }
+export type Conversation = {
+  id: number
+  mission_id: number
+  famille_id: number
+  enseignant_id: number
+  is_active: boolean
+  unread_count: number
+  dernier_message_at: string | null
+  created_at: string
+}
+export type Message = {
+  id: number
+  conversation_id: number
+  sender_user_id: number
+  sender_role: string
+  contenu: string
+  date_envoi: string
+  lu_par_destinataire: boolean
+  date_lecture: string | null
+}
+// Mes conversations (famille / enseignant) ; toutes pour l'admin (supervision)
+export const listConversations = () => get<Conversation[]>('/conversations', { limit: 100 })
+// Attention : lire les messages les marque comme lus pour l'utilisateur connecté
 export const getConversationMission = (missionId: number) => get<Conversation>(`/conversations/mission/${missionId}`)
 export const listMessages = (conversationId: number) => get<Message[]>(`/conversations/${conversationId}/messages`)
 export const sendMessage = (conversationId: number, contenu: string) =>
@@ -285,6 +347,10 @@ export const FACTURE_STATUT: Record<FactureStatut, { label: string; tone?: 'ok' 
 
 export type Encours = {
   famille_id: number
+  plafond_encours: number
+  delai_grace_jours: number
+  depassement_plafond: boolean
+  a_factures_en_retard_bloquantes: boolean
   encours_net: number
   credit_disponible: number
   total_facture_non_solde: number
@@ -349,6 +415,23 @@ export const DOCUMENT_LABEL: Record<DocumentType, string> = {
   rib: 'RIB',
   autre: 'Autre document',
 }
+// Pièces obligatoires pour la certification : une pièce d'identité ET un diplôme ou justificatif d'études.
+// Un créneau est rempli par n'importe lequel de ses types ; le meilleur statut l'emporte (validé > en attente > refusé).
+export type DocumentSlot = { key: string; label: string; hint: string; types: DocumentType[] }
+export const DOCS_OBLIGATOIRES: DocumentSlot[] = [
+  { key: 'identite', label: 'Pièce d’identité', hint: 'CNI ou passeport, recto-verso, lisible', types: ['cni'] },
+  { key: 'etudes', label: 'Diplôme ou justificatif d’études', hint: 'Dernier diplôme, carte ou certificat de scolarité', types: ['diplome', 'justificatif_etudes'] },
+]
+export const DOCS_FACULTATIFS: DocumentType[] = ['casier_judiciaire', 'cv', 'rib', 'autre']
+const RANG: Record<DocumentEnseignant['statut'], number> = { valide: 3, en_attente: 2, refuse: 1 }
+export function slotDocument(slot: DocumentSlot, docs: DocumentEnseignant[]): DocumentEnseignant | null {
+  return docs.filter((d) => slot.types.includes(d.type_document))
+    .sort((a, b) => RANG[b.statut] - RANG[a.statut] || b.date_soumission.localeCompare(a.date_soumission))[0] ?? null
+}
+// Dossier complet = chaque pièce obligatoire envoyée (validée ou en vérification)
+export const obligatoiresEnvoyes = (docs: DocumentEnseignant[]) =>
+  DOCS_OBLIGATOIRES.filter((s) => { const d = slotDocument(s, docs); return d && d.statut !== 'refuse' }).length
+
 export const DOCUMENT_STATUT = {
   en_attente: { label: 'En vérification', tone: 'warn' },
   valide: { label: 'Validé', tone: 'ok' },
@@ -462,12 +545,28 @@ export type DemandeAdmin = DemandeCours & { notes_administratives: string | null
 export const updateDemande = (id: number, data: Partial<Pick<DemandeAdmin, 'tarif_horaire_client' | 'notes_administratives' | 'statut'>>) =>
   send<DemandeAdmin>('PUT', `/demandes-cours/${id}`, data)
 export const getBeneficiaire = (id: number) => get<Beneficiaire>(`/beneficiaires/${id}`)
+// Lecture d'une demande : sert aussi à l'enseignant affecté (adresse et point de repère démasqués)
+export const getDemande = (id: number) => get<DemandeAdmin>(`/demandes-cours/${id}`)
 
 export type Famille = { id: number; user_id: number; nombre_enfants: number; user: User }
 export const getFamille = (id: number) => get<Famille>(`/users/familles/${id}`)
+// Back-office : GET /users/familles (admin) — profil + compte + indicateurs agrégés côté serveur
+export type FamilleListItem = Famille & {
+  created_at: string
+  nombre_beneficiaires: number
+  demandes_en_cours: number
+  missions_actives: number
+  montant_du_fcfa: number
+  a_factures_en_retard: boolean
+}
+export const listFamilles = (query?: { q?: string; active_only?: boolean; impayes_only?: boolean }) =>
+  getAll<FamilleListItem>('/users/familles', query)
 
 export const listEnseignants = (query?: { verified_only?: boolean; specialite?: string }) =>
-  get<Enseignant[]>('/users/enseignants', { limit: 100, ...query })
+  getAll<Enseignant>('/users/enseignants', query)
+export const listBeneficiairesAdmin = () => getAll<Beneficiaire>('/beneficiaires')
+export const listDemandesAdmin = () => getAll<DemandeAdmin>('/demandes-cours')
+export const listMissionsAdmin = (query?: { famille_id?: number; enseignant_id?: number }) => getAll<Mission>('/missions', query)
 export const validerEnseignant = (id: number, statut_validation: Enseignant['statut_validation'], motif?: string) =>
   send<Enseignant>('PUT', `/users/enseignants/${id}/validation`, { statut_validation, motif: motif || null })
 export const listDocumentsEnseignant = (id: number) => get<DocumentEnseignant[]>(`/documents-enseignants/enseignants/${id}`)
@@ -490,7 +589,7 @@ export const getProposition = (id: number) => get<PropositionAdmin>(`/propositio
 export const confirmerAffectation = (id: number, notes_admin?: string) =>
   send<PropositionAdmin>('POST', `/propositions-missions/${id}/confirmer-affectation`, { notes_admin: notes_admin || null })
 
-export const listFacturesAdmin = (query?: { famille_id?: number; statut?: FactureStatut }) => get<Facture[]>('/factures', query)
+export const listFacturesAdmin = (query?: { famille_id?: number; statut?: FactureStatut }) => getAll<Facture>('/factures', query)
 export const rapprochementManuel = (data: {
   famille_id: number
   montant: number
@@ -519,3 +618,99 @@ export const heuresRestantes = (iso: string | null | undefined) =>
 export const genererFacturesMensuelles = (data: { periode_debut: string; periode_fin: string; famille_id?: number | null; delai_echeance_jours?: number }) =>
   send<Facture[]>('POST', '/factures/generer-mensuelle', { delai_echeance_jours: 10, ...data })
 export const emettreFacture = (id: number) => send<Facture>('POST', `/factures/${id}/emettre`)
+
+
+/* ---------- Gestion d'une famille par l'admin (fiche client) ---------- */
+
+// Création pour le compte d'une famille : famille_id obligatoire côté admin
+export const createBeneficiaireFor = (familleId: number, data: BeneficiaireCreate) =>
+  send<Beneficiaire>('POST', '/beneficiaires', { ...data, famille_id: familleId })
+export const createAutoBeneficiaireFor = (familleId: number, data: Partial<BeneficiaireCreate> & { classe_niveau: string }) =>
+  send<Beneficiaire>('POST', '/beneficiaires/auto', { ...data, famille_id: familleId })
+export const reactiverBeneficiaire = (id: number) => send<Beneficiaire>('PUT', `/beneficiaires/${id}`, { is_active: true })
+export const createDemandeFor = (familleId: number, data: DemandeCreate & { tarif_horaire_client?: number | null }) =>
+  send<DemandeCours>('POST', '/demandes-cours', { pays: 'Cameroun', ...data, famille_id: familleId })
+
+export type FamilleReglages = { plafond_encours?: number; delai_grace_jours?: number; preferences?: string | null }
+export const updateFamille = (id: number, data: FamilleReglages) =>
+  send<Famille & { plafond_encours?: number; delai_grace_jours?: number; preferences: string | null }>('PUT', `/users/familles/${id}`, data)
+
+export type MissionAdminUpdate = Partial<Pick<Mission, 'status' | 'nombre_heures_prevues' | 'tarif_horaire' | 'tarif_horaire_enseignant'>> & { notes?: string | null }
+export const updateMission = (id: number, data: MissionAdminUpdate) => send<Mission>('PUT', `/missions/${id}`, data)
+
+export const annulerFacture = (id: number, motif: string) => api<Facture>(`/factures/${id}/annuler`, { auth: true, method: 'POST', query: { motif } })
+export const creerAvoir = (id: number, motif: string, montant_avoir_fcfa?: number | null) =>
+  send<Facture>('POST', `/factures/${id}/avoir`, { motif, montant_avoir_fcfa: montant_avoir_fcfa ?? null })
+
+export type PaymentAdmin = Payment & { famille_id: number | null; reference_sms_recu?: string | null; note_rapprochement?: string | null }
+export const listPaymentsAdmin = (familleId: number) => getAll<PaymentAdmin>('/payments', { famille_id: familleId })
+
+// Création d'un compte famille par l'admin : n'ouvre PAS de session (l'admin reste connecté)
+export const createCompteFamille = (data: { username: string; email: string; password: string; first_name: string; last_name: string; phone: string }) =>
+  api<{ user: User }>('/auth/register', { method: 'POST', body: JSON.stringify({ ...data, user_type: 'famille', nombre_enfants: 0 }) })
+
+/* ---------- Matching (suivi des propositions) ---------- */
+// GET /propositions-missions (admin) — branche feat/propositions-liste-admin.
+// Repli : null si le serveur ne propose pas encore cette route (405/404) → l'appelant utilise son cache local.
+export async function listPropositionsAdmin(query: { demande_cours_id?: number; enseignant_id?: number; statut?: PropositionStatut }): Promise<PropositionAdmin[] | null> {
+  try {
+    return await getAll<PropositionAdmin>('/propositions-missions', query)
+  } catch (e) {
+    if (e instanceof ApiError && [404, 405].includes(e.status)) return null
+    throw e
+  }
+}
+// Enseignants certifiés et actifs. Filtré côté front : verified_only renvoyait une liste vide
+// (anciens booléens) tant que fix/enseignants-verified-only n'est pas déployé.
+export const listEnseignantsCertifies = async () =>
+  (await listEnseignants()).filter((e) => e.statut_validation === 'valide' && e.user.is_active !== false)
+
+// Tous les paiements (admin), paginés
+export const listAllPaymentsAdmin = () => getAll<Payment>('/payments')
+
+/* ---------- Suivi pédagogique (comptes rendus & bilans) ---------- */
+
+export type CompteRendu = {
+  id: number
+  course_id: number | null
+  mission_id: number
+  enseignant_id: number
+  titre: string
+  contenu: string
+  notions_abordees: string | null
+  niveau_assimilation: string | null
+  attitude_concentration: string | null
+  points_blocage: string | null
+  exercices_recommandes: string | null
+  remarques_parents: string | null
+  progres_eleve: string | null
+  points_forts: string | null
+  points_amelioration: string | null
+  recommandations: string | null
+  date_soumission: string | null
+  created_at: string
+  visible_famille: boolean
+}
+// Cloisonné par le serveur : famille → ses missions, enseignant → les siens, admin → tout
+export const listComptesRendus = (query: { mission_id?: number }) => getAll<CompteRendu>('/reports', query)
+
+export type BilanPeriodique = {
+  id: number
+  mission_id: number
+  beneficiaire_id: number
+  numero_bilan: number
+  periode_debut: string
+  periode_fin: string
+  nombre_seances_realisees: number
+  heures_totales_realisees: number
+  synthese_progression: string | null
+  competences_acquises: string | null
+  points_vigilance: string | null
+  conseils_parents: string | null
+  objectifs_prochain_cycle: string | null
+  statut: string
+  date_validation: string | null
+  accuse_reception_famille: boolean
+}
+// Famille : uniquement les bilans validés / publiés (filtré par le serveur)
+export const listBilans = (query: { beneficiaire_id?: number; mission_id?: number }) => getAll<BilanPeriodique>('/bilans-periodiques', query)

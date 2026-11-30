@@ -10,12 +10,45 @@ const LEVELS: { group: string; options: string[] }[] = [
   { group: 'Lycée', options: ['2nde', '1ère', 'Tle'] },
 ]
 
+const SMALL_SCREEN = typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches
+
+function shouldPlayVideo() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+  if (c?.saveData) return false
+  if (c?.effectiveType && /(^|-)2g$|^3g$/.test(c.effectiveType)) return false
+  return true
+}
+
 export default function Hero() {
   const navigate = useNavigate()
   const [offerType, setOfferType] = useState<'individual' | 'group'>('individual')
   const [city, setCity] = useState('')
   const [level, setLevel] = useState('')
   const sectionRef = useRef<HTMLElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  // Vidéo de fond chargée APRÈS l'affichage de la page (l'affiche WebP s'affiche tout de suite) :
+  // 720p sur mobile, 1080p sinon, et rien du tout en mode économie de données / réseau lent / mouvement réduit.
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video || !shouldPlayVideo()) return
+    let idle = 0
+    const start = () => {
+      video.src = asset(SMALL_SCREEN ? '/video/hero-1280.mp4' : '/video/hero-1920.mp4')
+      video.play().catch(() => { /* lecture auto refusée : l'affiche reste */ })
+    }
+    const schedule = () => {
+      const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300))
+      idle = ric(start) as number
+    }
+    if (document.readyState === 'complete') schedule()
+    else window.addEventListener('load', schedule, { once: true })
+    return () => {
+      window.removeEventListener('load', schedule)
+      ;(window.cancelIdleCallback ?? window.clearTimeout)(idle)
+    }
+  }, [])
 
   // Parallaxe : la vidéo défile plus lentement et le contenu s'estompe en quittant l'écran
   useEffect(() => {
@@ -45,17 +78,15 @@ export default function Hero() {
   return (
     <section ref={sectionRef} className="main-hero" aria-labelledby="hero-title">
       <video
+        ref={videoRef}
         className="hero-video"
-        autoPlay
         muted
         loop
         playsInline
         preload="none"
-        poster={asset('/d.jpg')}
+        poster={asset(SMALL_SCREEN ? '/img/hero-poster-960.webp' : '/img/hero-poster-1920.webp')}
         aria-hidden="true"
-      >
-        <source src={asset('/12724010-uhd_4096_2160_60fps.mp4')} type="video/mp4" />
-      </video>
+      />
 
       <div className="hero-inner">
         <div className="hero-headline">

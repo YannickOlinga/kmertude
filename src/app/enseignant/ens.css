@@ -217,3 +217,92 @@
   .ep-facts { grid-template-columns: 1fr; }
   .ed-doc .ks-err, .ed-doc .ks-row { margin-left: 0; }
 }
+
+/* Coordonnées démasquées de la mission */
+.es-contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0 4px; }
+.es-contact > div { display: flex; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--ks-pkl); }
+.es-contact > div > span:last-child { display: grid; gap: 1px; min-width: 0; }
+.es-contact small { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ks-mu); }
+.es-contact a { font-weight: 700; color: var(--ks-ink); }
+.es-contact-ico { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--ks-pk); }
+
+/* ---------- Documents : pièces obligatoires + complémentaires ---------- */
+.ed-req-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.ed-req-head h3 { margin: 0 0 2px !important; }
+.ed-req-head p { margin: 0 !important; }
+.ed-req-bar { margin: 12px 0 14px; background: var(--ks-so); }
+.ed-slots { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ed-slot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--ks-ln);
+  border-radius: 14px;
+  background: var(--ks-card);
+}
+.ed-slot.manquant { border-style: dashed; background: var(--ks-bg); }
+.ed-slot.refuse { border-color: #f5c2c3; }
+.ed-slot-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--ks-ln);
+  border-radius: 12px;
+  background: var(--ks-card);
+  color: var(--ks-ink);
+}
+.ed-slot.valide .ed-slot-ico { border-color: #c8ecd2; background: var(--ks-okb); color: var(--ks-ok); }
+.ed-slot.en_attente .ed-slot-ico { border-color: #ffdfb0; background: var(--ks-wnb); color: var(--ks-wn); }
+.ed-slot.refuse .ed-slot-ico { border-color: #f5c2c3; background: var(--ks-erb); color: var(--ks-er); }
+.ed-slot.manquant .ed-slot-ico { color: var(--ks-mu); }
+.ed-slot-txt { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.ed-slot-txt b { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 600; }
+.ed-slot-txt small { display: flex; align-items: center; gap: 5px; overflow: hidden; color: var(--ks-mu); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+.ed-slot-txt small .ks-ico { flex: none; }
+.ed-motif { color: var(--ks-er) !important; white-space: normal !important; }
+.ed-req {
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: var(--ks-ink);
+  color: #fff;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+.ed-slot-side { display: flex; align-items: center; gap: 10px; flex: none; }
+.ed-doc-act { display: inline-flex; align-items: center; gap: 6px; }
+.ed-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--ks-ln);
+  border-radius: 8px;
+  background: var(--ks-card);
+  color: var(--ks-ink);
+  cursor: pointer;
+}
+.ed-icon-btn:hover { border-color: var(--ks-mu); background: var(--ks-so); }
+.ed-icon-btn.er:hover { border-color: #f5c2c3; background: var(--ks-erb); color: var(--ks-er); }
+.ed-locked { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; color: var(--ks-mu); }
+.ed-slot .ks-btn { display: inline-flex; align-items: center; gap: 6px; }
+.ed-add { display: flex; align-items: flex-end; gap: 8px; margin-top: 12px; }
+.ed-add-type { flex: 1; margin: 0 !important; }
+.ks .ed-add-btn { display: inline-flex; align-items: center; gap: 6px; height: 42px; margin-bottom: 0; }
+.ed-formats { margin-top: 14px !important; }
+.ed-zone-pin { display: grid; place-items: center; color: var(--ks-pk); }
+.ed-x { display: grid; place-items: center; }
+
+@media (max-width: 600px) {
+  .ed-slot { flex-wrap: wrap; }
+  .ed-slot-side { width: 100%; justify-content: space-between; padding-left: 56px; }
+  .ed-add { flex-direction: column; align-items: stretch; }
+}
+.es-conflit { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; }
+.es-conflit .ks-ico { flex: none; margin-top: 2px; }

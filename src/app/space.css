@@ -50,11 +50,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: var(--ks-ink);
-  border-color: var(--ks-ink);
+  background: var(--km-violet, #6b46c1);
+  border-color: var(--km-violet, #6b46c1);
   color: #fff;
 }
-.ks .ks-btn.ch-hero-cta:hover:not(:disabled) { background: var(--ks-pk); border-color: var(--ks-pk); }
+.ks .ks-btn.ch-hero-cta:hover:not(:disabled) { background: var(--km-violet-dark, #5a3aa8); border-color: var(--km-violet-dark, #5a3aa8); }
 
 /* Action à traiter */
 .ch-todo {
@@ -459,10 +459,12 @@
 .cf-due.has-due > b { color: var(--ks-ink); }
 .cf-due small { color: var(--ks-mu); }
 .cf-due .ks-btn { margin-top: 10px; justify-self: start; }
-.cf-enc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px; }
+.cf-enc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px; }
 .cf-enc > div { display: grid; align-content: center; gap: 2px; padding: 12px; border-radius: 12px; background: var(--ks-so); }
 .cf-enc span { font-size: 12px; font-weight: 600; color: var(--ks-mu); }
 .cf-enc b { font-size: 16px; }
+.cf-enc > div.over { background: var(--ks-erb); }
+.cf-enc > div.over b { color: var(--ks-er); }
 
 .cf-list { padding: 4px 0; }
 .cf-row {
@@ -573,3 +575,14 @@
   .sp-tabs { grid-template-columns: 1fr; }
   .sp-tabs small { display: none; }
 }
+
+/* Icônes au trait (remplacent les emojis) */
+.ch-choice-ico, .cp-empty-ico { color: var(--ks-ink); }
+.ch-choice-ico .ks-ico, .cp-empty-ico .ks-ico { stroke-width: 1.6; }
+.eh-status-ico { color: var(--ks-mu); }
+.eh-status.ok .eh-status-ico { color: var(--ks-ok); }
+.eh-status.wn .eh-status-ico { color: var(--ks-wn); }
+.eh-status.er .eh-status-ico { color: var(--ks-er); }
+.ep-note.lock { display: flex; align-items: center; gap: 8px; }
+.ep-note.lock .ks-ico { flex: none; }
+.cm-chat { display: inline-flex; align-items: center; gap: 6px; }

@@ -18,14 +18,7 @@
 .ft a { color: inherit; text-decoration: none; transition: color .2s ease; }
 .ft a:hover { color: #fff; }
 
-.ft-logo {
-  display: inline-block;
-  font-size: 26px;
-  font-weight: 700;
-  color: #fff !important;
-  letter-spacing: -.01em;
-}
-.ft-logo span { color: var(--km-green, #22c55e); }
+.ft-logo { margin-bottom: 4px; }
 
 .ft-brand p {
   margin: 12px 0 20px;

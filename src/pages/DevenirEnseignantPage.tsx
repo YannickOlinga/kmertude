@@ -1,7 +1,7 @@
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import TeacherSignupFlow from '../components/TeacherSignupFlow'
-import { asset } from '../lib/asset'
+import { img } from '../lib/asset'
 import './DemandePage.css'
 
 const PERKS = [
@@ -30,7 +30,7 @@ export default function DevenirEnseignantPage() {
 
             <aside className="dm-aside">
               <div className="dm-advisor">
-                <img src={asset('/z.jpg')} alt="" loading="lazy" decoding="async" />
+                <img {...img('/z.jpg', '(max-width: 900px) 100vw, 380px')} alt="" loading="lazy" decoding="async" />
                 <div>
                   <strong>Enseigner avec Kmertude</strong>
                   <span>Nous trouvons les élèves, vous vous concentrez sur les cours.</span>

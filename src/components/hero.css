@@ -160,7 +160,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-video { display: none; }
-  .main-hero { background: #1a1a1a url('/d.jpg') center / cover no-repeat; }
+  .main-hero { background: #1a1a1a url('/img/hero-poster-1920.webp') center / cover no-repeat; }
 }
 
 @media (max-width: 900px) {

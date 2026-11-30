@@ -102,7 +102,7 @@ export default function EnsPropositions() {
               {p.statut === 'acceptee' ? (
                 <div className="ep-note ok"><b>Mission active.</b> Retrouvez les séances et le chat dans <Link to="/enseignant/seance">Séance</Link>.</div>
               ) : (
-                <div className="ep-note lock">🔒 Nom de famille, téléphone et point de repère restent masqués jusqu’à la confirmation de l’affectation.</div>
+                <div className="ep-note lock"><Icon name="lock" size={15} /> Nom de famille, téléphone et point de repère restent masqués jusqu’à la confirmation de l’affectation.</div>
               )}
               {p.statut === 'option_posee' && <p className="ks-sm ks-mu">Votre accord est enregistré : l’équipe confirme l’affectation avec la famille.</p>}
               {p.statut === 'en_attente' && (

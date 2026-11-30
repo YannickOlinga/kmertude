@@ -7,7 +7,7 @@ import { Field, Loadable, Msg, SelectOther } from '../ui'
 import { Icon } from '../icons'
 import { useReferentiels } from '../referentiels'
 import {
-  createAutoBeneficiaire, createBeneficiaire, listBeneficiaires, listCourses, listDemandes, listMissions, updateBeneficiaire,
+  createAutoBeneficiaire, createBeneficiaire, fcfa, getEncours, listBeneficiaires, resolveFamilleId, listCourses, listDemandes, listMissions, updateBeneficiaire,
   type Beneficiaire,
 } from '../../lib/backend'
 import { useSession } from '../../lib/session'
@@ -93,6 +93,11 @@ export default function ClientHome() {
   const aConfirmer = useApi(() => listCourses({ status: 'declaree' }).catch(() => []))
   const missions = useApi(() => listMissions().catch(() => []))
   const demandes = useApi(() => listDemandes().catch(() => []))
+  // Règle 4 du cahier des charges : alerte d'encours bloquant dès le tableau de bord
+  const encours = useApi(async () => {
+    const id = await resolveFamilleId()
+    return id ? getEncours(id).catch(() => null) : null
+  })
   const [mode, setMode] = useState<Mode>('list')
 
   const done = async () => { setMode('list'); await benefs.reload() }
@@ -109,7 +114,7 @@ export default function ClientHome() {
   return (
     <AppShell>
       <PageHero
-        title={<>Bonjour{prenom ? ` ${prenom}` : ''} 👋</>}
+        title={<>Bonjour{prenom ? ` ${prenom}` : ''}</>}
         text={list.length === 0 ? 'Commençons par savoir qui va suivre les cours.' : 'Retrouvez ici le suivi des cours de votre famille.'}
         action={list.length > 0 && (
           <Link to="/client/demande" className="ks-btn p ch-hero-cta"><Icon name="plus" size={18} /> Demander un cours</Link>
@@ -117,6 +122,15 @@ export default function ClientHome() {
       />
 
       <Loadable loading={benefs.loading} error={benefs.error} onRetry={benefs.reload}>
+        {encours.data && !encours.data.peut_creer_demande && (
+          <div className="cp-block-banner" role="alert">
+            <div>
+              <b>Nouvelle demande de cours impossible</b>
+              <p>{encours.data.motif_blocage ?? `Votre encours (${fcfa(encours.data.encours_net)}) dépasse le plafond autorisé ou une facture est échue depuis plus de 10 jours.`}</p>
+            </div>
+            <Link to="/client/factures" className="ks-btn er">Régler mes factures</Link>
+          </div>
+        )}
         {nbConfirmer > 0 && (
           <Link to="/client/missions" className="ch-todo">
             <span className="ch-todo-ico"><Icon name="check" /></span>
@@ -132,13 +146,13 @@ export default function ClientHome() {
           <>
             <div className="ch-onboard">
               <button type="button" className="ch-choice" onClick={() => setMode('child')}>
-                <span className="ch-choice-ico">👧🏾</span>
+                <span className="ch-choice-ico"><Icon name="users" size={24} /></span>
                 <b>J’inscris mon enfant ou un proche</b>
                 <span>Créer la fiche d’un élève : classe, établissement, besoins.</span>
                 <span className="ch-choice-go">Commencer →</span>
               </button>
               <button type="button" className="ch-choice" onClick={() => setMode('self')}>
-                <span className="ch-choice-ico">🎓</span>
+                <span className="ch-choice-ico"><Icon name="cap" size={24} /></span>
                 <b>C’est pour moi-même</b>
                 <span>Je suis l’apprenant (étudiant ou adulte).</span>
                 <span className="ch-choice-go">Commencer →</span>
@@ -183,7 +197,10 @@ export default function ClientHome() {
                     {b.serie && <span>Série {b.serie}</span>}
                   </div>
                   {b.besoins_specifiques && <p className="ks-sm ks-mu ch-needs">{b.besoins_specifiques}</p>}
-                  <Link to={`/client/demande?beneficiaire=${b.id}`} className="ks-btn p w">Demander un cours</Link>
+                  <div className="ks-row">
+                    <Link to={`/client/progression?eleve=${b.id}`} className="ks-btn"><Icon name="trend" size={15} /> Progression</Link>
+                    <Link to={`/client/demande?beneficiaire=${b.id}`} className="ks-btn p">Demander un cours</Link>
+                  </div>
                 </article>
               ))}
               <button type="button" className="ch-add" onClick={() => setMode('child')}>

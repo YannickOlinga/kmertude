@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
+import { Icon } from '../icons'
 import { Bd, Field, Loadable, Msg, Seg, SelectOther } from '../ui'
 import { AdresseFields } from '../fields'
 import { EMPTY_ADRESSE, useReferentiels, type Adresse } from '../referentiels'
@@ -114,7 +115,7 @@ export default function ClientDemande() {
         <div className="cd-layout">
           {benefs.length === 0 ? (
             <div className="ks-card cp-empty">
-              <span className="cp-empty-ico">👧🏾</span>
+              <span className="cp-empty-ico"><Icon name="users" size={24} /></span>
               <b>Ajoutez d’abord l’élève qui suivra les cours</b>
               <p className="ks-mu ks-sm">Sa classe et ses besoins nous aident à choisir le bon enseignant.</p>
               <Link to="/client" className="ks-btn p">Ajouter un élève</Link>
@@ -159,7 +160,7 @@ export default function ClientDemande() {
               </Block>
 
               <div className="cd-foot">
-                <p className="ks-mu ks-sm">💬 Le tarif est fixé par notre équipe après un appel de qualification, avant tout engagement.</p>
+                <p className="ks-mu ks-sm">Le tarif est fixé par notre équipe après un appel de qualification, avant tout engagement.</p>
                 <Msg {...msg} />
                 <button type="submit" className="ks-btn p w" disabled={busy || blocked}>{busy ? 'Envoi…' : 'Envoyer ma demande'}</button>
               </div>

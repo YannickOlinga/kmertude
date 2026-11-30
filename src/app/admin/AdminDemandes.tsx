@@ -1,16 +1,20 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
+import { Icon } from '../icons'
 import { Bd, Field, Loadable, Msg } from '../ui'
 import {
   DEMANDE_STATUT, MODALITE_LABEL, PROPOSITION_STATUT, confirmerAffectation, createProposition, dateFr, fcfa, getBeneficiaire,
-  getFamille, getProposition, listDemandes, listEnseignants, listZones, updateDemande, type DemandeAdmin, type Zone,
+  getFamille, getProposition, listDemandes, listPropositionsAdmin, updateDemande, type DemandeAdmin,
 } from '../../lib/backend'
+import { suggerer } from '../../lib/matching'
+import { loadMatchingContext } from '../../lib/matchingData'
 import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
 import './admin.css'
 
-// L'API n'expose pas la liste des propositions d'une demande : on garde les ids émis depuis cet écran.
+// Repli si le serveur n'a pas encore GET /propositions-missions : ids émis depuis ce navigateur.
 const SENT_KEY = 'kmertude:admin:propositions'
 const readSent = (): Record<number, number[]> => { try { return JSON.parse(localStorage.getItem(SENT_KEY) ?? '{}') } catch { return {} } }
 const addSent = (demande: number, prop: number) => {
@@ -18,8 +22,6 @@ const addSent = (demande: number, prop: number) => {
   all[demande] = [...new Set([...(all[demande] ?? []), prop])]
   try { localStorage.setItem(SENT_KEY, JSON.stringify(all)) } catch { /* ignore */ }
 }
-
-const norm = (s: string | null | undefined) => (s ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
 
 function Qualification({ demande, onSaved }: { demande: DemandeAdmin; onSaved: () => void }) {
   const ctx = useApi(async () => {
@@ -89,31 +91,29 @@ function Qualification({ demande, onSaved }: { demande: DemandeAdmin; onSaved: (
 }
 
 function Propositions({ demande, onChange }: { demande: DemandeAdmin; onChange: () => void }) {
-  const [filtreMatiere, setFiltreMatiere] = useState(true)
-  const [filtreQuartier, setFiltreQuartier] = useState(true)
+  const [compatibles, setCompatibles] = useState(true)
   const profs = useApi(async () => {
-    const list = await listEnseignants({ verified_only: true })
-    const valides = list.filter((e) => e.statut_validation === 'valide')
-    const zones = new Map<number, Zone[]>(await Promise.all(valides.map(async (e) => [e.id, await listZones(e.id).catch(() => [])] as const)))
-    return { valides, zones }
+    const ctx = await loadMatchingContext()
+    return { valides: ctx.certifies, zones: ctx.zones, charge: ctx.charge }
   })
   const [tarifs, setTarifs] = useState<Record<number, string>>({})
   const [sentIds, setSentIds] = useState<number[]>(() => readSent()[demande.id] ?? [])
-  const sent = useApi(() => Promise.all(sentIds.map((id) => getProposition(id).catch(() => null))), [sentIds.join(',')])
+  // Propositions déjà envoyées pour cette demande : API admin, sinon cache local
+  const sent = useApi(async () => {
+    const fromApi = await listPropositionsAdmin({ demande_cours_id: demande.id }).catch(() => null)
+    if (fromApi) return fromApi
+    return Promise.all(sentIds.map((id) => getProposition(id).catch(() => null)))
+  }, [demande.id, sentIds.join(',')])
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({})
   const [busy, setBusy] = useState<number | null>(null)
 
   const client = demande.tarif_horaire_client
-  const list = (profs.data?.valides ?? []).filter((e) => {
-    if (filtreMatiere && !norm(e.specialites).includes(norm(demande.matiere))) return false
-    if (filtreQuartier && demande.modalite !== 'en_ligne') {
-      // Même ville, et même quartier ou rayon d'intervention d'au moins 5 km
-      const zs = profs.data?.zones.get(e.id) ?? []
-      return zs.some((z) => z.actif && norm(z.ville) === norm(demande.localisation_ville)
-        && (!z.quartier || norm(z.quartier) === norm(demande.localisation_quartier) || (z.rayon_km ?? 0) >= 5))
-    }
-    return true
-  }).sort((a, b) => b.note_sur_5 - a.note_sur_5)
+  // Classement automatique : matière, proximité, note, marge, charge (voir lib/matching.ts)
+  const ranked = (profs.data?.valides ?? [])
+    .map((e) => ({ e, s: suggerer(e, profs.data?.zones.get(e.id) ?? [], demande, client, profs.data?.charge.get(e.id) ?? 0) }))
+    .sort((a, b) => Number(a.s.bloquant) - Number(b.s.bloquant) || b.s.score - a.s.score)
+  const list = ranked.filter((x) => !compatibles || !x.s.bloquant)
+  const nbCompatibles = ranked.filter((x) => !x.s.bloquant).length
 
   const send = async (enseignantId: number, defaut: number | null) => {
     const t = Number.parseInt((tarifs[enseignantId] ?? String(defaut ?? '')).replace(/\D/g, ''), 10)
@@ -153,11 +153,13 @@ function Propositions({ demande, onChange }: { demande: DemandeAdmin; onChange: 
       </div>
 
       <div className="ad-filters">
-        <span className="ks-mu ks-sm">Filtres :</span>
-        {demande.modalite !== 'en_ligne' && (
-          <button type="button" aria-pressed={filtreQuartier} className={filtreQuartier ? 'on' : ''} onClick={() => setFiltreQuartier(!filtreQuartier)}>📍 {demande.localisation_quartier}</button>
-        )}
-        <button type="button" aria-pressed={filtreMatiere} className={filtreMatiere ? 'on' : ''} onClick={() => setFiltreMatiere(!filtreMatiere)}>📘 {demande.matiere}</button>
+        <span className="ks-mu ks-sm">Classés automatiquement par pertinence ·</span>
+        <button type="button" aria-pressed={compatibles} className={compatibles ? 'on' : ''} onClick={() => setCompatibles(true)}>
+          <Icon name="sparkle" size={14} /> Compatibles ({profs.data ? nbCompatibles : '…'})
+        </button>
+        <button type="button" aria-pressed={!compatibles} className={!compatibles ? 'on' : ''} onClick={() => setCompatibles(false)}>
+          Tous ({profs.data ? ranked.length : '…'})
+        </button>
       </div>
       <Msg {...msg} />
 
@@ -174,26 +176,34 @@ function Propositions({ demande, onChange }: { demande: DemandeAdmin; onChange: 
         </div>
       )}
 
-      <Loadable loading={profs.loading} error={profs.error} onRetry={profs.reload} empty={!list.length} emptyText="Aucun enseignant validé ne correspond à ces filtres.">
-        {list.map((e) => {
-          const t = Number.parseInt((tarifs[e.id] ?? String(e.tarif_horaire ?? '')).replace(/\D/g, ''), 10) || 0
+      <Loadable loading={profs.loading} error={profs.error} onRetry={profs.reload} empty={!list.length}
+        emptyText={compatibles ? 'Aucun enseignant certifié n’enseigne cette matière dans cette zone. Affichez « Tous » pour élargir.' : 'Aucun enseignant certifié.'}>
+        {list.map(({ e, s: sug }, rank) => {
+          const defaut = String(sug.tarifConseille ?? e.tarif_horaire ?? '')
+          const t = Number.parseInt((tarifs[e.id] ?? defaut).replace(/\D/g, ''), 10) || 0
           const deja = byProf.get(e.id)
           const marge = client ? client - t : null
           const zones = (profs.data?.zones.get(e.id) ?? []).map((z) => z.quartier ?? z.ville).join(', ')
           return (
-            <article key={e.id} className="ad-cand">
+            <article key={e.id} className={`ad-cand ${rank < 3 && !sug.bloquant ? 'top' : ''} ${sug.bloquant ? 'off' : ''}`}>
+              {rank < 3 && !sug.bloquant && <span className="ad-cand-rank">{rank === 0 ? <><Icon name="sparkle" size={14} /> Meilleure suggestion</> : `Suggestion n°${rank + 1}`}</span>}
               <div className="ad-cand-top">
                 <span className="ad-cand-av">{(e.user.first_name?.[0] ?? '?').toUpperCase()}</span>
                 <span className="ad-cand-id">
                   <b>{e.user.first_name} {e.user.last_name?.[0] ?? ''}.</b>
                   <small>{e.specialites} · {zones || 'zones non renseignées'}</small>
                 </span>
-                <span className="ad-rating">★ {e.note_sur_5.toFixed(1)} <small>({e.nombre_avis})</small></span>
+                <span className={`ad-score ${sug.score >= 70 ? 'hi' : sug.score >= 45 ? 'md' : ''}`} title="Score de compatibilité">
+                  <b>{sug.score}</b><small>/100</small>
+                </span>
               </div>
+              <ul className="ad-why">
+                {sug.raisons.map((r) => <li key={r.label} className={r.ok ? 'ok' : 'ko'}>{r.ok ? '✓' : '✕'} {r.label}</li>)}
+              </ul>
               <div className="ad-cand-deal">
                 <label>
                   <span>Tarif prof (FCFA/h)</span>
-                  <input className="ks-input" inputMode="numeric" value={tarifs[e.id] ?? String(e.tarif_horaire ?? '')}
+                  <input className="ks-input" inputMode="numeric" value={tarifs[e.id] ?? defaut}
                     onChange={(x) => setTarifs({ ...tarifs, [e.id]: x.target.value })} />
                 </label>
                 <div className={`ad-marge ${marge == null ? '' : marge > 0 ? 'ok' : 'er'}`}>
@@ -202,7 +212,7 @@ function Propositions({ demande, onChange }: { demande: DemandeAdmin; onChange: 
                 </div>
                 {deja && ['en_attente', 'option_posee', 'acceptee'].includes(deja.statut)
                   ? <Bd s={{ label: deja.statut === 'en_attente' ? 'Envoyée · 48 h' : PROPOSITION_STATUT[deja.statut].label, tone: 'ok' }} />
-                  : <button type="button" className="ks-btn sm p" disabled={busy === e.id || !client} onClick={() => send(e.id, e.tarif_horaire)}>Proposer</button>}
+                  : <button type="button" className="ks-btn sm p" disabled={busy === e.id || !client} onClick={() => send(e.id, sug.tarifConseille ?? e.tarif_horaire)}>Proposer</button>}
               </div>
             </article>
           )
@@ -216,9 +226,11 @@ const A_TRAITER: string[] = ['soumise', 'en_cours_traitement', 'proposee']
 
 // 4B — Qualification & proposition
 export default function AdminDemandes() {
-  const [statut, setStatut] = useState<'a_traiter' | 'affectee' | 'toutes'>('a_traiter')
+  // ?id=… : ouverture directe d'une demande (depuis la fiche client), quel que soit son statut
+  const [params] = useSearchParams()
+  const [statut, setStatut] = useState<'a_traiter' | 'affectee' | 'toutes'>(() => (params.get('id') ? 'toutes' : 'a_traiter'))
   const demandes = useApi(async () => (await listDemandes()) as DemandeAdmin[])
-  const [selected, setSelected] = useState<number | null>(null)
+  const [selected, setSelected] = useState<number | null>(() => Number(params.get('id')) || null)
 
   const list = (demandes.data ?? []).filter((d) =>
     statut === 'toutes' ? true : statut === 'affectee' ? d.statut === 'affectee' : A_TRAITER.includes(d.statut))
@@ -241,7 +253,7 @@ export default function AdminDemandes() {
       <Loadable loading={demandes.loading} error={demandes.error} onRetry={demandes.reload}>
         {list.length === 0 ? (
           <div className="ks-card cp-empty">
-            <span className="cp-empty-ico">📭</span>
+            <span className="cp-empty-ico"><Icon name="inbox" size={24} /></span>
             <b>Aucune demande dans cette catégorie</b>
             <p className="ks-mu ks-sm">Les nouvelles demandes des familles arrivent ici.</p>
           </div>
@@ -254,7 +266,7 @@ export default function AdminDemandes() {
                     <b>{d.matiere} · {d.niveau}</b>
                     <Bd s={DEMANDE_STATUT[d.statut]} />
                   </span>
-                  <small>📍 {d.localisation_quartier}, {d.localisation_ville}</small>
+                  <small className="ad-loc"><Icon name="pin" size={13} /> {d.localisation_quartier}, {d.localisation_ville}</small>
                   <small className="ks-sp">
                     <span>D-{d.id} · {dateFr(d.date_soumission)}</span>
                     <span>{d.tarif_horaire_client ? `${fcfa(d.tarif_horaire_client)}/h` : 'Tarif à fixer'}</span>

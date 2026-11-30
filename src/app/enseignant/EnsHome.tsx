@@ -4,17 +4,17 @@ import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { Loadable } from '../ui'
 import { useEnseignant } from './useEnseignant'
-import { getCoordonnees, listCourses, listMesDocuments, listMesPropositions, listMissions, listZones } from '../../lib/backend'
+import { DOCS_OBLIGATOIRES, getCoordonnees, obligatoiresEnvoyes, listCourses, listMesDocuments, listMesPropositions, listMissions, listZones } from '../../lib/backend'
 import { useSession } from '../../lib/session'
 import { useApi } from '../../lib/useApi'
 import '../space.css'
 import './ens.css'
 
 const STATUT = {
-  en_attente: { tone: 'wn', ico: '⏳', title: 'Profil en attente de validation', text: 'Notre équipe vérifie votre dossier. Vous pourrez accepter des missions dès sa certification.' },
-  valide: { tone: 'ok', ico: '✅', title: 'Profil certifié', text: 'Vous êtes prêt à recevoir des propositions de mission.' },
-  refuse: { tone: 'er', ico: '⛔', title: 'Dossier refusé', text: 'Contactez l’équipe Kmertude pour en savoir plus.' },
-  suspendu: { tone: 'er', ico: '⛔', title: 'Compte suspendu', text: 'Contactez l’équipe Kmertude.' },
+  en_attente: { tone: 'wn', ico: 'clock' as const, title: 'Profil en attente de validation', text: 'Notre équipe vérifie votre dossier. Vous pourrez accepter des missions dès sa certification.' },
+  valide: { tone: 'ok', ico: 'checkCircle' as const, title: 'Profil certifié', text: 'Vous êtes prêt à recevoir des propositions de mission.' },
+  refuse: { tone: 'er', ico: 'ban' as const, title: 'Dossier refusé', text: 'Contactez l’équipe Kmertude pour en savoir plus.' },
+  suspendu: { tone: 'er', ico: 'ban' as const, title: 'Compte suspendu', text: 'Contactez l’équipe Kmertude.' },
 } as const
 
 // 3A — Tableau de bord : le statut de validation est le premier élément visible
@@ -40,7 +40,7 @@ export default function EnsHome() {
       getCoordonnees().catch(() => null),
       listMesDocuments().catch(() => []),
     ])
-    return { zones: zones.length, momo: Boolean(coord), docs: docs.length }
+    return { zones: zones.length, momo: Boolean(coord), docs: obligatoiresEnvoyes(docs) }
   }, [ens.data?.id])
 
   const statut = STATUT[ens.data?.statut_validation ?? 'en_attente']
@@ -50,18 +50,18 @@ export default function EnsHome() {
   const checklist = dossier.data ? [
     { done: dossier.data.zones > 0, label: 'Zones d’intervention', hint: 'Où pouvez-vous vous déplacer ?' },
     { done: dossier.data.momo, label: 'Numéro Mobile Money', hint: 'Pour recevoir vos rémunérations' },
-    { done: dossier.data.docs > 0, label: 'Documents justificatifs', hint: 'Pièce d’identité, diplômes' },
+    { done: dossier.data.docs >= DOCS_OBLIGATOIRES.length, label: 'Documents obligatoires', hint: `${dossier.data.docs}/${DOCS_OBLIGATOIRES.length} envoyés · pièce d’identité et diplôme` },
   ] : []
   const nbDone = checklist.filter((x) => x.done).length
 
   return (
     <AppShell>
-      <PageHero eyebrow="Espace enseignant" title={<>Bonjour{prenom ? ` ${prenom}` : ''} 👋</>}
+      <PageHero eyebrow="Espace enseignant" title={<>Bonjour{prenom ? ` ${prenom}` : ''}</>}
         text="Retrouvez vos propositions, vos séances et vos rémunérations." />
 
       <Loadable loading={ens.loading} error={ens.error} onRetry={ens.reload}>
         <div className={`eh-status ${statut.tone}`}>
-          <span className="eh-status-ico" aria-hidden="true">{statut.ico}</span>
+          <span className="eh-status-ico" aria-hidden="true"><Icon name={statut.ico} size={22} /></span>
           <div>
             <b>{statut.title}</b>
             <p>{statut.text}</p>

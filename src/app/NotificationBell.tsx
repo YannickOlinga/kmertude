@@ -1,0 +1,169 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Icon, type IconName } from './icons'
+import { NOTIF_EVENT, listNotifications, markAllRead, markRead, subscribe, type AppNotification } from '../lib/notifications'
+import { cheminInterne } from '../lib/securite'
+import './notifications.css'
+
+const ICONS: [RegExp, IconName][] = [
+  [/^message/, 'chat'], [/^proposition/, 'inbox'], [/^affectation/, 'users'], [/^demande/, 'list'],
+  [/^seance_contestee|arbitree/, 'scale'], [/^seance/, 'pen'], [/^facture/, 'receipt'], [/^paiement/, 'checkCircle'],
+  [/^bordereau/, 'money'], [/^profil_valide/, 'checkCircle'], [/^profil/, 'ban'], [/^document/, 'file'],
+]
+const iconFor = (type: string): IconName => ICONS.find(([re]) => re.test(type))?.[1] ?? 'bell'
+
+function ilya(iso: string | null) {
+  if (!iso) return ''
+  const s = (Date.now() - new Date(iso).getTime()) / 1000
+  if (s < 60) return 'À l’instant'
+  if (s < 3600) return `Il y a ${Math.floor(s / 60)} min`
+  if (s < 86_400) return `Il y a ${Math.floor(s / 3600)} h`
+  if (s < 172_800) return 'Hier'
+  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+}
+
+type Toast = AppNotification & { key: number }
+
+export default function NotificationBell() {
+  const navigate = useNavigate()
+  const [open, setOpen] = useState(false)
+  const [unread, setUnread] = useState(0)
+  const [items, setItems] = useState<AppNotification[] | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(false)
+  const [live, setLive] = useState(false)
+  const [unavailable, setUnavailable] = useState(false)
+  const [toasts, setToasts] = useState<Toast[]>([])
+  const [, tick] = useState(0) // rafraîchit les « il y a … »
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError(false)
+    try { setItems(await listNotifications(20)) } catch { setError(true) } finally { setLoading(false) }
+  }, [])
+
+  // Flux temps réel
+  useEffect(() => subscribe((e) => {
+    if (e.kind === 'status') setLive(e.live)
+    if (e.kind === 'unavailable') { setUnavailable(true); setLive(false) }
+    if (e.kind === 'unread' || e.kind === 'notification') setUnavailable(false)
+    if (e.kind === 'unread') setUnread(e.unread)
+    if (e.kind === 'notification') {
+      const n = e.notification
+      if (e.unread >= 0) setUnread(e.unread)
+      setItems((list) => (list ? [n, ...list.filter((x) => x.id !== n.id)].slice(0, 30) : list))
+      const key = n.id * 1000 + Math.floor(Math.random() * 1000)
+      setToasts((t) => [...t.slice(-2), { ...n, key }])
+      window.setTimeout(() => setToasts((t) => t.filter((x) => x.key !== key)), 6000)
+      window.dispatchEvent(new CustomEvent(NOTIF_EVENT, { detail: n }))
+      // Onglet en arrière-plan : notification système si l'utilisateur l'a autorisée
+      if (document.visibilityState === 'hidden' && 'Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(n.titre, { body: n.message ?? undefined, tag: `km-${n.id}` }) } catch { /* ignore */ }
+      }
+    }
+  }), [])
+
+  useEffect(() => { if (open && !items && !unavailable) void load() }, [open, items, unavailable, load])
+  useEffect(() => { const t = window.setInterval(() => tick((x) => x + 1), 60_000); return () => window.clearInterval(t) }, [])
+
+  // Fermeture : clic à l'extérieur ou Échap
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => { if (!rootRef.current?.contains(e.target as Node)) setOpen(false) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [open])
+
+  const openItem = (n: AppNotification) => {
+    if (!n.lu) {
+      setItems((list) => list?.map((x) => (x.id === n.id ? { ...x, lu: true } : x)) ?? null)
+      setUnread((u) => Math.max(0, u - 1))
+      void markRead(n.id).catch(() => null)
+    }
+    setOpen(false)
+    setToasts((t) => t.filter((x) => x.id !== n.id))
+    const lien = cheminInterne(n.lien)
+    if (lien) navigate(lien)
+  }
+  const readAll = async () => {
+    setItems((list) => list?.map((x) => ({ ...x, lu: true })) ?? null)
+    setUnread(0)
+    await markAllRead().catch(() => null)
+  }
+  const canAskBrowser = typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default'
+
+  return (
+    <div className="nb" ref={rootRef}>
+      <button type="button" data-tour="notifications" className={`nb-btn ${open ? 'on' : ''}`} onClick={() => setOpen((o) => !o)}
+        aria-label={unread > 0 ? `Notifications : ${unread} non lues` : 'Notifications'} aria-expanded={open} aria-haspopup="dialog" title="Notifications">
+        <Icon name="bell" size={18} />
+        {unread > 0 && <span className="nb-count">{unread > 99 ? '99+' : unread}</span>}
+      </button>
+
+      {open && (
+        <div className="nb-panel" role="dialog" aria-label="Notifications">
+          <div className="nb-head">
+            <b>Notifications</b>
+            <span className={`nb-live ${live ? 'on' : ''}`} title={live ? 'Mises à jour en direct' : 'Mises à jour toutes les 30 s'}>
+              {unavailable ? 'Indisponible' : live ? 'En direct' : 'Hors ligne'}
+            </span>
+            {unread > 0 && <button type="button" className="nb-link" onClick={readAll}>Tout marquer comme lu</button>}
+          </div>
+          <div className="nb-list">
+            {unavailable && (
+              <div className="nb-empty">
+                <span className="nb-empty-ico" aria-hidden="true"><Icon name="tool" size={22} /></span>
+                <b>Bientôt disponible</b>
+                <p>Les notifications seront actives après la prochaine mise à jour du serveur.</p>
+              </div>
+            )}
+            {!unavailable && loading && !items && <p className="nb-state">Chargement…</p>}
+            {!unavailable && error && <p className="nb-state">Impossible de charger les notifications. <button type="button" className="nb-link" onClick={load}>Réessayer</button></p>}
+            {items?.length === 0 && (
+              <div className="nb-empty">
+                <span className="nb-empty-ico" aria-hidden="true"><Icon name="bell" size={22} /></span>
+                <b>Rien de nouveau</b>
+                <p>Vous serez prévenu ici dès qu’il se passe quelque chose : message, proposition, séance, facture…</p>
+              </div>
+            )}
+            {items?.map((n) => (
+              <button key={n.id} type="button" className={`nb-item ${n.lu ? '' : 'unread'}`} onClick={() => openItem(n)}>
+                <span className="nb-ico" aria-hidden="true"><Icon name={iconFor(n.type)} size={16} /></span>
+                <span className="nb-txt">
+                  <b>{n.titre}</b>
+                  {n.message && <span className="nb-msg">{n.message}</span>}
+                  <time>{ilya(n.created_at)}</time>
+                </span>
+                {!n.lu && <i className="nb-dot" aria-label="Non lue" />}
+              </button>
+            ))}
+          </div>
+          {canAskBrowser && (
+            <div className="nb-foot">
+              <button type="button" className="nb-link" onClick={() => void Notification.requestPermission().then(() => tick((x) => x + 1))}>
+                Recevoir aussi les alertes quand l’onglet est en arrière-plan
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {toasts.length > 0 && (
+        <div className="nb-toasts" aria-live="polite">
+          {toasts.map((t) => (
+            <div key={t.key} className="nb-toast">
+              <button type="button" className="nb-toast-main" onClick={() => openItem(t)}>
+                <span className="nb-ico" aria-hidden="true"><Icon name={iconFor(t.type)} size={16} /></span>
+                <span className="nb-txt"><b>{t.titre}</b>{t.message && <span className="nb-msg">{t.message}</span>}</span>
+              </button>
+              <button type="button" className="nb-toast-x" aria-label="Fermer" onClick={() => setToasts((x) => x.filter((y) => y.key !== t.key))}>×</button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

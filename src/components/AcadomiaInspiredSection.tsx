@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ProfileFormModal, { type Profile } from './ProfileFormModal'
 import { getSearch, type SavedSearch } from '../lib/savedSearches'
-import { asset } from '../lib/asset'
+import { img } from '../lib/asset'
 import './AcadomiaInspiredSection.css'
 
 const PROFILES: { id: Profile; title: string; titleSuffix?: string; subtitle: string }[] = [
@@ -40,7 +40,7 @@ export default function AcadomiaInspiredSection() {
   return (
     <section className="km-academia-section" aria-labelledby="km-academia-title">
       {open && profile && <ProfileFormModal profile={profile} initial={initial} onClose={() => setOpen(false)} />}
-      <img className="km-academia-bg" src={asset('/h.jpg')} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      <img className="km-academia-bg" {...img('/h.jpg', '100vw')} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       <div className="km-academia-overlay" aria-hidden="true" />
 
       <div className="km-academia-inner">

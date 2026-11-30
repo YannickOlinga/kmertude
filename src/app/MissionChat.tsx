@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { Loadable, Modal, Msg } from './ui'
 import { dateFr, getConversationMission, listMessages, sendMessage } from '../lib/backend'
 import { useSession } from '../lib/session'
@@ -49,7 +50,7 @@ export default function MissionChat({ missionId, title, onClose }: { missionId: 
         <Msg error={err} />
         <div className="ks-row">
           <button type="button" className="ks-btn" onClick={onClose}>Fermer</button>
-          <button type="button" className="ks-btn" onClick={reload}>Actualiser</button>
+          <Link to={`/messages?mission=${missionId}`} className="ks-btn">Ouvrir dans Messages</Link>
           <button type="submit" className="ks-btn p" disabled={busy || !text.trim()}>Envoyer</button>
         </div>
       </form>

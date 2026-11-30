@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import SavedSearchesMenu from './SavedSearchesMenu'
+import Logo from './Logo'
 import { ROLE_LABEL, displayName, logout, useSession } from '../lib/session'
 import './UserNavbar.css'
 
@@ -27,10 +28,7 @@ export default function UserNavbar() {
       <div className="user-navbar-container">
         <div className="user-navbar-left">
           <div className="logo">
-            <Link to="/" className="logo-link">
-              <h1>Kmertude</h1>
-              <span>soutien scolaire</span>
-            </Link>
+            <Logo size="sm" />
           </div>
         </div>
 
@@ -85,10 +83,7 @@ export default function UserNavbar() {
 
       <aside className={`user-mobile-menu ${isMobileMenuOpen ? 'active' : ''}`}>
         <div className="user-mobile-menu-header">
-          <div className="user-mobile-menu-logo">
-            <h1>Kmertude</h1>
-            <span>soutien scolaire</span>
-          </div>
+          <div className="user-mobile-menu-logo"><Logo size="sm" onClick={closeMenu} /></div>
           <button className="btn-logout" type="button" onClick={closeMenu} aria-label="Fermer le menu">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="18" y1="6" x2="6" y2="18"></line>
