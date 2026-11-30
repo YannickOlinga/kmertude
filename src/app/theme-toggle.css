@@ -1,0 +1,70 @@
+/* Interrupteur clair / sombre — partagé par les espaces et les pages de connexion */
+.theme-toggle {
+  --tt-track: #f2f2f2;
+  --tt-ln: #e5e5e5;
+  --tt-ln-hover: #cfcfcf;
+  --tt-knob: #ffffff;
+  --tt-knob-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 0 0 1px rgba(0, 0, 0, .04);
+  --tt-mu: #8f8f8f;
+  --tt-ink: #171717;
+  --tt-sun: #b45309;
+  --tt-moon: #6b46c1;
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  width: 58px;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid var(--tt-ln);
+  border-radius: 999px;
+  background: var(--tt-track);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color .15s ease, background-color .2s ease;
+}
+:root[data-theme="dark"] .theme-toggle {
+  --tt-track: #1a1a1a;
+  --tt-ln: #2e2e2e;
+  --tt-ln-hover: #474747;
+  --tt-knob: #303030;
+  --tt-knob-shadow: 0 1px 2px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .06);
+  --tt-mu: #8f8f8f;
+  --tt-ink: #ededed;
+  --tt-sun: #fbbf24;
+  --tt-moon: #c4b5fd;
+}
+.theme-toggle:hover { border-color: var(--tt-ln-hover); }
+.theme-toggle:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(107, 70, 193, .35); }
+
+/* Pastille : sous le soleil en clair, sous la lune en sombre */
+.tt-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--tt-knob);
+  box-shadow: var(--tt-knob-shadow);
+  transition: transform .25s cubic-bezier(.3, .7, .4, 1), background-color .2s ease;
+}
+.theme-toggle.is-dark .tt-knob { transform: translateX(28px); }
+
+.tt-ico {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--tt-mu);
+  transition: color .2s ease, transform .35s cubic-bezier(.3, .7, .4, 1);
+}
+.tt-moon { margin-left: 4px; }
+.theme-toggle:not(.is-dark) .tt-sun { color: var(--tt-sun); transform: rotate(45deg); }
+.theme-toggle.is-dark .tt-moon { color: var(--tt-moon); transform: rotate(-15deg); }
+.theme-toggle:not(.is-dark):hover .tt-moon, .theme-toggle.is-dark:hover .tt-sun { color: var(--tt-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle, .tt-knob, .tt-ico { transition: none; }
+}

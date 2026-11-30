@@ -7,6 +7,7 @@ import { Bd, Loadable, type Status } from './ui'
 import SeanceSheet from './SeanceSheet'
 import { SEANCE_STATUT, fcfa, heuresRestantes, listCourses, listMissions, type Course, type Mission } from '../lib/backend'
 import { useSession } from '../lib/session'
+import { celluleSure } from '../lib/securite'
 import { useApi } from '../lib/useApi'
 import './space.css'
 import './history.css'
@@ -43,7 +44,8 @@ const pourcentage = (c: Course) => (c.pourcentage_facturation != null && c.pourc
 
 function exportCsv(rows: Course[], missions: Map<number, Mission>, role: Role) {
   const head = ['Date', 'Heure', 'Durée (min)', 'Matière', 'Élève', 'Sujet', 'Statut', role === 'enseignant' ? 'Rémunération (FCFA)' : 'Montant (FCFA)', 'Compte rendu', 'Contestation', 'Décision']
-  const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`
+  // Guillemets échappés + neutralisation des formules (=, +, -, @ en tête de cellule)
+  const esc = (v: unknown) => `"${celluleSure(v).replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`
   const lines = rows.map((c) => {
     const m = missions.get(c.mission_id)
     return [

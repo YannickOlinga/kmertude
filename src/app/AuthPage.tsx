@@ -8,6 +8,7 @@ import { NIVEAUX_ETUDES, isCanonicalPhone, normalizePhone, parseFcfa } from '../
 import { isValidEmail } from '../lib/teacherRequests'
 import { errorMessage } from '../lib/useApi'
 import { img } from '../lib/asset'
+import { cheminInterne } from '../lib/securite'
 import Logo from '../components/Logo'
 import ThemeToggle from './ThemeToggle'
 import './app.css'
@@ -93,7 +94,8 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   if (session && !busy) return <Navigate to={HOME_BY_ROLE[session.user.user_type]} replace />
 
   const next = params.get('next')
-  const go = (u: User) => navigate(next?.startsWith('/') ? next : HOME_BY_ROLE[u.user_type], { replace: true })
+  // Uniquement un chemin interne (refuse //site-externe, /\site, javascript:…)
+  const go = (u: User) => navigate(cheminInterne(next) ?? HOME_BY_ROLE[u.user_type], { replace: true })
   const set = (k: keyof typeof EMPTY, v: string) => {
     setF((x) => {
       const n = { ...x, [k]: v }

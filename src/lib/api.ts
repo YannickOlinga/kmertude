@@ -1,3 +1,5 @@
+import { nettoyerCorps } from './securite'
+
 // Client HTTP du backend FastAPI (repo plateforme-educative-backend).
 // L'URL vient de VITE_API_URL (.env.development / .env.production), préfixe /api/v1 inclus.
 const BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1').replace(/\/$/, '')
@@ -57,9 +59,16 @@ const buildUrl = (path: string, query?: ApiInit['query']) => {
   return `${BASE}${path}${s ? `?${s}` : ''}`
 }
 
+// Corps JSON : chaînes nettoyées (caractères piégés retirés) avant envoi, mots de passe intacts
+function corpsSur(body: BodyInit | null | undefined): BodyInit | null | undefined {
+  if (typeof body !== 'string') return body
+  try { return JSON.stringify(nettoyerCorps(JSON.parse(body))) } catch { return body }
+}
+
 async function rawFetch(path: string, init: ApiInit, token: string | undefined): Promise<Response> {
   // token / auth sont propres à ce client : on ne les transmet pas à fetch
   const { headers, query, ...rest } = init
+  rest.body = corpsSur(rest.body)
   delete (rest as ApiInit).token
   delete (rest as ApiInit).auth
   try {

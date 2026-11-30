@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon, type IconName } from './icons'
 import { NOTIF_EVENT, listNotifications, markAllRead, markRead, subscribe, type AppNotification } from '../lib/notifications'
+import { cheminInterne } from '../lib/securite'
 import './notifications.css'
 
 const ICONS: [RegExp, IconName][] = [
@@ -84,7 +85,8 @@ export default function NotificationBell() {
     }
     setOpen(false)
     setToasts((t) => t.filter((x) => x.id !== n.id))
-    if (n.lien) navigate(n.lien)
+    const lien = cheminInterne(n.lien)
+    if (lien) navigate(lien)
   }
   const readAll = async () => {
     setItems((list) => list?.map((x) => ({ ...x, lu: true })) ?? null)

@@ -110,22 +110,6 @@
 .ks.ks-v .au-box h1 { margin: 0 0 6px; font-size: 30px; color: var(--au-ink); }
 .au-lead { margin: 0 0 24px !important; color: var(--au-mu); }
 
-/* Bouton clair / sombre */
-.theme-toggle {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid var(--au-ln, #e5e5e5);
-  border-radius: 8px;
-  background: var(--au-field, #fff);
-  color: var(--au-mu, #666);
-  cursor: pointer;
-  transition: border-color .15s ease, color .15s ease, background-color .15s ease;
-}
-.theme-toggle:hover { border-color: var(--au-ln-hover, #c9c9c9); background: var(--au-field-hover, #fafafa); color: var(--au-ink, #171717); }
-.theme-toggle:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--au-accent-ring); }
 .au-theme { position: absolute; top: 20px; right: 20px; }
 
 /* Champs */
@@ -251,8 +235,7 @@
   .au-side.sans-voile .au-side-in > .kl { padding: 6px 10px; border-radius: 10px; }
   .au-side.sans-voile .au-pitch h2 { margin: 0 !important; font-size: 20px !important; }
   .ks.ks-v .au-main { justify-content: flex-start; padding: 28px 18px 40px; }
-  .au-theme { position: absolute; top: -50px; right: 14px; border-color: rgba(255, 255, 255, .3); background: rgba(0, 0, 0, .35); color: #fff; }
-  .au-theme:hover { border-color: rgba(255, 255, 255, .6); background: rgba(0, 0, 0, .5); color: #fff; }
+  :root .au-main .au-theme.theme-toggle { position: absolute; top: -50px; right: 14px; --tt-track: rgba(0, 0, 0, .35); --tt-ln: rgba(255, 255, 255, .3); --tt-ln-hover: rgba(255, 255, 255, .6); --tt-mu: rgba(255, 255, 255, .75); --tt-ink: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 }
 @media (max-width: 420px) { .au-roles { grid-template-columns: 1fr; } }
 @media (max-width: 360px) { .au-row { grid-template-columns: 1fr; } }

@@ -15,6 +15,7 @@ import {
   type Beneficiaire, type DemandeAdmin, type Facture, type Mission, type MissionStatus, type Modalite,
 } from '../../lib/backend'
 import { isCanonicalPhone, normalizePhone } from '../../lib/teacherApplications'
+import { lienTel } from '../../lib/securite'
 import type { User } from '../../lib/session'
 import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
@@ -584,7 +585,7 @@ export default function ClientFiche() {
                 <h1>{u.full_name || u.username}</h1>
                 <p>
                   <span>{u.email}</span>
-                  {u.phone && <a href={`tel:${u.phone}`}><Icon name="phone" size={13} /> {u.phone}</a>}
+                  {u.phone && <a href={lienTel(u.phone)}><Icon name="phone" size={13} /> {u.phone}</a>}
                   <span>Client depuis le {dateFr(u.created_at)}</span>
                 </p>
               </div>

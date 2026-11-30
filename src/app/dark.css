@@ -1,0 +1,116 @@
+/* =====================================================================
+   Mode sombre des espaces connectés (famille, enseignant, admin) — thème épuré.
+   Activé par <html data-theme="dark"> (bouton ☾/☀, ou réglage de l'appareil par défaut).
+   Teintes propres au sombre (pas une inversion), contrastes texte ≥ 4,5:1 sur les surfaces.
+   ===================================================================== */
+:root[data-theme="dark"] .ks.ks-v {
+  color-scheme: dark;
+  --v-bg: #0a0a0a;
+  --v-bg2: #1f1f1f;
+  --v-card: #111111;
+  --v-ink: #ededed;
+  --v-ink2: #c7c7c7;
+  --v-mu: #8f8f8f;
+  --v-ln: #262626;
+  --v-ln2: #3d3d3d;
+  --v-blue: #3b8bfa;
+  --v-green: #3ccf5a;
+  --v-greent: #4ade80;
+  --v-greenb: rgba(34, 197, 94, .12);
+  --v-amber: #f5a623;
+  --v-ambert: #fbbf24;
+  --v-amberb: rgba(245, 166, 35, .12);
+  --v-red: #f87171;
+  --v-redt: #fca5a5;
+  --v-redb: rgba(248, 113, 113, .12);
+  --ks-mu: #a1a1a1;
+  --ks-erb: var(--v-redb);
+  --ks-wnb: var(--v-amberb);
+  --ks-okb: var(--v-greenb);
+  --km-violet-light: rgba(124, 92, 230, .16);
+  background: var(--v-bg);
+  color: var(--v-ink);
+}
+
+/* Textes « secondaires » écrits en dur en gris clair-sur-blanc */
+:root[data-theme="dark"] .ks.ks-v .ch-hero p,
+:root[data-theme="dark"] .ks.ks-v .ch-stat span,
+:root[data-theme="dark"] .ks.ks-v .ad-kpi-label,
+:root[data-theme="dark"] .ks.ks-v .ad-sum > span,
+:root[data-theme="dark"] .ks.ks-v .eg-counter-label,
+:root[data-theme="dark"] .ks.ks-v .ks-f,
+:root[data-theme="dark"] .ks.ks-v .ks-mu { color: var(--ks-mu); }
+
+/* Barres de navigation translucides */
+:root[data-theme="dark"] .ks.ks-v .ks-top { background: rgba(10, 10, 10, .82); }
+:root[data-theme="dark"] .ks.ks-v .ks-bottom { background: rgba(10, 10, 10, .92); }
+
+/* Éléments pleins couleur « encre » : l'encre devient claire → texte sombre (style « bouton blanc ») */
+:root[data-theme="dark"] .ks.ks-v :is(
+  .ad-filters button.on, .ad-req, .ad-score.hi, .ad-tav, .cf2-head-av, .es-chips button.on, .ks-btn.dk,
+  .ks-seg button.on, .ad-cand-av, .cd-block h2 span, .cd-stepper button:hover, .cd-who-av, .ch-av, .ch-steps b,
+  .ch-todo-ico, .cm-av, .ed-req, .ks-avatar, .ks-msg.mine, .sh-filter.on, .sp-tabs button.on .sp-tab-ico,
+  .eh-check li.done .eh-tick, .su-dots i.on
+) { color: #0a0a0a !important; }
+:root[data-theme="dark"] .ks.ks-v .ms-msg.mine p { border-color: var(--v-ink); background: var(--v-ink); color: #0a0a0a; }
+:root[data-theme="dark"] .ks.ks-v .ad-score.hi small, :root[data-theme="dark"] .ks.ks-v .sh-filter.on em { color: rgba(0, 0, 0, .6); background: rgba(0, 0, 0, .08); }
+:root[data-theme="dark"] .ks.ks-v .ks-btn.dk:hover:not(:disabled) { color: #fff !important; }
+:root[data-theme="dark"] .ks.ks-v ::selection { background: #ededed; color: #0a0a0a; }
+
+/* Boutons de la marque : violet ajusté (texte blanc ≥ 4,5:1, y compris au survol) */
+:root[data-theme="dark"] .ks.ks-v :is(.ks-btn.p, .ks-btn.ch-hero-cta) { border-color: #7c5ce6; background: #7c5ce6; color: #fff; }
+:root[data-theme="dark"] .ks.ks-v :is(.ks-btn.p, .ks-btn.ch-hero-cta):hover:not(:disabled) { border-color: #6d4fd8; background: #6d4fd8; }
+:root[data-theme="dark"] .ks.ks-v .ms-send { background: #7c5ce6; }
+:root[data-theme="dark"] .ks.ks-v .ms-send:hover:not(:disabled) { background: #6d4fd8; }
+:root[data-theme="dark"] .ks.ks-v :is(.ch-self button, .ch-choice-go, .au-link) { color: #a994f5; }
+
+/* Fonds clairs écrits en dur dans les composants */
+:root[data-theme="dark"] .ks.ks-v :is(.ch-add:hover, .ep-note.lock, .eh-status-ico) { background: var(--v-card); }
+:root[data-theme="dark"] .ks.ks-v .cm-seance.todo, :root[data-theme="dark"] .ks.ks-v .ad-kpi.alert,
+:root[data-theme="dark"] .ks.ks-v .ad-sum.wn, :root[data-theme="dark"] .ks.ks-v :is(.ad-bord.valide, .ad-bord.en_cours_transfert) { background: var(--v-card); }
+:root[data-theme="dark"] .ks.ks-v .cf-row.late, :root[data-theme="dark"] .ks.ks-v .ad-sum.er { background: var(--v-redb); }
+:root[data-theme="dark"] .ks.ks-v .cm-bar { background: var(--v-bg2); }
+:root[data-theme="dark"] .ks.ks-v .ad-seg { background: var(--v-bg2); }
+:root[data-theme="dark"] .ks.ks-v .ad-seg button.on { border-color: var(--v-ln2); background: var(--v-card); }
+:root[data-theme="dark"] .ks.ks-v .viz-toggle { background: var(--v-bg2); }
+:root[data-theme="dark"] .ks.ks-v .es-contact-ico { background: var(--v-card); }
+/* Bordures pastel (alertes) trop vives sur fond sombre */
+:root[data-theme="dark"] .ks.ks-v :is(.ks-al.ok, .es-sent, .ss-block.ok, .sh-block.ok, .su-details > div.ok, .su-bilan dl > div.ok, .cf-enc > div.ok) { border-color: rgba(74, 222, 128, .3); }
+:root[data-theme="dark"] .ks.ks-v :is(.ks-al.wn, .su-details > div.wn, .su-bilan dl > div.wn) { border-color: rgba(251, 191, 36, .3); }
+:root[data-theme="dark"] .ks.ks-v :is(.ks-al.er, .cp-block-banner, .ad-motif, .ss-block.er, .sh-block.er, .ed-slot.refuse, .cf-enc > div.over, .au-alert) { border-color: rgba(248, 113, 113, .35); }
+:root[data-theme="dark"] .ks.ks-v .ks-sheet { box-shadow: 0 16px 48px rgba(0, 0, 0, .6); }
+:root[data-theme="dark"] .ks.ks-v .ks-ov { background: rgba(0, 0, 0, .65); }
+/* Logos d'opérateurs : garder leurs couleurs, texte lisible */
+:root[data-theme="dark"] .ks.ks-v .cf-op-logo { color: #111; }
+
+/* Graphiques : palette du mode sombre (mêmes teintes, pas adaptés au fond #111) */
+:root[data-theme="dark"] .ks.ks-v :is(.viz-card, .viz-tile, .viz-root) {
+  --viz-surface: #111111;
+  --viz-ink: #ededed;
+  --viz-muted: #9c9c9c;
+  --viz-grid: #262626;
+  --viz-base: #474747;
+  --viz-s1: #338ced;
+  --viz-s2: #e76624;
+  --viz-s3: #00a888;
+  --viz-up: #53c556;
+  --viz-down: #f87171;
+}
+:root[data-theme="dark"] .ks.ks-v .viz-tip { border-color: rgba(255, 255, 255, .1); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+
+/* Tutoriel, notifications */
+:root[data-theme="dark"] .ks.ks-v :is(.tr-card, .tr-tip) { border-color: var(--v-ln); background: var(--v-card); color: var(--v-ink); }
+:root[data-theme="dark"] .ks.ks-v :is(.tr-tip p, .tr-card > p) { color: var(--ks-mu); }
+:root[data-theme="dark"] .ks.ks-v :is(.tr-flow li, .tr-flow-ico, .tr-emoji, .tr-big) { background: var(--v-bg2); color: var(--v-ink); }
+:root[data-theme="dark"] .ks.ks-v .tr-hole { box-shadow: 0 0 0 2px #ededed, 0 0 0 9999px rgba(0, 0, 0, .65); }
+:root[data-theme="dark"] .ks.ks-v .tr-skip { color: var(--ks-mu); }
+:root[data-theme="dark"] .ks.ks-v .tr-ov .ks-btn.dk, :root[data-theme="dark"] .ks.ks-v .tr-root .ks-btn.dk { background: #ededed; border-color: #ededed; color: #0a0a0a; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ks.ks-v, .ks.ks-v .ks-card, .ks.ks-v .ks-top { transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+}
+
+/* Logo (version foncée) lisible sur fond sombre */
+:root[data-theme="dark"] .ks.ks-v .kl-dark .kl-title { color: #ededed; }
+:root[data-theme="dark"] .ks.ks-v .kl-dark .kl-sub { color: #a1a1a1; }
+:root[data-theme="dark"] .ks.ks-v .kl-dark .kl-icon::before { background: #111111; }

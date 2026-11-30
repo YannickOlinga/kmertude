@@ -10,6 +10,8 @@ import { NOTIF_EVENT, type AppNotification } from '../lib/notifications'
 import { restartTour } from './tourSteps'
 import './app.css'
 import './theme-v.css'
+import './dark.css'
+import ThemeToggle from './ThemeToggle'
 
 const NAV: Record<UserType, [string, string, IconName][]> = {
   famille: [
@@ -58,6 +60,7 @@ function UserBox() {
   return (
     <div className="ks-user">
       <NotificationBell />
+      <ThemeToggle />
       <button type="button" className="ks-help" title="Revoir le tutoriel" aria-label="Revoir le tutoriel" onClick={restartTour}>?</button>
       <Link to="/profil" title="Mon profil" data-tour="profil">
         <span className="ks-avatar" aria-hidden="true">{initials(name)}</span>

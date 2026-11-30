@@ -12,6 +12,7 @@ import {
 import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
 import './ens.css'
+import { lienTel } from '../../lib/securite'
 
 // Libellés affichés → valeurs normalisées envoyées à l'API (excellent, tres_attentif…)
 const ASSIMILATION = ['Excellent', 'Satisfaisant', 'Partiel', 'Insuffisant']
@@ -201,7 +202,7 @@ function Contact({ mission }: { mission: Mission }) {
           <span>
             <small>Famille</small>
             <b>{f.user.full_name}</b>
-            {tel ? <a href={`tel:${tel.replace(/\s/g, '')}`}>{tel}</a> : <em className="ks-mu ks-sm">Téléphone visible après confirmation de l’affectation</em>}
+            {tel ? <a href={lienTel(tel)}>{tel}</a> : <em className="ks-mu ks-sm">Téléphone visible après confirmation de l’affectation</em>}
           </span>
         </div>
       )}
