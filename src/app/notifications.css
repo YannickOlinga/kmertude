@@ -97,7 +97,7 @@
   animation: nb-toast .3s cubic-bezier(.22, .9, .3, 1) both;
 }
 .nb-toast-main:hover { background: none; }
-.nb-toast-x { flex: none; width: 32px; height: 32px; margin: 4px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ks-mu); font-size: 18px; cursor: pointer; }
+.nb-toast-x { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin: 4px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ks-mu); font-size: 18px; cursor: pointer; }
 .nb-toast-x:hover { background: var(--ks-so); color: var(--ks-ink); }
 
 /* Admin : la cloche est en bas de la barre latérale noire → le panneau s'ouvre à droite */

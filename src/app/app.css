@@ -371,3 +371,27 @@
 }
 
 @media (max-width: 768px) { .ks-bottom .ks-nav-secondary { display: none; } }
+
+/* Bouton de fermeture des popups (croix) */
+.ks-sheet-head { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 12px; }
+.ks-sheet-head > h3 { flex: 1; min-width: 0; margin: 0; font-size: 18px; }
+.ks-x {
+  display: grid; place-items: center; flex: none;
+  width: 32px; height: 32px; margin: -4px -6px 0 0; padding: 0;
+  border: 1px solid transparent; border-radius: 8px;
+  background: transparent; color: var(--ks-mu, #666); cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.ks-x:hover { border-color: var(--ks-ln, #e5e5e5); background: var(--ks-so, #f5f5f5); color: var(--ks-ink, #171717); }
+.ks-x:active { transform: scale(.94); }
+.ks-x:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(107, 70, 193, .35); }
+.ks.ks-v .ks-x:hover { border-color: var(--v-ln); background: var(--v-bg2); color: var(--v-ink); }
+/* Tutoriel : croix dans le coin de la carte, et dans l'en-tête des étapes */
+.ks-x.tr-x { position: absolute; top: 12px; right: 12px; margin: 0; color: rgba(0, 0, 0, .55); }
+.ks-x.tr-x:hover { border-color: rgba(0, 0, 0, .12); background: rgba(255, 255, 255, .5); color: #111; }
+.ks-x.tr-x-inline { width: 28px; height: 28px; margin: 0 -6px 0 6px; }
+/* Notifications : croix au bout de l'en-tête */
+.ks-x.nb-x { width: 28px; height: 28px; margin: -2px -6px -2px 0; }
+.nb-head .nb-x:only-of-type { margin-left: auto; }
+:root[data-theme="dark"] .ks.ks-v .ks-x.tr-x { color: var(--ks-mu); }
+:root[data-theme="dark"] .ks.ks-v .ks-x.tr-x:hover { border-color: var(--v-ln2); background: var(--v-bg2); color: var(--v-ink); }

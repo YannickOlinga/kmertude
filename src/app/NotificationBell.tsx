@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon, type IconName } from './icons'
+import { CloseButton } from './ui'
 import { NOTIF_EVENT, listNotifications, markAllRead, markRead, subscribe, type AppNotification } from '../lib/notifications'
 import { cheminInterne } from '../lib/securite'
 import './notifications.css'
@@ -111,6 +112,7 @@ export default function NotificationBell() {
               {unavailable ? 'Indisponible' : live ? 'En direct' : 'Hors ligne'}
             </span>
             {unread > 0 && <button type="button" className="nb-link" onClick={readAll}>Tout marquer comme lu</button>}
+            <CloseButton className="nb-x" onClick={() => setOpen(false)} />
           </div>
           <div className="nb-list">
             {unavailable && (
@@ -159,7 +161,7 @@ export default function NotificationBell() {
                 <span className="nb-ico" aria-hidden="true"><Icon name={iconFor(t.type)} size={16} /></span>
                 <span className="nb-txt"><b>{t.titre}</b>{t.message && <span className="nb-msg">{t.message}</span>}</span>
               </button>
-              <button type="button" className="nb-toast-x" aria-label="Fermer" onClick={() => setToasts((x) => x.filter((y) => y.key !== t.key))}>×</button>
+              <button type="button" className="nb-toast-x" aria-label="Fermer" title="Fermer" onClick={() => setToasts((x) => x.filter((y) => y.key !== t.key))}><Icon name="x" size={14} /></button>
             </div>
           ))}
         </div>

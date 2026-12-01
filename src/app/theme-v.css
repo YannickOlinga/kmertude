@@ -234,7 +234,7 @@
 /* Modale, chat, tableaux */
 .ks.ks-v .ks-ov { background: rgba(0, 0, 0, .4); backdrop-filter: blur(2px); }
 .ks.ks-v .ks-sheet { border-radius: 12px; border: 1px solid var(--v-ln); box-shadow: 0 16px 48px rgba(0, 0, 0, .12); }
-.ks.ks-v .ks-sheet > h3 { font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+.ks.ks-v .ks-sheet > h3, .ks.ks-v .ks-sheet-head > h3 { font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
 .ks.ks-v .ks-chat { background: var(--v-bg); border: 1px solid var(--v-ln); border-radius: 8px; }
 .ks.ks-v .ks-msg { border-radius: 8px; }
 .ks.ks-v .ks-msg.mine { background: var(--v-ink); border-color: var(--v-ink); color: #fff; }
