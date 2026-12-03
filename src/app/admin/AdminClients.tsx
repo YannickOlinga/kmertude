@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
+import { EleveAvatar } from '../EleveAvatar'
+import { avatarCompte, graineCompte, initialesDe } from '../../lib/avatarEleve'
 import { Bd, Field, Loadable, Modal, Msg } from '../ui'
 import { loadClients, type ClientRow } from './clientsData'
 import { createCompteFamille, fcfa } from '../../lib/backend'
@@ -14,7 +16,6 @@ import './client-fiche.css'
 
 type Filtre = 'tous' | 'actifs' | 'impayes' | 'inactifs'
 const FILTRES: [Filtre, string][] = [['tous', 'Tous'], ['actifs', 'Avec cours en cours'], ['impayes', 'Impayés'], ['inactifs', 'Désactivés']]
-const initiales = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?'
 
 // Mot de passe provisoire lisible (à transmettre au client, qui le changera)
 function motDePasse() {
@@ -127,7 +128,7 @@ export default function AdminClients() {
           {shown.map((c) => (
             <Link key={c.user.id} to={`/admin/clients/${c.user.id}`} className={`ad-prof cf2-card ${c.user.is_active ? '' : 'off'}`}>
               <div className="ad-prof-top">
-                <span className="ch-av" style={{ background: 'var(--ks-pk)' }}>{initiales(c.user.full_name || c.user.username)}</span>
+                <EleveAvatar avatar={avatarCompte(c.user)} graine={graineCompte(c.user)} texte={initialesDe(c.user.full_name || c.user.username)} size={44} />
                 <span className="ad-prof-id">
                   <b>{c.user.full_name || c.user.username}</b>
                   <small>{c.user.phone ?? c.user.email}</small>

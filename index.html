@@ -8,9 +8,21 @@
     <script>
       try { var t = localStorage.getItem('km:theme'); document.documentElement.dataset.theme = t === 'dark' || t === 'light' ? t : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch (e) {}
     </script>
-    <!-- Affiche du hero (image LCP) : préchargée à la bonne taille -->
-    <link rel="preload" as="image" type="image/webp" href="%BASE_URL%img/hero-poster-960.webp" media="(max-width: 768px)">
-    <link rel="preload" as="image" type="image/webp" href="%BASE_URL%img/hero-poster-1920.webp" media="(min-width: 769px)">
+    <!-- Affiche du hero (image LCP) : préchargée à la bonne taille, uniquement sur la page d'accueil
+         (ailleurs elle n'est pas affichée et Chrome signale un préchargement inutile) -->
+    <script>
+      (function () {
+        var base = '%BASE_URL%'
+        var p = location.pathname
+        if (p !== base && p !== base.replace(/\/$/, '') && p !== base + 'index.html') return
+        var small = matchMedia('(max-width: 768px)').matches
+        var l = document.createElement('link')
+        l.rel = 'preload'; l.as = 'image'; l.type = 'image/webp'
+        l.href = base + 'img/hero-poster-' + (small ? '960' : '1920') + '.webp'
+        l.setAttribute('fetchpriority', 'high')
+        document.head.appendChild(l)
+      })()
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500;600&family=Montserrat:wght@500;700&family=Poppins:wght@400;500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">

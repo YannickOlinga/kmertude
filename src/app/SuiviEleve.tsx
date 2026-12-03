@@ -3,6 +3,8 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import AppShell from './AppShell'
 import PageHero from './PageHero'
 import { Icon } from './icons'
+import { EleveAvatar } from './EleveAvatar'
+import { avatarDe, graineDe } from '../lib/avatarEleve'
 import { Loadable } from './ui'
 import { ChartCard, LineChart, RankedBars, type Serie } from './charts/Charts'
 import { listBeneficiaires } from '../lib/backend'
@@ -96,12 +98,20 @@ export default function SuiviEleve() {
         action={role !== 'famille' ? <Link to={retour} className="ks-btn ch-hero-cta"><Icon name="back" size={16} /> Retour</Link> : undefined} />
 
       {role === 'famille' && (eleves.data?.length ?? 0) > 1 && (
-        <div className="ad-seg su-eleves" role="tablist" aria-label="Élève">
-          {eleves.data!.map((b) => (
-            <button key={b.id} type="button" role="tab" aria-selected={b.id === id} className={b.id === id ? 'on' : ''} onClick={() => setParams({ eleve: String(b.id) })}>
-              {b.prenom}
-            </button>
-          ))}
+        <div className="su-eleves" role="tablist" aria-label="Choisir l’élève">
+          {eleves.data!.map((b) => {
+            const on = b.id === id
+            return (
+              <button key={b.id} type="button" role="tab" aria-selected={on} className={`su-eleve${on ? ' on' : ''}`}
+                onClick={() => setParams({ eleve: String(b.id) })}>
+                <EleveAvatar avatar={avatarDe(b)} prenom={b.prenom} graine={graineDe(b)} size={30} />
+                <span>
+                  <b>{b.user_id != null ? `${b.prenom} (moi)` : b.prenom}</b>
+                  <small>{b.classe_niveau}</small>
+                </span>
+              </button>
+            )
+          })}
         </div>
       )}
 

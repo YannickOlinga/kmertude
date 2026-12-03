@@ -634,3 +634,48 @@
 .ks.ks-v .cf-op.on { border-color: var(--v-ink); background: var(--v-card); box-shadow: 0 0 0 1px var(--v-ink); }
 .ks.ks-v .cf-op-logo { border-radius: 6px; }
 .ks.ks-v .cf-sent { border-radius: 8px; }
+
+/* Carte élève : action principale « Demander un cours » + accès Progression */
+.ks.ks-v .ch-acts { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: auto; }
+.ks.ks-v .ch-ask {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 48px; padding: 7px 7px 7px 14px;
+  border-radius: 10px; background: #6b46c1; color: #fff; text-decoration: none;
+  box-shadow: 0 1px 2px rgba(107, 70, 193, .25), inset 0 1px 0 rgba(255, 255, 255, .12);
+  transition: background-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.ks.ks-v .ch-ask-txt { display: grid; min-width: 0; line-height: 1.2; }
+.ks.ks-v .ch-ask-txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+.ks.ks-v .ch-ask-txt small { overflow: hidden; font-size: 12px; color: rgba(255, 255, 255, .78); text-overflow: ellipsis; white-space: nowrap; }
+.ks.ks-v .ch-ask-go {
+  display: grid; place-items: center; flex: none; width: 34px; height: 34px;
+  border-radius: 8px; background: rgba(255, 255, 255, .16);
+  transition: transform .2s cubic-bezier(.3, .7, .4, 1), background-color .15s ease;
+}
+.ks.ks-v .ch-ask:hover { background: #5b39ad; box-shadow: 0 6px 16px rgba(107, 70, 193, .28), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.ks.ks-v .ch-ask:hover .ch-ask-go { background: rgba(255, 255, 255, .24); transform: translateX(2px); }
+.ks.ks-v .ch-ask:active { transform: translateY(1px); }
+.ks.ks-v .ch-ask:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--v-card), 0 0 0 4px rgba(107, 70, 193, .5); }
+.ks.ks-v .ch-prog {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  width: 48px; min-height: 48px; padding: 0;
+  border: 1px solid var(--v-ln); border-radius: 10px; background: var(--v-card);
+  color: var(--v-ink2); font-size: 13px; font-weight: 500; text-decoration: none;
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.ks.ks-v .ch-prog:hover { border-color: var(--v-ln2); background: var(--v-bg2); color: var(--v-ink); }
+.ks.ks-v .ch-prog:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(107, 70, 193, .3); }
+@media (prefers-reduced-motion: reduce) { .ks.ks-v .ch-ask, .ks.ks-v .ch-ask-go { transition: none; } }
+:root[data-theme="dark"] .ks.ks-v .ch-ask { background: #7c5ce6; box-shadow: none; }
+:root[data-theme="dark"] .ks.ks-v .ch-ask:hover { background: #6d4fd8; box-shadow: 0 6px 16px rgba(0, 0, 0, .4); }
+
+/* Profil apprenant pour soi : identité reprise du compte */
+.ks.ks-v .ch-me {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 14px;
+  border: 1px solid var(--v-ln); border-radius: 10px; background: var(--v-bg); color: var(--v-mu);
+}
+.ks.ks-v .ch-me > div { display: grid; flex: 1; min-width: 0; }
+.ks.ks-v .ch-me b { color: var(--v-ink); font-size: 14px; font-weight: 600; }
+.ks.ks-v .ch-me span { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.ks.ks-v .ch-me-edit { flex: none; font-size: 13px; font-weight: 500; color: var(--km-violet, #6b46c1); text-underline-offset: 3px; }
+:root[data-theme="dark"] .ks.ks-v .ch-me-edit { color: #a994f5; }

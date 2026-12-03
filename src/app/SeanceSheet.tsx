@@ -4,6 +4,7 @@ import { Bd, Modal, type Status } from './ui'
 import { getPresentationEnseignant, type Course, type Mission } from '../lib/backend'
 import { buildSheet, sheetPdf, sheetText, type SheetRole } from '../lib/seanceSheet'
 import { useApi } from '../lib/useApi'
+import './seance-sheet.css'
 
 // Fiche détaillée d'une séance, téléchargeable en PDF et partageable
 export default function SeanceSheet({ course, mission, role, status, onClose }: {
@@ -68,29 +69,70 @@ export default function SeanceSheet({ course, mission, role, status, onClose }: 
   const text = encodeURIComponent(sheetText(d))
 
   return (
-    <Modal wide title={`Fiche de séance · ${d.ref}`} onClose={onClose}>
+    <Modal wide title="Fiche de séance" onClose={onClose}>
       <div className="ss">
-        <div className="ss-head">
-          <div>
+        <header className="ss-head">
+          <div className="ss-id">
+            <span className="ss-eyebrow">{[d.titre !== mission?.matiere ? mission?.matiere : null, d.ref].filter(Boolean).join(' · ')}</span>
             <h4>{d.titre}</h4>
-            <p>{d.sousTitre}</p>
+            {(d.eleve || d.enseignant) && (
+              <p>
+                {d.eleve && <><Icon name="user" size={13} /> {d.eleve}</>}
+                {d.eleve && d.enseignant && <span className="ss-dot" aria-hidden="true">·</span>}
+                {d.enseignant && <>avec {d.enseignant}</>}
+              </p>
+            )}
           </div>
           <Bd s={status} />
-        </div>
+        </header>
 
-        <dl className="ss-infos">
-          {d.infos.map(([k, v]) => (
-            <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+        <dl className="ss-facts">
+          {d.faits.map((f) => (
+            <div key={f.label} className={f.note && /%|Non /.test(f.note) ? 'warn' : ''}>
+              <dt>{f.label}</dt>
+              <dd>{f.valeur}</dd>
+              {f.note && <small>{f.note}</small>}
+            </div>
           ))}
         </dl>
 
-        {d.blocs.map((b) => (
-          <section key={b.titre} className={`ss-block ${b.ton ?? ''}`}>
+        {d.details.length > 0 && (
+          <dl className="ss-details">
+            {d.details.map(([k, v]) => (
+              <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+            ))}
+          </dl>
+        )}
+
+        {d.contestation && (
+          <section className={`ss-dispute ${d.contestation.decision ? 'done' : 'open'}`}>
+            <div className="ss-dispute-head">
+              <span className="ss-dispute-ico" aria-hidden="true"><Icon name={d.contestation.decision ? 'scale' : 'flag'} size={15} /></span>
+              <h5>{d.contestation.decision ? 'Contestation tranchée' : 'Contestation en cours d’examen'}</h5>
+              {d.contestation.part && <span className="ss-pill">{d.contestation.part}</span>}
+            </div>
+            {d.contestation.motif && (
+              <div className="ss-dispute-part">
+                <span>{role === 'famille' ? 'Votre contestation' : 'Contestation de la famille'}</span>
+                <blockquote>{d.contestation.motif}</blockquote>
+              </div>
+            )}
+            <div className="ss-dispute-part">
+              <span>Décision de l’équipe Kmertude</span>
+              {d.contestation.decision
+                ? <p>{d.contestation.decision}</p>
+                : <p className="ss-wait">Notre équipe examine la contestation et revient vers vous.</p>}
+            </div>
+          </section>
+        )}
+
+        {d.pedago.map((b) => (
+          <section key={b.titre} className="ss-block">
             <h5>{b.titre}</h5>
             <p>{b.texte}</p>
           </section>
         ))}
-        {d.blocs.length === 0 && (
+        {d.pedago.length === 0 && !d.contestation && (
           <p className="ks-mu ks-sm ss-none">
             {role === 'enseignant' ? 'Le compte rendu apparaîtra ici une fois la séance déclarée.' : 'Le compte rendu de l’enseignant apparaîtra ici après la séance.'}
           </p>
@@ -100,9 +142,14 @@ export default function SeanceSheet({ course, mission, role, status, onClose }: 
         <ol className="ss-steps">
           {d.etapes.map((e) => (
             <li key={e.label} className={`${e.fait ? 'done' : ''} ${e.ton ?? ''}`}>
-              <i aria-hidden="true" />
+              <i aria-hidden="true">{e.fait && <Icon name="check" size={10} />}</i>
               <span>{e.label}</span>
-              {e.date && <time>{new Date(e.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time>}
+              {e.date && (
+                <time dateTime={e.date}>
+                  {new Date(e.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '')}
+                  <b>{new Date(e.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</b>
+                </time>
+              )}
             </li>
           ))}
         </ol>
@@ -117,7 +164,6 @@ export default function SeanceSheet({ course, mission, role, status, onClose }: 
         )}
 
         <div className="ss-actions">
-          <button type="button" className="ks-btn" onClick={onClose}>Fermer</button>
           <button type="button" className="ks-btn" disabled={busy !== null} onClick={share}>
             <Icon name="share" size={16} /> {busy === 'share' ? 'Préparation…' : 'Partager'}
           </button>

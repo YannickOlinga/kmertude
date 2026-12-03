@@ -15,10 +15,18 @@ export class ApiError extends Error {
 
 // FastAPI renvoie { detail: "..." } ou, pour une erreur de validation (422),
 // { detail: [{ loc: [...], msg: "..." }] }
+// Un email (casse ignorée) ou un téléphone (format ignoré) ne sert qu'à un seul compte
+export const MSG_EMAIL_PRIS = 'Un compte existe déjà avec cet email. Connectez-vous ou utilisez un autre email.'
+export const MSG_TEL_PRIS = 'Ce numéro de téléphone est déjà associé à un compte. Connectez-vous ou utilisez un autre numéro.'
+export const MSG_USERNAME_PRIS = 'Ce nom d’utilisateur est déjà pris. Choisissez-en un autre.'
+
 // Messages d'authentification renvoyés en anglais par le backend
 const DETAIL_FR: Record<string, string> = {
-  'Username already registered': 'Ce nom d’utilisateur est déjà pris. Choisissez-en un autre.',
-  'Email already registered': 'Un compte existe déjà avec cet email. Connectez-vous ou utilisez un autre email.',
+  'Username already registered': MSG_USERNAME_PRIS,
+  'Username already taken': MSG_USERNAME_PRIS,
+  'Email already registered': MSG_EMAIL_PRIS,
+  'Email already taken': MSG_EMAIL_PRIS,
+  'Phone already registered': MSG_TEL_PRIS,
   'Incorrect username/email or password': 'Identifiant ou mot de passe incorrect.',
   'Inactive user': 'Ce compte est désactivé. Contactez l’équipe Kmertude.',
   'Could not validate credentials': 'Votre session a expiré. Reconnectez-vous.',

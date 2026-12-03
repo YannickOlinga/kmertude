@@ -54,7 +54,7 @@ export const getReferentiels = () => {
 
 /* ---------- Utilisateur / profils ---------- */
 
-export type UserUpdate = Partial<Pick<User, 'username' | 'email' | 'phone' | 'first_name' | 'last_name' | 'is_active'>>
+export type UserUpdate = Partial<Pick<User, 'username' | 'email' | 'phone' | 'first_name' | 'last_name' | 'is_active' | 'avatar'>>
 export const updateUser = (id: number, data: UserUpdate) => send<User>('PUT', `/users/${id}`, data)
 // Admin : liste des comptes (filtrable par type), inclut les comptes désactivés sauf active_only
 export const listUsers = (query?: { user_type?: User['user_type']; active_only?: boolean }) =>
@@ -95,13 +95,15 @@ export type Beneficiaire = {
   date_naissance: string | null
   besoins_specifiques: string | null
   is_active: boolean
+  // Photo (data URL) ou « avatar:<id> » ; null = couleur par défaut. Absent tant que l'API n'est pas à jour.
+  avatar?: string | null
   // Vue admin
   notes_administratives?: string | null
   est_mineur?: boolean
   created_at?: string
 }
 export type BeneficiaireCreate = Pick<Beneficiaire, 'prenom' | 'nom' | 'classe_niveau'> &
-  Partial<Pick<Beneficiaire, 'serie' | 'etablissement_scolaire' | 'date_naissance' | 'besoins_specifiques'>>
+  Partial<Pick<Beneficiaire, 'serie' | 'etablissement_scolaire' | 'date_naissance' | 'besoins_specifiques' | 'avatar'>>
 export const listBeneficiaires = () => get<Beneficiaire[]>('/beneficiaires')
 export const createBeneficiaire = (data: BeneficiaireCreate) => send<Beneficiaire>('POST', '/beneficiaires', data)
 // Apprenant adulte : le compte famille est lui-même bénéficiaire

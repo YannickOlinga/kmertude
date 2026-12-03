@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
+import { EleveAvatar } from '../EleveAvatar'
+import { avatarDe, graineDe } from '../../lib/avatarEleve'
 import { Bd, Field, Loadable, Msg, Seg, SelectOther } from '../ui'
 import { AdresseFields } from '../fields'
 import { EMPTY_ADRESSE, useReferentiels, type Adresse } from '../referentiels'
@@ -127,7 +129,7 @@ export default function ClientDemande() {
                   {benefs.map((b) => (
                     <button key={b.id} type="button" aria-pressed={chosen?.id === b.id}
                       className={chosen?.id === b.id ? 'on' : ''} onClick={() => setBenef(String(b.id))}>
-                      <span className="cd-who-av">{(b.prenom?.[0] ?? '?').toUpperCase()}</span>
+                      <EleveAvatar avatar={avatarDe(b)} prenom={b.prenom} graine={graineDe(b)} size={36} />
                       <span>
                         <b>{b.user_id != null ? 'Moi-même' : b.prenom}</b>
                         <small>{b.classe_niveau}{b.serie ? ` · ${b.serie}` : ''}</small>

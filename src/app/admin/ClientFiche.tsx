@@ -2,6 +2,8 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import AppShell from '../AppShell'
 import { Icon, type IconName } from '../icons'
+import { AvatarPicker, EleveAvatar } from '../EleveAvatar'
+import { avatarCompte, avatarDe, graineCompte, graineDe, initialesDe, memoriserAvatar } from '../../lib/avatarEleve'
 import { Bd, Field, Loadable, Modal, Msg, Seg, SelectOther, type Status } from '../ui'
 import { AdresseFields } from '../fields'
 import { EMPTY_ADRESSE, useReferentiels, type Adresse } from '../referentiels'
@@ -52,6 +54,7 @@ export function EleveForm({ familleId, edit, self, onDone, onCancel }: { famille
     etablissement_scolaire: edit?.etablissement_scolaire ?? '', besoins_specifiques: edit?.besoins_specifiques ?? '',
     notes_administratives: edit?.notes_administratives ?? '',
   })
+  const [avatar, setAvatar] = useState<string | null>(edit ? avatarDe(edit) : null)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const set = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v }))
@@ -62,16 +65,20 @@ export function EleveForm({ familleId, edit, self, onDone, onCancel }: { famille
     const data = {
       prenom: f.prenom.trim(), nom: f.nom.trim(), classe_niveau: f.classe_niveau, serie: f.serie || null,
       etablissement_scolaire: f.etablissement_scolaire.trim() || null, besoins_specifiques: f.besoins_specifiques.trim() || null,
+      avatar,
     }
     const notes = f.notes_administratives.trim() || null
     setBusy(true)
     setErr('')
     try {
-      if (edit) await updateBeneficiaire(edit.id, { ...data, notes_administratives: notes })
-      else {
+      if (edit) {
+        const b = await updateBeneficiaire(edit.id, { ...data, notes_administratives: notes })
+        if (b?.avatar === undefined) memoriserAvatar(edit.id, avatar)
+      } else {
         const b = self
           ? await createAutoBeneficiaireFor(familleId, { ...data, prenom: data.prenom || undefined, nom: data.nom || undefined })
           : await createBeneficiaireFor(familleId, data)
+        if (b.avatar === undefined) memoriserAvatar(b.id, avatar)
         if (notes) await updateBeneficiaire(b.id, { notes_administratives: notes }).catch(() => null)
       }
       onDone()
@@ -80,6 +87,7 @@ export function EleveForm({ familleId, edit, self, onDone, onCancel }: { famille
   return (
     <Modal title={edit ? `Modifier ${edit.prenom}` : self ? 'Profil apprenant adulte' : 'Ajouter un élève'} onClose={onCancel}>
       <form onSubmit={submit} noValidate>
+        <AvatarPicker value={avatar} onChange={setAvatar} prenom={f.prenom || (self ? '?' : '')} graine={graineDe(f) || 'nouveau'} />
         <div className="ks-g2">
           <Field label={`Prénom${self ? ' (facultatif)' : ''}`}><input value={f.prenom} onChange={(e) => set('prenom', e.target.value)} /></Field>
           <Field label={`Nom${self ? ' (facultatif)' : ''}`}><input value={f.nom} onChange={(e) => set('nom', e.target.value)} /></Field>
@@ -117,7 +125,7 @@ function Eleves({ familleId, eleves, reload }: { familleId: number; eleves: Bene
         <ul className="cf2-rows">
           {eleves.map((b) => (
             <li key={b.id} className={b.is_active ? '' : 'off'}>
-              <span className="cf2-av">{(b.prenom[0] ?? '?').toUpperCase()}</span>
+              <EleveAvatar avatar={avatarDe(b)} prenom={b.prenom} graine={graineDe(b)} size={36} />
               <span className="cf2-main">
                 <b>{b.nom_complet}{b.user_id != null && <em className="cf2-tag">Adulte</em>}</b>
                 <small>{[b.classe_niveau, b.serie && `Série ${b.serie}`, b.etablissement_scolaire].filter(Boolean).join(' · ')}</small>
@@ -580,7 +588,7 @@ export default function ClientFiche() {
         {r && u && (
           <>
             <header className="cf2-head">
-              <span className="cf2-head-av">{(u.full_name || u.username).split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')}</span>
+              <EleveAvatar avatar={avatarCompte(u)} graine={graineCompte(u)} texte={initialesDe(u.full_name || u.username)} size={56} />
               <div className="cf2-head-id">
                 <h1>{u.full_name || u.username}</h1>
                 <p>

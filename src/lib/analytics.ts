@@ -14,7 +14,9 @@ function stored(storage: Storage, key: string) {
 const appareil = () => (window.innerWidth < 768 ? 'mobile' : window.innerWidth < 1100 ? 'tablette' : 'ordinateur')
 const dnt = () => navigator.doNotTrack === '1' || (window as Window & { doNotTrack?: string }).doNotTrack === '1'
 
-let disabled = false
+// Serveur sans la mesure d'audience : on n'insiste pas de toute la session (même après rechargement)
+const OFF_KEY = 'km:analytics-off'
+let disabled = (() => { try { return sessionStorage.getItem(OFF_KEY) === '1' } catch { return false } })()
 let dernier = ''
 let premierePage = true
 
@@ -37,6 +39,9 @@ export function trackPage(pathname: string) {
     }),
   }).then((r) => {
     // Serveur sans la mesure d'audience (pas encore déployée) : on n'insiste pas pour cette session
-    if (r.status === 404 || r.status === 405) disabled = true
+    if (r.status === 404 || r.status === 405) {
+      disabled = true
+      try { sessionStorage.setItem(OFF_KEY, '1') } catch { /* stockage indisponible */ }
+    }
   }).catch(() => { /* hors ligne : tant pis pour cette page */ })
 }

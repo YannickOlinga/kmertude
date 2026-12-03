@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
+import { EleveAvatar } from '../EleveAvatar'
+import { avatarDe, graineDe } from '../../lib/avatarEleve'
 import { Bd, Field, Loadable, Modal } from '../ui'
 import { EleveForm } from './ClientFiche'
 import { EN_COURS, loadClients, type ClientRow } from './clientsData'
@@ -115,7 +117,7 @@ export default function AdminBeneficiaires() {
                   <tr key={r.id} className={r.is_active ? '' : 'off'}>
                     <td>
                       <span className="ad-tcell-id">
-                        <span className="ad-tav">{(r.prenom[0] ?? '?').toUpperCase()}</span>
+                        <EleveAvatar avatar={avatarDe(r)} prenom={r.prenom} graine={graineDe(r)} size={32} />
                         <span>
                           <b>{r.nom_complet}{r.user_id != null && <em className="cf2-tag">Adulte</em>}</b>
                           {r.notes_administratives ? <small title={r.notes_administratives}><Icon name="pen" size={11} /> {r.notes_administratives}</small> : r.besoins_specifiques ? <small>{r.besoins_specifiques}</small> : null}

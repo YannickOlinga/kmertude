@@ -2,8 +2,12 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import AppShell from '../AppShell'
 import MissionChat from '../MissionChat'
+import ContestResume from '../ContestResume'
+import SeanceSheet from '../SeanceSheet'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
+import { EleveAvatar } from '../EleveAvatar'
+import { graineDe } from '../../lib/avatarEleve'
 import { Bd, Field, Loadable, Msg, type Status } from '../ui'
 import {
   MISSION_STATUS, MODALITE_LABEL, SEANCE_STATUT, createCourse, dateFr, declarerSeance, fcfa, getDemande, getFamille, listCourses, listMissions,
@@ -231,6 +235,7 @@ export default function EnsSeance() {
   const [declaring, setDeclaring] = useState<Course | null>(null)
   const [sent, setSent] = useState(false)
   const [chat, setChat] = useState(false)
+  const [detail, setDetail] = useState<Course | null>(null)
 
   const missions = data.data?.missions ?? []
   const mission = missions.find((m) => m.id === missionId) ?? missions.find((m) => m.status === 'active') ?? missions[0]
@@ -283,7 +288,9 @@ export default function EnsSeance() {
 
             <div className="ks-card cm-head">
               <div className="cm-id">
-                <span className="cm-av">{(mission.beneficiaire?.prenom?.[0] ?? '?').toUpperCase()}</span>
+                {mission.beneficiaire
+                  ? <EleveAvatar avatar={null} prenom={mission.beneficiaire.prenom} graine={graineDe(mission.beneficiaire)} size={44} />
+                  : <span className="cm-av">?</span>}
                 <div>
                   <b>{mission.beneficiaire ? `${mission.beneficiaire.prenom} ${mission.beneficiaire.nom}` : mission.titre}</b>
                   <span className="ks-mu ks-sm">{mission.matiere} · {mission.beneficiaire?.classe_niveau ?? mission.niveau}</span>
@@ -317,8 +324,7 @@ export default function EnsSeance() {
                         <span><b>{heureDe(c.date_heure_debut)}</b> · {Math.round(c.duree_minutes / 6) / 10} h{c.sujet ? ` · ${c.sujet}` : ''}</span>
                         <Bd s={todo ? { label: 'À déclarer', tone: 'wn' } : status(c)} />
                       </div>
-                      {c.motif_contestation && <p className="ks-sm cm-contest"><b>Contestation de la famille :</b> {c.motif_contestation}</p>}
-                      {c.resolution_admin && <p className="ks-sm cm-contest"><b>Décision de l’équipe{c.pourcentage_facturation != null && c.pourcentage_facturation < 100 ? ` (${c.pourcentage_facturation} % retenus)` : ''} :</b> {c.resolution_admin}</p>}
+                      <ContestResume c={c} role="enseignant" onDetail={() => setDetail(c)} />
                       {c.status === 'planifiee' && (
                         todo
                           ? <div className="ks-row"><button type="button" className="ks-btn p" onClick={() => { setDeclaring(c); setSent(false) }}>Déclarer la séance</button></div>
@@ -329,6 +335,7 @@ export default function EnsSeance() {
                 )
               })}
             </div>
+            {detail && <SeanceSheet course={detail} mission={mission} role="enseignant" status={status(detail)} onClose={() => setDetail(null)} />}
             {chat && <MissionChat missionId={mission.id} title={mission.beneficiaire?.prenom ?? mission.matiere} onClose={() => setChat(false)} />}
           </>
         )}

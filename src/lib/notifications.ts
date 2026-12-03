@@ -56,15 +56,29 @@ const isMissing = (e: unknown) => e instanceof ApiError && (e.status === 404 || 
 
 // Vérification légère avant d'ouvrir la WebSocket : si le backend n'a pas la fonctionnalité,
 // on ne tente rien (pas d'erreurs en boucle dans la console) et on revérifie toutes les 5 min.
+// Absence mémorisée 5 min dans la session : un rechargement de page ne relance pas la requête (404 en console)
+const ABSENT_KEY = 'km:notifs-absentes'
+const absentRecemment = () => { try { return Date.now() - Number(sessionStorage.getItem(ABSENT_KEY) ?? 0) < PROBE_RETRY_MS } catch { return false } }
+const noterAbsence = (absent: boolean) => { try { if (absent) sessionStorage.setItem(ABSENT_KEY, String(Date.now())); else sessionStorage.removeItem(ABSENT_KEY) } catch { /* stockage indisponible */ } }
+
 async function probeThenConnect() {
   if (stopped || !getSession()) return
+  if (absentRecemment()) {
+    unavailable = true
+    emit({ kind: 'unavailable' })
+    window.clearTimeout(probeTimer)
+    probeTimer = window.setTimeout(probeThenConnect, PROBE_RETRY_MS)
+    return
+  }
   try {
     const n = await countUnread()
+    noterAbsence(false)
     unavailable = false
     emit({ kind: 'unread', unread: n })
     connect()
   } catch (e) {
     if (isMissing(e)) {
+      noterAbsence(true)
       unavailable = true
       emit({ kind: 'unavailable' })
       window.clearTimeout(probeTimer)

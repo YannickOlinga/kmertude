@@ -1,5 +1,27 @@
 /* Suivi de progression d'un élève — jetons --ks-* (thème épuré) */
-.su-eleves { margin-bottom: 16px; }
+/* Sélecteur d'élève (famille avec plusieurs enfants) */
+.su-eleves { display: flex; gap: 8px; margin: 0 0 20px; padding-bottom: 2px; overflow-x: auto; scrollbar-width: none; }
+.su-eleves::-webkit-scrollbar { display: none; }
+.su-eleve {
+  display: inline-flex; flex: none; align-items: center; gap: 10px;
+  padding: 6px 14px 6px 6px;
+  border: 1px solid var(--v-ln, #e5e5e5); border-radius: 999px; background: var(--v-card, #fff);
+  font: inherit; text-align: left; color: var(--v-ink2, #444); cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.su-eleve > span { display: grid; line-height: 1.15; }
+.su-eleve b { font-size: 14px; font-weight: 500; }
+.su-eleve small { font-size: 12px; color: var(--ks-mu, #666); }
+.su-eleve:hover { border-color: var(--v-ln2, #cfcfcf); background: var(--v-bg, #fafafa); color: var(--v-ink, #171717); }
+.su-eleve.on {
+  border-color: #6b46c1; background: rgba(107, 70, 193, .06); color: var(--v-ink, #171717);
+  box-shadow: 0 0 0 1px #6b46c1;
+}
+.su-eleve.on b { font-weight: 600; }
+.su-eleve:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(107, 70, 193, .35); }
+.su-eleve.on:focus-visible { box-shadow: 0 0 0 1px #6b46c1, 0 0 0 4px rgba(107, 70, 193, .3); }
+:root[data-theme="dark"] .ks.ks-v .su-eleve.on { border-color: #a994f5; background: rgba(169, 148, 245, .1); box-shadow: 0 0 0 1px #a994f5; }
+@media (prefers-reduced-motion: reduce) { .su-eleve { transition: none; } }
 .su-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
 .su-trend { display: inline-flex; align-items: center; gap: 6px; }
 .su-trend.up { color: var(--viz-up, #006c10); }

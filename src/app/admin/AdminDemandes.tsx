@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
+import { EleveAvatar } from '../EleveAvatar'
+import { avatarCompte, graineCompte } from '../../lib/avatarEleve'
 import { Bd, Field, Loadable, Msg } from '../ui'
 import {
   DEMANDE_STATUT, MODALITE_LABEL, PROPOSITION_STATUT, confirmerAffectation, createProposition, dateFr, fcfa, getBeneficiaire,
@@ -188,7 +190,7 @@ function Propositions({ demande, onChange }: { demande: DemandeAdmin; onChange: 
             <article key={e.id} className={`ad-cand ${rank < 3 && !sug.bloquant ? 'top' : ''} ${sug.bloquant ? 'off' : ''}`}>
               {rank < 3 && !sug.bloquant && <span className="ad-cand-rank">{rank === 0 ? <><Icon name="sparkle" size={14} /> Meilleure suggestion</> : `Suggestion n°${rank + 1}`}</span>}
               <div className="ad-cand-top">
-                <span className="ad-cand-av">{(e.user.first_name?.[0] ?? '?').toUpperCase()}</span>
+                <EleveAvatar avatar={avatarCompte(e.user)} graine={graineCompte(e.user)} texte={(e.user.first_name?.[0] ?? '?').toUpperCase()} size={36} />
                 <span className="ad-cand-id">
                   <b>{e.user.first_name} {e.user.last_name?.[0] ?? ''}.</b>
                   <small>{e.specialites} · {zones || 'zones non renseignées'}</small>

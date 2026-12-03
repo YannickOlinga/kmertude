@@ -1,0 +1,92 @@
+/* Gestion des élèves par la famille : menu de carte, retrait, élèves retirés */
+
+/* Menu « ⋯ » */
+.ge-menu { position: relative; flex: none; }
+.ge-trigger {
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  border: 1px solid transparent; border-radius: 8px; background: transparent;
+  color: var(--ks-mu, #666); cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.ge-trigger:hover, .ge-trigger[aria-expanded="true"] { border-color: var(--v-ln, #e5e5e5); background: var(--v-bg2, #f5f5f5); color: var(--v-ink, #171717); }
+.ge-trigger:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(107, 70, 193, .3); }
+.ge-pop {
+  position: absolute; z-index: 30; top: calc(100% + 6px); right: 0;
+  display: grid; min-width: 236px; padding: 5px;
+  border: 1px solid var(--v-ln, #e5e5e5); border-radius: 10px; background: var(--v-card, #fff);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .12), 0 2px 6px rgba(0, 0, 0, .04);
+  animation: ge-pop .14s ease-out both;
+}
+@keyframes ge-pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+.ge-pop > a, .ge-pop > button {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px;
+  border: 0; border-radius: 6px; background: none; font: inherit; font-size: 14px;
+  color: var(--v-ink, #171717); text-align: left; text-decoration: none; cursor: pointer;
+}
+.ge-pop > a svg, .ge-pop > button svg { color: var(--ks-mu, #666); }
+.ge-pop > a:hover, .ge-pop > button:hover, .ge-pop > a:focus-visible, .ge-pop > button:focus-visible { outline: none; background: var(--v-bg2, #f5f5f5); }
+.ge-pop > button.danger, .ge-pop > button.danger svg { color: var(--v-redt, #c62828); }
+.ge-pop > button.danger:hover { background: var(--v-redb, #fdecec); }
+.ge-pop hr { margin: 4px 2px; border: 0; border-top: 1px solid var(--v-ln, #e5e5e5); }
+
+/* Confirmation de retrait */
+.ge-who { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--v-ln, #e5e5e5); border-radius: 10px; background: var(--v-bg, #fafafa); }
+.ge-who > div { display: grid; min-width: 0; }
+.ge-who b { font-size: 14px; color: var(--v-ink, #171717); }
+.ge-who span { font-size: 13px; color: var(--ks-mu, #666); }
+.ge-facts { display: grid; gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; }
+.ge-facts li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; font-size: 14px; line-height: 1.45; color: var(--v-ink2, #333); }
+.ge-facts svg { margin-top: 2px; color: var(--ks-mu, #666); }
+.ge-block { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--v-amber, #f5a623); border-radius: 10px; background: var(--v-amberb, #fff8eb); font-size: 14px; color: var(--v-ink, #171717); }
+.ge-block b { display: block; margin-bottom: 4px; color: var(--v-ambert, #8a5a00); }
+.ge-block p { margin: 0 0 6px !important; line-height: 1.45; }
+.ge-block p:last-child { margin: 8px 0 0 !important; color: var(--v-ink2, #333); }
+.ge-block ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ge-block li { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.ks-sheet .ks-row .ks-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* Élèves retirés */
+.ge-arch { margin-top: 22px; border: 1px solid var(--v-ln, #e5e5e5); border-radius: 12px; background: var(--v-card, #fff); }
+.ge-arch summary {
+  display: flex; align-items: center; gap: 8px; padding: 12px 14px;
+  font-size: 14px; font-weight: 500; color: var(--v-ink2, #333); cursor: pointer; list-style: none;
+}
+.ge-arch summary::-webkit-details-marker { display: none; }
+.ge-arch summary > span { padding: 0 7px; border-radius: 999px; background: var(--v-bg2, #f0f0f0); font-size: 12px; line-height: 20px; color: var(--ks-mu, #666); }
+.ge-chev { margin-left: auto; color: var(--ks-mu, #666); transition: transform .15s ease; }
+.ge-arch[open] .ge-chev { transform: rotate(180deg); }
+.ge-arch summary:hover { color: var(--v-ink, #171717); }
+.ge-arch summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px rgba(107, 70, 193, .35); border-radius: 12px; }
+.ge-arch ul { margin: 0; padding: 0 14px 6px; list-style: none; }
+.ge-arch li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--v-ln, #e5e5e5); }
+.ge-arch li > div { display: grid; flex: 1; min-width: 0; }
+.ge-arch li b { font-size: 14px; font-weight: 500; color: var(--v-ink2, #333); }
+.ge-arch li span { font-size: 12.5px; color: var(--ks-mu, #666); }
+.ge-arch li .ks-btn { display: inline-flex; align-items: center; gap: 6px; }
+.ge-off { filter: grayscale(1); opacity: .6; }
+
+/* Message après retrait */
+.ge-toast {
+  position: fixed; z-index: 60; bottom: 24px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 10px 10px 10px 14px;
+  border-radius: 10px; background: #171717; color: #fff; font-size: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .25);
+  animation: ge-toast .2s ease-out both;
+}
+@keyframes ge-toast { from { opacity: 0; transform: translate(-50%, 8px); } }
+.ge-toast > svg { flex: none; color: #4ade80; }
+.ge-toast button { flex: none; padding: 6px 10px; border: 0; border-radius: 6px; background: rgba(255, 255, 255, .12); font: inherit; font-weight: 600; color: #fff; cursor: pointer; }
+.ge-toast button:hover { background: rgba(255, 255, 255, .22); }
+@media (max-width: 760px) { .ge-toast { bottom: 84px; } }
+@media (prefers-reduced-motion: reduce) { .ge-pop, .ge-toast { animation: none; } .ge-chev { transition: none; } }
+
+:root[data-theme="dark"] .ge-toast { background: #ededed; color: #0a0a0a; }
+:root[data-theme="dark"] .ge-toast > svg { color: #1a7f37; }
+:root[data-theme="dark"] .ge-toast button { background: rgba(0, 0, 0, .08); color: #0a0a0a; }
+:root[data-theme="dark"] .ge-toast button:hover { background: rgba(0, 0, 0, .15); }
+:root[data-theme="dark"] .ks.ks-v .ge-pop { box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }
+
+/* Bouton de confirmation destructive : rouge plein (texte blanc ≥ 4,5:1) */
+.ks.ks-v .ks-btn.ge-danger { border-color: #d92d20; background: #d92d20; color: #fff; }
+.ks.ks-v .ks-btn.ge-danger:hover:not(:disabled) { border-color: #b42318; background: #b42318; }
+.ks.ks-v .ks-btn.ge-danger:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(217, 45, 32, .3); }

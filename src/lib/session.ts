@@ -18,6 +18,8 @@ export type User = {
   created_at: string
   updated_at: string
   full_name: string
+  // Photo (data URL) ou « avatar:<id> » ; null = couleur par défaut. Absent tant que l'API n'est pas à jour.
+  avatar?: string | null
 }
 
 type Session = { accessToken: string; refreshToken: string; user: User }
