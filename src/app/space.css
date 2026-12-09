@@ -586,3 +586,4 @@
 .ep-note.lock { display: flex; align-items: center; gap: 8px; }
 .ep-note.lock .ks-ico { flex: none; }
 .cm-chat { display: inline-flex; align-items: center; gap: 6px; }
+.cd-stepper button:disabled { opacity: .4; cursor: not-allowed; pointer-events: none; }

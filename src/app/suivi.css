@@ -82,3 +82,4 @@
   .su-bilan dl { grid-template-columns: 1fr; }
 }
 .su-grid .viz-card { align-content: start; }
+.su-hero-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

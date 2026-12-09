@@ -73,7 +73,7 @@
 .au-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: au-fade .5s ease both; }
 .au-photo.portrait { object-position: 50% 22%; }
 /* Photo portrait de la connexion : cadrée sur le visage */
-.au-photo.campus { object-position: 50% 26%; }
+.au-photo.campus { object-position: 45% 30%; }
 .au-side::after { content: ''; position: absolute; inset: 0; background: rgba(10, 10, 12, .48); }
 /* Sans voile : la photo reste intacte, seul le bloc de texte a un fond translucide flouté */
 .au-side.sans-voile::after { display: none; }
@@ -227,7 +227,7 @@
   .ks.ks-v.au { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-content: start; }
   .au-side { position: relative; height: 210px; }
   .au-photo.portrait { object-position: 50% 18%; }
-  .au-photo.campus { object-position: 22% 22%; }
+  .au-photo.campus { object-position: 45% 27%; }
   .au-side-in { padding: 20px; }
   .au-pitch h2 { margin: 0 !important; font-size: 22px !important; }
   .au-pitch ul { display: none; }

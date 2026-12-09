@@ -611,7 +611,24 @@
 .ks.ks-v .cd-progress li.on { background: var(--v-ink); }
 .ks.ks-v .cd-side { border-radius: 12px; }
 .ks.ks-v .cd-dem { border-radius: 8px; }
-.ks.ks-v .cd-cancel { color: var(--v-redt); font-weight: 500; }
+/* Liens d'action (texte seul) : fond teinté au survol plutôt qu'un simple soulignement */
+.ks.ks-v .cd-cancel, .ks.ks-v .nb-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 0 -8px; padding: 5px 8px; border-radius: 6px;
+  font-weight: 500; text-decoration: none;
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.ks.ks-v .cd-cancel { justify-self: start; color: var(--v-redt); }
+.ks.ks-v .cd-cancel svg { transition: transform .15s ease; }
+.ks.ks-v .cd-cancel:hover { background: var(--v-redb); text-decoration: none; }
+.ks.ks-v .cd-cancel:hover svg { transform: rotate(90deg); }
+.ks.ks-v .cd-cancel:active { background: color-mix(in srgb, var(--v-redt) 18%, transparent); }
+.ks.ks-v .cd-cancel:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--v-redt) 30%, transparent); }
+.ks.ks-v .nb-link { margin: -5px 0; padding: 3px 6px; color: var(--v-ink2, var(--ks-ink)); text-decoration: underline; text-underline-offset: 2px; }
+.ks.ks-v .nb-head .nb-link { margin: -4px -8px -4px 0; padding: 4px 8px; font-size: 12px; text-decoration: none; color: var(--v-blue, #0070f3); }
+.ks.ks-v .nb-link:hover { background: var(--v-bg2); color: var(--v-ink); text-decoration: none; }
+.ks.ks-v .nb-link:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(107, 70, 193, .3); }
+@media (prefers-reduced-motion: reduce) { .ks.ks-v .cd-cancel, .ks.ks-v .nb-link, .ks.ks-v .cd-cancel svg { transition: none; } }
 
 /* Missions (famille) */
 .ks.ks-v .cm-av { border-radius: 50%; background: var(--v-ink); }

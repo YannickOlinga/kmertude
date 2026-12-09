@@ -151,7 +151,7 @@ a.ad-kpi:hover { border-color: var(--ks-ink); transform: translateY(-2px); }
 .ad-sent h3 { margin: 0 0 8px !important; font-size: 14px; }
 .ad-sent-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 0; }
 .ad-sent-row + .ad-sent-row { border-top: 1px solid var(--ks-ln); }
-.ad-sent-row > span:first-child { flex: 1; display: grid; min-width: 140px; }
+.ad-sent-row > span:first-child:not(.ea) { flex: 1; display: grid; min-width: 140px; }
 .ad-sent-row small { color: var(--ks-mu); font-size: 12px; }
 
 .ad-cand { padding: 14px 0; }
@@ -363,3 +363,43 @@ button.ad-tcell-id:hover b { text-decoration: underline; }
 @media (max-width: 1100px) { .cs-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .cs-grid { grid-template-columns: 1fr; } .cs-gran { margin-left: 0; } }
 .cs-link { margin: 18px 0 8px; }
+.cs-export { margin-left: auto; }
+
+/* ---------- Demandes : qualification et propositions (v2) ---------- */
+.ks.ks-v .ad-tarif { display: grid; grid-template-columns: minmax(160px, 220px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.ks.ks-v .ad-tarif textarea { min-height: 42px; }
+.ad-q-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--v-ln, #eee); }
+.ad-q-foot p { margin: 0 !important; max-width: 46ch; }
+.ks.ks-v .ad-q-btn { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+
+/* Candidats hors critères : lisibles (pas grisés), signalés par un badge */
+.ks.ks-v .ad-cand.off { opacity: 1; }
+.ad-hors {
+  display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; vertical-align: 1px;
+  background: var(--v-amberb, #fff4dc); font-size: 11.5px; font-style: normal; font-weight: 500; color: var(--v-ambert, #8a5a00);
+}
+.ks.ks-v .ad-cand-id b { color: var(--v-ink, #171717); }
+.ks.ks-v .ad-cand { transition: background-color .15s ease; }
+.ks.ks-v .ad-cand:not(.top) { margin: 0 -10px; padding: 14px 10px; border-radius: 10px; }
+.ks.ks-v .ad-cand:not(.top):hover { background: var(--v-bg, #fafafa); }
+.ks.ks-v .ad-cand:not(.top) + .ad-cand:not(.top) { border-top-color: var(--v-ln, #eee); }
+
+/* Propositions envoyées */
+.ks.ks-v .ad-sent { padding: 6px 14px; }
+.ks.ks-v .ad-sent h3 { margin: 8px 0 2px !important; font-size: 12px !important; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--ks-mu, #666); }
+.ks.ks-v .ad-sent-row { gap: 12px; padding: 10px 0; }
+.ks.ks-v .ad-sent-row b { font-size: 14px; font-weight: 600; }
+.ks.ks-v .ad-sent-row > .ea { flex: none; }
+.ks.ks-v .ad-sent-row > span:nth-child(2) { flex: 1; display: grid; min-width: 140px; }
+
+@media (max-width: 640px) {
+  .ks.ks-v .ad-tarif { grid-template-columns: 1fr; }
+  .ad-q-foot { flex-direction: column; align-items: stretch; }
+  .ks.ks-v .ad-q-btn { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .ks.ks-v .ad-cand { transition: none; } }
+a.ad-tcell-id { text-decoration: none; }
+a.ad-tcell-id:hover b { color: var(--km-violet, #6b46c1); text-decoration: underline; text-underline-offset: 3px; }
+a.ad-tcell-id:focus-visible { outline: none; border-radius: 6px; box-shadow: 0 0 0 3px rgba(107, 70, 193, .3); }
+.ad-suivi { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.ad-litige-who { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 4px; }

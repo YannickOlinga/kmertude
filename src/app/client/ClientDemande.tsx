@@ -15,6 +15,7 @@ import {
 import { ApiError } from '../../lib/api'
 import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
+import DispoPicker from '../DispoPicker'
 
 const PROGRESS: DemandeStatut[] = ['soumise', 'en_cours_traitement', 'proposee', 'affectee']
 const PROGRESS_LABEL = ['Envoyée', 'Qualifiée', 'Enseignant proposé', 'Affectée']
@@ -29,6 +30,15 @@ function Block({ n, title, children }: { n: number; title: string; children: Rea
 }
 
 // 2B — Demander un cours. Le tarif n'est pas saisi : l'administration le fixe.
+// Volume hebdomadaire réglé par quarts d'heure
+const PAS = 0.25
+const HEURES_MIN = 1
+const HEURES_MAX = 40
+const dureeTxt = (h: number) => {
+  const m = Math.round((h % 1) * 60)
+  return m ? `${Math.floor(h)} h ${m}` : `${h} h`
+}
+
 export default function ClientDemande() {
   const [params] = useSearchParams()
   const refs = useReferentiels()
@@ -71,12 +81,13 @@ export default function ClientDemande() {
         matiere: matiere.trim(),
         niveau: chosen.classe_niveau,
         modalite,
-        heures_semaine_souhaitees: Math.min(40, Math.max(1, heures)),
+        // L'API n'accepte que des heures entières : arrondi au-dessus, et volume exact précisé au conseiller
+        heures_semaine_souhaitees: Math.min(HEURES_MAX, Math.ceil(heures)),
         localisation_ville: adresse.ville.trim(),
         commune_arrondissement: adresse.arrondissement.trim() || null,
         localisation_quartier: adresse.quartier.trim(),
         localisation_point_repere: adresse.repere?.trim() || null,
-        disponibilites: dispo.trim() || null,
+        disponibilites: [Number.isInteger(heures) ? '' : `Volume souhaité : ${dureeTxt(heures)} par semaine.`, dispo.trim()].filter(Boolean).join(' ') || null,
         objectifs: objectifs.trim() || null,
         rythme: rythme || null,
       })
@@ -145,9 +156,9 @@ export default function ClientDemande() {
                 <Seg value={modalite} onChange={setModalite} options={[['presentiel', 'À domicile'], ['en_ligne', 'En ligne'], ['hybride', 'Hybride']]} />
                 <div className="ks-f">Heures par semaine</div>
                 <div className="cd-stepper">
-                  <button type="button" onClick={() => setHeures((h) => Math.max(1, h - 1))} aria-label="Moins d’heures">−</button>
-                  <span><b>{heures}</b> h / semaine</span>
-                  <button type="button" onClick={() => setHeures((h) => Math.min(40, h + 1))} aria-label="Plus d’heures">+</button>
+                  <button type="button" onClick={() => setHeures((h) => Math.max(HEURES_MIN, h - PAS))} disabled={heures <= HEURES_MIN} aria-label="15 minutes de moins">−</button>
+                  <span aria-live="polite"><b>{dureeTxt(heures)}</b> / semaine</span>
+                  <button type="button" onClick={() => setHeures((h) => Math.min(HEURES_MAX, h + PAS))} disabled={heures >= HEURES_MAX} aria-label="15 minutes de plus">+</button>
                 </div>
               </Block>
 
@@ -157,7 +168,7 @@ export default function ClientDemande() {
 
               <Block n={4} title="Vos préférences">
                 <SelectOther label="Rythme (facultatif)" options={refs?.systeme_educatif.rythmes_cours ?? []} value={rythme} onChange={setRythme} other={false} placeholder="Indifférent" />
-                <Field label="Disponibilités"><textarea rows={2} value={dispo} onChange={(e) => setDispo(e.target.value)} placeholder="Mer. 16h–18h, sam. matin" /></Field>
+                <DispoPicker value={dispo} onChange={setDispo} />
                 <Field label="Objectifs (facultatif)"><textarea rows={2} value={objectifs} onChange={(e) => setObjectifs(e.target.value)} placeholder="Ex. préparer le Probatoire" /></Field>
               </Block>
 
@@ -193,7 +204,7 @@ export default function ClientDemande() {
                     {d.tarif_horaire_client ? <b>{fcfa(d.tarif_horaire_client)}/h</b> : null}
                   </div>
                   {['soumise', 'en_cours_traitement'].includes(d.statut) && (
-                    <button type="button" className="cd-cancel" onClick={() => cancel(d.id)}>Annuler la demande</button>
+                    <button type="button" className="cd-cancel" onClick={() => cancel(d.id)}><Icon name="x" size={14} /> Annuler la demande</button>
                   )}
                 </article>
               )

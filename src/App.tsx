@@ -37,6 +37,8 @@ const AdminClients = lazy(() => import('./app/admin/AdminClients.tsx'))
 const ClientFiche = lazy(() => import('./app/admin/ClientFiche.tsx'))
 const AdminBeneficiaires = lazy(() => import('./app/admin/AdminBeneficiaires.tsx'))
 const AdminStatistiques = lazy(() => import('./app/admin/AdminStatistiques.tsx'))
+const EnseignantFiche = lazy(() => import('./app/admin/EnseignantFiche.tsx'))
+const EleveFiche = lazy(() => import('./app/admin/EleveFiche.tsx'))
 const MessagesPage = lazy(() => import('./app/MessagesPage.tsx'))
 const SeancesHistory = lazy(() => import('./app/SeancesHistory.tsx'))
 const SuiviEleve = lazy(() => import('./app/SuiviEleve.tsx'))
@@ -112,10 +114,12 @@ function App() {
           <Route path="/admin/demandes" element={admin(<AdminDemandes />)} />
           <Route path="/admin/finance" element={admin(<AdminFinance />)} />
           <Route path="/admin/enseignants" element={admin(<AdminEnseignants />)} />
+          <Route path="/admin/enseignants/:enseignantId" element={admin(<EnseignantFiche />)} />
           <Route path="/admin/litiges" element={admin(<AdminLitiges />)} />
           <Route path="/admin/clients" element={admin(<AdminClients />)} />
           <Route path="/admin/clients/:userId" element={admin(<ClientFiche />)} />
           <Route path="/admin/beneficiaires" element={admin(<AdminBeneficiaires />)} />
+          <Route path="/admin/beneficiaires/:beneficiaireId" element={admin(<EleveFiche />)} />
           <Route path="/admin/statistiques" element={admin(<AdminStatistiques />)} />
           {/* URL du cahier des charges → écrans existants */}
           {SPEC_ALIASES.map(([from, to]) => <Route key={from} path={from} element={go(to)} />)}

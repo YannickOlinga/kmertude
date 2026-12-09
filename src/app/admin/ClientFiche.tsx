@@ -23,6 +23,8 @@ import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
 import './admin.css'
 import './client-fiche.css'
+import DispoPicker from '../DispoPicker'
+import { LienEleve, LienEnseignant } from './Liens'
 
 type Tab = 'eleves' | 'demandes' | 'missions' | 'factures' | 'paiements' | 'compte'
 const TABS: [Tab, string, IconName][] = [
@@ -33,7 +35,7 @@ const parseInt0 = (v: string) => Number.parseInt(v.replace(/\D/g, ''), 10) || 0
 
 /* ---------- Petits blocs ---------- */
 
-function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section className="cf2-section">
       <div className="cf2-section-head"><h2>{title}</h2>{action}</div>
@@ -41,7 +43,7 @@ function Section({ title, action, children }: { title: string; action?: ReactNod
     </section>
   )
 }
-function Empty({ icon, text }: { icon: IconName; text: string }) {
+export function Empty({ icon, text }: { icon: IconName; text: string }) {
   return <div className="cf2-empty"><span><Icon name={icon} size={20} /></span><p>{text}</p></div>
 }
 
@@ -127,7 +129,7 @@ function Eleves({ familleId, eleves, reload }: { familleId: number; eleves: Bene
             <li key={b.id} className={b.is_active ? '' : 'off'}>
               <EleveAvatar avatar={avatarDe(b)} prenom={b.prenom} graine={graineDe(b)} size={36} />
               <span className="cf2-main">
-                <b>{b.nom_complet}{b.user_id != null && <em className="cf2-tag">Adulte</em>}</b>
+                <b><Link to={`/admin/beneficiaires/${b.id}`} className="ad-tlink">{b.nom_complet}</Link>{b.user_id != null && <em className="cf2-tag">Adulte</em>}</b>
                 <small>{[b.classe_niveau, b.serie && `Série ${b.serie}`, b.etablissement_scolaire].filter(Boolean).join(' · ')}</small>
                 {b.besoins_specifiques && <small>{b.besoins_specifiques}</small>}
               </span>
@@ -205,7 +207,7 @@ function DemandeForm({ familleId, eleves, onDone, onCancel }: { familleId: numbe
             <Field label="Heures par semaine"><input type="number" min={1} max={40} value={heures} onChange={(e) => setHeures(e.target.value)} /></Field>
             <Field label="Tarif client (FCFA/h, facultatif)"><input inputMode="numeric" value={tarif} onChange={(e) => setTarif(e.target.value)} placeholder="Peut être fixé à la qualification" /></Field>
           </div>
-          <Field label="Disponibilités"><textarea rows={2} value={dispo} onChange={(e) => setDispo(e.target.value)} placeholder="Ex. mercredi 16 h – 18 h, samedi matin" /></Field>
+          <DispoPicker value={dispo} onChange={setDispo} optional />
           <Field label="Objectifs"><textarea rows={2} value={objectifs} onChange={(e) => setObjectifs(e.target.value)} /></Field>
           <Msg error={err} />
           <div className="ks-row">
@@ -239,7 +241,7 @@ function Demandes({ familleId, eleves, demandes, reload }: { familleId: number; 
             <li key={d.id}>
               <span className="cf2-main">
                 <b>{d.matiere} · {d.niveau} <span className="cf2-ref">D-{d.id}</span></b>
-                <small>{nom(d.beneficiaire_id)} · {MODALITE_LABEL[d.modalite]} · {d.localisation_quartier}, {d.localisation_ville} · {dateFr(d.date_soumission)}</small>
+                <small><Link to={`/admin/beneficiaires/${d.beneficiaire_id}`} className="ad-tlink">{nom(d.beneficiaire_id)}</Link> · {MODALITE_LABEL[d.modalite]} · {d.localisation_quartier}, {d.localisation_ville} · {dateFr(d.date_soumission)}</small>
                 <small>{d.tarif_horaire_client ? `Tarif client ${fcfa(d.tarif_horaire_client)}/h` : 'Tarif à fixer'} · {d.heures_semaine_souhaitees} h/sem</small>
               </span>
               <Bd s={DEMANDE_STATUT[d.statut]} />
@@ -311,7 +313,11 @@ function Missions({ missions, reload }: { missions: Mission[]; reload: () => voi
             return (
               <li key={m.id}>
                 <span className="cf2-main">
-                  <b>{m.matiere} · {m.beneficiaire?.prenom ?? m.titre}</b>
+                  <b>{m.matiere}{m.niveau ? ` · ${m.niveau}` : ''}</b>
+                  <small className="ef-who">
+                    <LienEleve id={m.beneficiaire_id} role repli={m.beneficiaire?.prenom ?? m.titre} />
+                    <LienEnseignant id={m.enseignant_id} role />
+                  </small>
                   <small>Depuis le {dateFr(m.date_debut)} · {m.nombre_heures_realisees} h{m.nombre_heures_prevues ? ` / ${m.nombre_heures_prevues} h` : ''}</small>
                   <small>Client {fcfa(m.tarif_horaire)}/h · Enseignant {m.tarif_horaire_enseignant ? `${fcfa(m.tarif_horaire_enseignant)}/h` : '—'}</small>
                   {pct != null && <i className="cm-bar cf2-bar"><i style={{ width: `${pct}%` }} /></i>}

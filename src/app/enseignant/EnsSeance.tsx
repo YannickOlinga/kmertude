@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import AppShell from '../AppShell'
 import MissionChat from '../MissionChat'
-import ContestResume from '../ContestResume'
 import SeanceSheet from '../SeanceSheet'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
@@ -17,14 +16,14 @@ import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
 import './ens.css'
 import { lienTel } from '../../lib/securite'
+import { optionsHeure } from '../../lib/duree'
+import DureeInput from '../DureeInput'
+import SeancesListe from './SeancesListe'
 
 // Libellés affichés → valeurs normalisées envoyées à l'API (excellent, tres_attentif…)
 const ASSIMILATION = ['Excellent', 'Satisfaisant', 'Partiel', 'Insuffisant']
 const ATTITUDE = ['Très attentif', 'Correct', 'Fatigué', 'Dissipé']
 const versCle = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/\s+/g, '_')
-const jour = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit' })
-const mois = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '')
-const heureDe = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 
 // Choix en pastilles (assimilation, attitude)
 function Chips({ options, value, onChange }: { options: string[]; value: string; onChange: (v: string) => void }) {
@@ -49,7 +48,7 @@ function Declaration({ course, onDone, onCancel }: { course: Course; onDone: () 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     const minutes = Number.parseInt(f.minutes, 10)
-    if (!(minutes >= 15 && minutes <= 480)) { setErr('Durée entre 15 et 480 minutes.'); return }
+    if (!(minutes >= 15 && minutes <= 480)) { setErr('Durée entre 15 min et 8 h.'); return }
     const notions = f.absence && !f.notions.trim() ? 'Élève absent' : f.notions.trim()
     if (notions.length < 3) { setErr('Notions abordées : 3 caractères minimum.'); return }
     setBusy(true)
@@ -78,7 +77,7 @@ function Declaration({ course, onDone, onCancel }: { course: Course; onDone: () 
       <button type="button" className="ch-back" onClick={onCancel}>← Retour aux séances</button>
       <h1>Compte rendu de séance</h1>
       <p className="ks-mu ks-sm ch-form-lead">Séance du {dateFr(course.date_heure_debut, true)}. Le parent le lit avant de confirmer la séance.</p>
-      <Field label="Durée réelle (minutes)"><input type="number" min={15} max={480} value={f.minutes} onChange={(e) => set('minutes', e.target.value)} /></Field>
+      <div className="ks-f">Durée réelle<DureeInput label="Durée réelle" value={f.minutes} onChange={(v) => set('minutes', v)} /></div>
       <label className="ks-check"><input type="checkbox" checked={f.absence} onChange={(e) => set('absence', e.target.checked)} />Absence de l’élève</label>
       <Field label="Notions abordées"><textarea rows={2} value={f.notions} onChange={(e) => set('notions', e.target.value)} placeholder="Min. 3 caractères" /></Field>
       <div className="ks-f">Niveau d’assimilation</div>
@@ -128,7 +127,7 @@ function Planifier({ mission, courses, missions, onDone }: { mission: Mission; c
     const m = Number.parseInt(minutes, 10)
     const debut = new Date(`${date}T${heure}`)
     if (!date || Number.isNaN(debut.getTime())) { setMsg({ error: 'Date et heure requises.' }); return }
-    if (!(m >= 15 && m <= 480)) { setMsg({ error: 'Durée entre 15 et 480 minutes.' }); return }
+    if (!(m >= 15 && m <= 480)) { setMsg({ error: 'Durée entre 15 min et 8 h.' }); return }
     if (occupe) { setMsg({ error: messageConflit(occupe) }); return }
     setBusy(true)
     setMsg({})
@@ -167,10 +166,14 @@ function Planifier({ mission, courses, missions, onDone }: { mission: Mission; c
       <h2><Icon name="calendar" /> Planifier une séance</h2>
       <div className="ks-g2">
         <Field label="Date"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
-        <Field label="Heure"><input type="time" value={heure} onChange={(e) => setHeure(e.target.value)} /></Field>
+        <Field label="Heure">
+          <select value={heure} onChange={(e) => setHeure(e.target.value)}>
+            {optionsHeure(heure).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+        </Field>
       </div>
       <div className="ks-g2">
-        <Field label="Durée prévue (minutes)"><input type="number" min={15} max={480} step={15} value={minutes} onChange={(e) => setMinutes(e.target.value)} /></Field>
+        <div className="ks-f">Durée prévue<DureeInput label="Durée prévue" value={minutes} onChange={setMinutes} /></div>
         <Field label="Sujet (facultatif)"><input value={sujet} onChange={(e) => setSujet(e.target.value)} placeholder="Ex. équations du 2nd degré" /></Field>
       </div>
       {occupe && (
@@ -312,29 +315,8 @@ export default function EnsSeance() {
             {mission.status === 'active' && <Planifier mission={mission} courses={data.data?.courses ?? []} missions={missions} onDone={data.reload} />}
 
             <h2>Séances</h2>
-            {seances.length === 0 && <p className="ks-mu ks-sm">Aucune séance planifiée.</p>}
-            <div className="cm-list">
-              {seances.map((c) => {
-                const todo = c.status === 'planifiee' && c.is_past
-                return (
-                  <article key={c.id} className={`ks-card cm-seance ${todo ? 'todo' : ''}`}>
-                    <div className="cm-date"><b>{jour(c.date_heure_debut)}</b><span>{mois(c.date_heure_debut)}</span></div>
-                    <div className="cm-body">
-                      <div className="ks-sp">
-                        <span><b>{heureDe(c.date_heure_debut)}</b> · {Math.round(c.duree_minutes / 6) / 10} h{c.sujet ? ` · ${c.sujet}` : ''}</span>
-                        <Bd s={todo ? { label: 'À déclarer', tone: 'wn' } : status(c)} />
-                      </div>
-                      <ContestResume c={c} role="enseignant" onDetail={() => setDetail(c)} />
-                      {c.status === 'planifiee' && (
-                        todo
-                          ? <div className="ks-row"><button type="button" className="ks-btn p" onClick={() => { setDeclaring(c); setSent(false) }}>Déclarer la séance</button></div>
-                          : <p className="ks-mu ks-sm" style={{ marginBottom: 0 }}>À déclarer après le cours.</p>
-                      )}
-                    </div>
-                  </article>
-                )
-              })}
-            </div>
+            <SeancesListe seances={seances} mission={mission} status={status}
+              onDeclarer={(c) => { setDeclaring(c); setSent(false) }} onDetail={setDetail} />
             {detail && <SeanceSheet course={detail} mission={mission} role="enseignant" status={status(detail)} onClose={() => setDetail(null)} />}
             {chat && <MissionChat missionId={mission.id} title={mission.beneficiaire?.prenom ?? mission.matiere} onClose={() => setChat(false)} />}
           </>

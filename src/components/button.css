@@ -1,4 +1,6 @@
-button {
+/* Style par défaut des boutons du site public ; :where() garde la spécificité d'un simple « button »
+   et exclut l'espace connecté (.ks), qui a ses propres boutons. */
+button:where(:not(.ks *)) {
     background: #22c55e;
     color: white;
     border: none;
@@ -11,7 +13,7 @@ button {
     font-family: 'Poppins', sans-serif;
 }
 
-button:hover {
+button:where(:not(.ks *)):hover {
     background: #16a34a;
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);

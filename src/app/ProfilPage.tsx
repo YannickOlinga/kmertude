@@ -9,6 +9,7 @@ import { isValidEmail } from '../lib/teacherRequests'
 import { errorMessage } from '../lib/useApi'
 import { AvatarPicker } from './EleveAvatar'
 import { avatarCompte, graineCompte, initialesDe, memoriserAvatarCompte } from '../lib/avatarEleve'
+import DispoPicker from './DispoPicker'
 
 function useForm(action: () => Promise<string>) {
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({})
@@ -93,10 +94,8 @@ function ProfilPedagogique({ ens }: { ens: Enseignant }) {
         <Field label="Niveau d’études"><input value={f.niveau_etudes} onChange={(e) => set('niveau_etudes', e.target.value)} /></Field>
         <Field label="Années d’expérience"><input type="number" min={0} max={60} value={f.experience} onChange={(e) => set('experience', e.target.value)} /></Field>
       </div>
-      <div className="ks-g2">
-        <Field label="Tarif horaire souhaité (FCFA)"><input inputMode="numeric" value={f.tarif} onChange={(e) => set('tarif', e.target.value)} /></Field>
-        <Field label="Disponibilités"><input value={f.disponibilites} onChange={(e) => set('disponibilites', e.target.value)} /></Field>
-      </div>
+      <Field label="Tarif horaire souhaité (FCFA)"><input inputMode="numeric" value={f.tarif} onChange={(e) => set('tarif', e.target.value)} /></Field>
+      <DispoPicker value={f.disponibilites} onChange={(v) => set('disponibilites', v)} />
       <Field label="Présentation"><textarea rows={3} value={f.bio} onChange={(e) => set('bio', e.target.value)} /></Field>
       <Field label="Méthodologie"><textarea rows={2} value={f.methodologie} onChange={(e) => set('methodologie', e.target.value)} /></Field>
       <Msg {...msg} />

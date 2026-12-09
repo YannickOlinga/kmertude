@@ -1,18 +1,19 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
-import { avatarCompte, graineCompte } from '../../lib/avatarEleve'
+import { avatarCompte, graineCompte, initialesDe } from '../../lib/avatarEleve'
 import { Bd, Field, Loadable, Msg } from '../ui'
 import {
   DEMANDE_STATUT, MODALITE_LABEL, PROPOSITION_STATUT, confirmerAffectation, createProposition, dateFr, fcfa, getBeneficiaire,
-  getFamille, getProposition, listDemandes, listPropositionsAdmin, updateDemande, type DemandeAdmin,
+  getFamille, getProposition, heuresRestantes, listDemandes, listPropositionsAdmin, updateDemande, type DemandeAdmin,
 } from '../../lib/backend'
 import { suggerer } from '../../lib/matching'
 import { loadMatchingContext } from '../../lib/matchingData'
 import { errorMessage, useApi } from '../../lib/useApi'
+import { LienEleve, LienFamille } from './Liens'
 import '../space.css'
 import './admin.css'
 
@@ -73,8 +74,8 @@ function Qualification({ demande, onSaved }: { demande: DemandeAdmin; onSaved: (
       </div>
 
       <dl className="ad-facts">
-        <div><dt>Famille</dt><dd>{fam ? fam.full_name : '…'}<small>{fam?.phone ?? fam?.email}</small></dd></div>
-        <div><dt>Élève</dt><dd>{b ? `${b.prenom} ${b.nom}` : '…'}<small>{b ? `${b.classe_niveau}${b.serie ? ` · ${b.serie}` : ''}` : ''}</small></dd></div>
+        <div><dt>Famille</dt><dd><LienFamille id={demande.famille_id} repli={fam?.full_name ?? '…'} /><small>{fam?.phone ?? fam?.email}</small></dd></div>
+        <div><dt>Élève</dt><dd><LienEleve id={demande.beneficiaire_id} repli={b ? `${b.prenom} ${b.nom}` : '…'} /><small>{b ? `${b.classe_niveau}${b.serie ? ` · ${b.serie}` : ''}` : ''}</small></dd></div>
         <div><dt>Cours</dt><dd>{demande.matiere}<small>{MODALITE_LABEL[demande.modalite]} · {demande.heures_semaine_souhaitees} h/sem{demande.rythme ? ` · ${demande.rythme}` : ''}</small></dd></div>
         <div><dt>Lieu</dt><dd>{lieu || '—'}{demande.localisation_point_repere && <small>{demande.localisation_point_repere}</small>}</dd></div>
         {demande.disponibilites && <div className="full"><dt>Disponibilités</dt><dd>{demande.disponibilites}</dd></div>}
@@ -87,7 +88,16 @@ function Qualification({ demande, onSaved }: { demande: DemandeAdmin; onSaved: (
         <Field label="Notes administratives"><textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Résumé de l’appel, contraintes…" /></Field>
       </div>
       <Msg {...msg} />
-      <button type="button" className="ks-btn p w" disabled={busy} onClick={save}>{busy ? 'Enregistrement…' : 'Enregistrer la qualification'}</button>
+      <div className="ad-q-foot">
+        <p className="ks-sm ks-mu">
+          {demande.statut === 'soumise'
+            ? 'La demande passera « En cours de traitement » : vous pourrez ensuite proposer un enseignant.'
+            : 'Le tarif client sert de base au calcul de la marge de chaque enseignant.'}
+        </p>
+        <button type="button" className="ks-btn p ad-q-btn" disabled={busy} onClick={save}>
+          <Icon name="check" size={16} /> {busy ? 'Enregistrement…' : demande.tarif_horaire_client ? 'Mettre à jour le tarif' : 'Valider le tarif client'}
+        </button>
+      </div>
     </section>
   )
 }
@@ -170,7 +180,8 @@ function Propositions({ demande, onChange }: { demande: DemandeAdmin; onChange: 
           <h3>Propositions envoyées</h3>
           {envoyees.map((p) => (
             <div key={p!.id} className="ad-sent-row">
-              <span><b>{name(p!.enseignant_id)}</b><small>{fcfa(p!.tarif_horaire_propose)}/h</small></span>
+              <EleveAvatar avatar={null} graine={name(p!.enseignant_id)} texte={initialesDe(name(p!.enseignant_id))} size={32} />
+              <span><b><Link to={`/admin/enseignants/${p!.enseignant_id}`} className="ad-tlink">{name(p!.enseignant_id)}</Link></b><small>{fcfa(p!.tarif_horaire_propose)}/h{p!.statut === 'en_attente' ? delai(p!.date_expiration) : ''}{p!.statut === 'refusee' && p!.motif_refus ? ` · motif : ${p!.motif_refus}` : ''}</small></span>
               <Bd s={p!.statut === 'option_posee' ? { label: 'Accord du prof', tone: 'ok' } : PROPOSITION_STATUT[p!.statut]} />
               {p!.statut === 'option_posee' && <button type="button" className="ks-btn sm ok" onClick={() => affecter(p!.id)}>Confirmer l’affectation</button>}
             </div>
@@ -192,7 +203,7 @@ function Propositions({ demande, onChange }: { demande: DemandeAdmin; onChange: 
               <div className="ad-cand-top">
                 <EleveAvatar avatar={avatarCompte(e.user)} graine={graineCompte(e.user)} texte={(e.user.first_name?.[0] ?? '?').toUpperCase()} size={36} />
                 <span className="ad-cand-id">
-                  <b>{e.user.first_name} {e.user.last_name?.[0] ?? ''}.</b>
+                  <b><Link to={`/admin/enseignants/${e.id}`} className="ad-tlink" title="Voir la fiche de l’enseignant">{e.user.first_name} {e.user.last_name?.[0] ?? ''}.</Link>{sug.bloquant && <em className="ad-hors" title="Ne remplit pas tous les critères de la demande (matière, zone ou tarif)">Hors critères</em>}</b>
                   <small>{e.specialites} · {zones || 'zones non renseignées'}</small>
                 </span>
                 <span className={`ad-score ${sug.score >= 70 ? 'hi' : sug.score >= 45 ? 'md' : ''}`} title="Score de compatibilité">
@@ -222,6 +233,12 @@ function Propositions({ demande, onChange }: { demande: DemandeAdmin; onChange: 
       </Loadable>
     </section>
   )
+}
+
+// Délai restant d'une proposition en attente
+function delai(exp: string | null) {
+  const h = heuresRestantes(exp)
+  return h == null ? '' : h > 0 ? ` · expire dans ${h} h` : ' · délai de réponse dépassé'
 }
 
 const A_TRAITER: string[] = ['soumise', 'en_cours_traitement', 'proposee']

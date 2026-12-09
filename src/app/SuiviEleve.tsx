@@ -9,6 +9,8 @@ import { Loadable } from './ui'
 import { ChartCard, LineChart, RankedBars, type Serie } from './charts/Charts'
 import { listBeneficiaires } from '../lib/backend'
 import { ASSIMILATION, ATTITUDE, libelle, loadProgression, type Evaluation } from '../lib/progression'
+import { exporterCsv, exporterPdf } from '../lib/exportProgression'
+import ExportMenu from './ExportMenu'
 import { useSession } from '../lib/session'
 import { useApi } from '../lib/useApi'
 import './space.css'
@@ -88,14 +90,22 @@ export default function SuiviEleve() {
     { nom: 'Attitude', valeurs: notees.map((e) => e.attitude ?? NaN), couleur: 2 },
   ]
   const prenom = p?.eleve?.prenom ?? ''
-  const retour = role === 'enseignant' ? '/enseignant/seance' : role === 'administrateur' ? '/admin/beneficiaires' : '/client'
+  const retour = role === 'enseignant' ? '/enseignant/seance' : role === 'administrateur' ? (id ? `/admin/beneficiaires/${id}` : '/admin/beneficiaires') : '/client'
 
   return (
     <AppShell wide>
       <PageHero eyebrow={role === 'famille' ? 'Espace famille' : role === 'enseignant' ? 'Espace enseignant' : 'Back-office'}
         title={prenom ? `Progression de ${prenom}` : 'Progression'}
         text="Les appréciations de l’enseignant après chaque séance : niveau d’assimilation, attitude, notions travaillées et conseils."
-        action={role !== 'famille' ? <Link to={retour} className="ks-btn ch-hero-cta"><Icon name="back" size={16} /> Retour</Link> : undefined} />
+        action={
+          <div className="su-hero-acts">
+            <ExportMenu className="ch-hero-cta" desactive={!p || p.resume.nbSeances === 0} raison="Rien à exporter pour l’instant" choix={p ? [
+              { label: 'Bilan PDF', aide: 'Mis en page, à imprimer ou partager', icone: 'receipt', action: () => exporterPdf(p) },
+              { label: 'Tableur (CSV)', aide: 'Une ligne par séance, pour Excel', icone: 'folder', action: () => exporterCsv(p) },
+            ] : []} />
+            {role !== 'famille' && <Link to={retour} className="ks-btn ch-hero-cta"><Icon name="back" size={16} /> Retour</Link>}
+          </div>
+        } />
 
       {role === 'famille' && (eleves.data?.length ?? 0) > 1 && (
         <div className="su-eleves" role="tablist" aria-label="Choisir l’élève">

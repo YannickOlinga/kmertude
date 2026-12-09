@@ -107,12 +107,17 @@ export default function NotificationBell() {
       {open && (
         <div className="nb-panel" role="dialog" aria-label="Notifications">
           <div className="nb-head">
-            <b>Notifications</b>
-            <span className={`nb-live ${live ? 'on' : ''}`} title={live ? 'Mises à jour en direct' : 'Mises à jour toutes les 30 s'}>
-              {unavailable ? 'Indisponible' : live ? 'En direct' : 'Hors ligne'}
-            </span>
-            {unread > 0 && <button type="button" className="nb-link" onClick={readAll}>Tout marquer comme lu</button>}
-            <CloseButton className="nb-x" onClick={() => setOpen(false)} />
+            <div className="nb-head-top">
+              <b>Notifications</b>
+              {unread > 0 && <span className="nb-head-count">{unread > 99 ? '99+' : unread}</span>}
+              <CloseButton className="nb-x" onClick={() => setOpen(false)} />
+            </div>
+            <div className="nb-head-sub">
+              <span className={`nb-live ${live ? 'on' : ''}`} title={live ? 'Mises à jour en direct' : 'Mises à jour toutes les 30 s'}>
+                {unavailable ? 'Indisponible' : live ? 'En direct' : 'Actualisé toutes les 30 s'}
+              </span>
+              {unread > 0 && <button type="button" className="nb-link" onClick={readAll}>Tout marquer comme lu</button>}
+            </div>
           </div>
           <div className="nb-list">
             {unavailable && (

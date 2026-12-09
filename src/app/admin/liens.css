@@ -1,0 +1,14 @@
+/* Liens croisés famille / élève / enseignant */
+.al {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: -2px -5px; padding: 2px 5px;
+  border-radius: 6px; color: var(--v-ink, #171717); font-weight: 500; text-decoration: none; vertical-align: middle;
+  transition: background-color .15s ease, color .15s ease;
+}
+.al > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-decoration-color: var(--v-ln2, #cfcfcf); text-underline-offset: 3px; }
+.al em { margin-right: 5px; font-size: 11px; font-style: normal; font-weight: 500; color: var(--ks-mu, #777); text-decoration: none; display: inline-block; }
+.al .ea { flex: none; font-size: 9px !important; }
+.al:hover { background: var(--v-bg2, #f0f0f0); color: var(--km-violet, #6b46c1); }
+.al:hover > span:last-child { text-decoration-color: currentColor; }
+.al:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(107, 70, 193, .3); }
+.al-off { color: var(--ks-mu, #777); }
+@media (prefers-reduced-motion: reduce) { .al { transition: none; } }
