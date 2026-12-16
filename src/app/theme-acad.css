@@ -228,17 +228,27 @@
 :root[data-theme="dark"] .ks.ks-v .ks-btn.p:hover:not(:disabled),
 :root[data-theme="dark"] .ks.ks-v .ks-btn.dk:hover:not(:disabled) { background: var(--a-accent) !important; border-color: var(--a-accent); color: #111 !important; }
 
-/* Carte élève : « Demander un cours » en pilule noire, verte au survol */
-.ks.ks-v .ch-ask { border-radius: 99px; padding-left: 20px; background: var(--v-ink); color: var(--v-card); box-shadow: none; }
-.ks.ks-v .ch-ask-txt small { color: inherit; opacity: .72; }
-.ks.ks-v .ch-ask-go { border-radius: 50%; background: var(--a-accent); color: #111; }
-.ks.ks-v .ch-ask:hover { background: var(--a-accent); color: #111; box-shadow: none; }
-.ks.ks-v .ch-ask:hover .ch-ask-go { background: #111; color: var(--a-accent); }
+/* Carte élève : « Demander un cours » en pilule vert pâle, vert plein au survol (transition douce) */
+.ks.ks-v .ch-ask {
+  border-radius: 99px; padding-left: 20px;
+  background: var(--a-accent-l); color: #1d4f14;
+  box-shadow: inset 0 0 0 1px #c3e8ae;
+  transition: background-color .25s ease, color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+.ks.ks-v .ch-ask-txt small { color: inherit; opacity: .75; }
+.ks.ks-v .ch-ask-go {
+  border-radius: 50%; background: var(--a-accent); color: #111;
+  transition: background-color .25s ease, color .25s ease, transform .25s cubic-bezier(.3, .7, .4, 1);
+}
+.ks.ks-v .ch-ask:hover { background: var(--a-accent); color: #111; box-shadow: inset 0 0 0 1px var(--a-accent), 0 6px 16px rgba(76, 175, 42, .25); transform: translateY(-1px); }
+.ks.ks-v .ch-ask:hover .ch-ask-go { background: #111; color: var(--a-accent); transform: translateX(3px); }
+.ks.ks-v .ch-ask:active { transform: translateY(0); }
 .ks.ks-v .ch-ask:focus-visible { box-shadow: 0 0 0 2px var(--v-card), 0 0 0 4px var(--a-sky); }
+@media (prefers-reduced-motion: reduce) { .ks.ks-v .ch-ask, .ks.ks-v .ch-ask-go, .ks.ks-v .ch-ask:hover, .ks.ks-v .ch-ask:hover .ch-ask-go { transition: none; transform: none; } }
 .ks.ks-v .ch-prog { border-radius: 50%; }
 .ks.ks-v .ch-me-edit, .ks.ks-v .ch-self button, .ks.ks-v .ch-choice-go { color: var(--v-ink); text-decoration-color: var(--a-trait); text-decoration-thickness: 3px; }
-:root[data-theme="dark"] .ks.ks-v .ch-ask { background: var(--v-ink); color: #0a0a0a; }
-:root[data-theme="dark"] .ks.ks-v .ch-ask:hover { background: var(--a-accent); color: #111; }
+:root[data-theme="dark"] .ks.ks-v .ch-ask { background: rgba(125, 214, 88, .14); color: #c9f2b6; box-shadow: inset 0 0 0 1px rgba(125, 214, 88, .3); }
+:root[data-theme="dark"] .ks.ks-v .ch-ask:hover { background: var(--a-accent); color: #111; box-shadow: inset 0 0 0 1px var(--a-accent), 0 6px 16px rgba(0, 0, 0, .4); }
 :root[data-theme="dark"] .ks.ks-v .ch-me-edit { color: var(--v-ink); }
 :root[data-theme="dark"] .ks.ks-v .ms-send { background: var(--a-accent); color: #111; }
 .ks.ks-v .ms-send:not(:disabled) { background: var(--v-ink); color: var(--v-card); }

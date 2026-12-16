@@ -83,3 +83,7 @@
 }
 .su-grid .viz-card { align-content: start; }
 .su-hero-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Filtres des appréciations (reprennent ceux de l'historique) */
+.ks .su-bar { margin: 4px 0 14px; }
+.ks .su-vide { padding: 18px 0; }

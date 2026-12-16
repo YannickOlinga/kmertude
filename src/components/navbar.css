@@ -16,10 +16,11 @@
     transition: all 0.3s ease;
 }
 
+/* Au défilement : fond blanc dépoli pour que logo, liens et pilules restent lisibles sur les photos */
 .navbar.scrolled {
-    background: transparent;
-    backdrop-filter: blur(20px);
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
 }
 
 .navbar-container {
@@ -161,7 +162,7 @@
 }
 
 .navbar.scrolled .nav-link {
-    color: #22c55e;
+    color: #111;
 }
 
 .nav-link:hover {
@@ -992,10 +993,9 @@
     color: #16a34a;
 }
 
-/* Barre du haut : ville, téléphone et compte en pilules de même hauteur,
-   sur fond blanc pour rester lisibles au-dessus de la photo quand la barre défile */
-.navbar-top-right { gap: 10px; }
-.navbar-top-right .navbar-item {
+/* Ville, téléphone et compte : pilules de même hauteur, sur la ligne du logo */
+.navbar-tools { display: flex; align-items: center; gap: 10px; }
+.navbar-tools .navbar-item {
     height: 34px;
     box-sizing: border-box;
     padding: 0 14px;
@@ -1010,19 +1010,54 @@
     box-shadow: 0 1px 2px rgba(17, 17, 17, .06);
     transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 }
-.navbar-top-right .navbar-item:hover { color: #111; background: #fff; border-color: rgba(17, 17, 17, .22); }
-.navbar-top-right .navbar-item .icon { color: #111; }
-.navbar-top-right .navbar-phone { color: #fff !important; background: #e91e63; border-color: #e91e63; font-weight: 600; letter-spacing: .01em; }
-.navbar-top-right .navbar-phone .icon { color: #fff; }
-.navbar-top-right .navbar-phone:hover { background: #c2185b; border-color: #c2185b; }
-.navbar-top-right .navbar-account a { color: #111 !important; }
+.navbar-tools .navbar-item:hover { color: #111; background: #fff; border-color: rgba(17, 17, 17, .22); }
+.navbar-tools .navbar-item .icon { color: #111; }
+.navbar-tools .navbar-phone { color: #fff !important; background: #e91e63; border-color: #e91e63; font-weight: 600; letter-spacing: .01em; }
+.navbar-tools .navbar-phone .icon { color: #fff; }
+.navbar-tools .navbar-phone:hover { background: #c2185b; border-color: #c2185b; }
+.navbar-tools .navbar-account a { color: #111 !important; }
 
 /* Utilisateur connecté : photo ou avatar + nom à la place de « Mon compte » */
-.navbar-top-right .navbar-user { gap: 8px; padding: 0 14px 0 4px; font-weight: 600; text-decoration: none; }
+.navbar-tools .navbar-user { gap: 8px; padding: 0 14px 0 4px; font-weight: 600; text-decoration: none; }
 .navbar-user .ea { flex-shrink: 0; box-shadow: 0 0 0 2px #fff; }
 .navbar-user-name { max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
 .mobile-panel-links .mobile-user { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 
-/* Logo en haut de page (fond clair) : encre foncée, sans ombre ; il repasse en blanc une fois la barre sur la photo */
-.navbar:not(.scrolled) .kl .kl-title { color: #111; text-shadow: none; }
-.navbar:not(.scrolled) .kl .kl-sub { color: #333; text-shadow: none; }
+/* Une seule ligne : logo, liens, pilules et bouton ne se coupent jamais */
+.navbar-container { max-width: 1280px; }
+.navbar-main .kl-title, .navbar-main .nav-link, .navbar-menu > button { white-space: nowrap; }
+.navbar-main { gap: 24px; }
+.navbar-menu { gap: 20px; }
+.navbar-menu .nav-links { gap: 24px; }
+.navbar-menu .nav-link { font-size: 14px; }
+.navbar-menu > button { padding: 10px 20px; }
+
+@media (max-width: 1200px) {
+    .navbar-menu .navbar-tools .navbar-agency span { display: none; }
+    .navbar-menu .navbar-tools .navbar-agency { padding: 0 9px; }
+}
+@media (max-width: 1060px) {
+    .navbar-tools .navbar-user-name { display: none; }
+    .navbar-tools .navbar-user { padding: 0 4px; }
+}
+
+/* Déconnexion : pilule ronde à côté du compte (le style global des boutons verts ne s'applique pas) */
+.navbar-tools .navbar-logout {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+    font-family: inherit;
+    cursor: pointer;
+}
+.navbar-tools .navbar-logout:hover { color: #b3263e; background: #fff1f1; border-color: rgba(179, 38, 62, .3); transform: none; box-shadow: none; }
+.navbar-mobile-panel .mobile-logout {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; padding: 12px 0; margin: 0;
+    background: none; color: #b3263e; border: 0; border-radius: 0;
+    font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+}
+.navbar-mobile-panel .mobile-logout:hover { background: none; color: #8f1d31; transform: none; box-shadow: none; }
+
+/* Visiteur : deux barres — ville, téléphone et connexion au-dessus, logo et menu dessous */
+.navbar .navbar-top { display: flex; justify-content: flex-end; padding: 8px 0; border-bottom: 1px solid rgba(0, 0, 0, .08); }
+@media (max-width: 768px) { .navbar .navbar-top { display: none; } }

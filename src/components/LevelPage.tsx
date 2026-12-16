@@ -4,7 +4,6 @@ import Navbar from './Navbar'
 import Footer from './Footer'
 import NearYouSection from './NearYouSection'
 import Reveal from './Reveal'
-import ScrollProgress from './ScrollProgress'
 import BackToTop from './BackToTop'
 import { img } from '../lib/asset'
 import type { LevelData } from '../lib/levels'
@@ -18,7 +17,6 @@ export default function LevelPage({ level }: { level: LevelData }) {
 
   return (
     <>
-      <ScrollProgress />
       <Navbar />
       <main className="lv-page">
         {/* Fil d'Ariane + hero */}

@@ -3,15 +3,27 @@ import { Link, useNavigate } from 'react-router-dom'
 import './navbar.css'
 import Button from './Button.tsx'
 import Logo from './Logo'
-import { HOME_BY_ROLE, displayName, useSession } from '../lib/session'
+import { HOME_BY_ROLE, displayName, logout, useSession } from '../lib/session'
 import { EleveAvatar } from '../app/EleveAvatar'
 import { avatarCompte, graineCompte, initialesDe } from '../lib/avatarEleve'
+
+function LogoutIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
+    </svg>
+  )
+}
 
 export default function Navbar() {
   const navigate = useNavigate()
   const session = useSession()
   const accountHref = session ? HOME_BY_ROLE[session.user.user_type] : '/login'
   const nom = session ? displayName(session.user) : ''
+  // Déconnexion depuis le site public : on reste sur la page, la barre repasse en mode visiteur
+  const seDeconnecter = async () => { setIsMobileMenuOpen(false); await logout() }
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [isStagesDropdownOpen, setIsStagesDropdownOpen] = useState(false)
@@ -73,44 +85,51 @@ export default function Navbar() {
 
   const closeMobileMenu = () => setIsMobileMenuOpen(false)
 
+  // Ville, téléphone et compte : sur la ligne du logo une fois connecté, sur une ligne au-dessus pour les visiteurs
+  const outils = (
+    <div className="navbar-tools">
+      <div className="navbar-item navbar-agency">
+        <svg className="icon text-black" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+          <circle cx="12" cy="10" r="3"></circle>
+        </svg>
+        <span>Choisir ma ville</span>
+      </div>
+      <div className="navbar-item navbar-phone">
+        <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+        </svg>
+        <span>+237 622 244 994</span>
+      </div>
+      {session ? (
+        <>
+          <Link to={accountHref} className="navbar-item navbar-account navbar-user" title="Mon espace">
+            <EleveAvatar avatar={avatarCompte(session.user)} graine={graineCompte(session.user)} texte={initialesDe(nom)} size={26} />
+            <span className="navbar-user-name">{nom}</span>
+          </Link>
+          <button type="button" className="navbar-item navbar-logout" title="Déconnexion" aria-label="Déconnexion" onClick={seDeconnecter}>
+            <LogoutIcon />
+          </button>
+        </>
+      ) : (
+        <div className="navbar-item navbar-account">
+          <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <Link to="/login" style={{textDecoration: 'none', color: 'black'}}>Connexion</Link>
+        </div>
+      )}
+    </div>
+  )
+
   return (
     <header className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
       <div className="navbar-container">
-        <div className="navbar-top">
-          <div className="navbar-top-right">
-            <div className="navbar-item navbar-agency">
-              <svg className="icon text-black" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-              <span>Choisir ma ville</span>
-            </div>
-            <div className="navbar-item navbar-phone">
-              <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-              </svg>
-              <span>+237 622 244 994</span>
-            </div>
-            {session ? (
-              <Link to={accountHref} className="navbar-item navbar-account navbar-user" title="Mon espace">
-                <EleveAvatar avatar={avatarCompte(session.user)} graine={graineCompte(session.user)} texte={initialesDe(nom)} size={26} />
-                <span className="navbar-user-name">{nom}</span>
-              </Link>
-            ) : (
-              <div className="navbar-item navbar-account">
-                <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="12" cy="7" r="4"></circle>
-                </svg>
-                <Link to="/login" style={{textDecoration: 'none', color: 'black'}}>Connexion</Link>
-              </div>
-            )}
-          </div>
-        </div>
-
+        {!session && <div className="navbar-top">{outils}</div>}
         <nav className="navbar-main">
           <div className="navbar-logo">
-            <Logo tone="light" shadow />
+            <Logo tone="dark" />
           </div>
 
           <div className="navbar-menu">
@@ -203,6 +222,7 @@ export default function Navbar() {
               </li>
             </ul>
             )}
+            {session && outils}
             {session
               ? <button type="button" onClick={() => navigate(accountHref)}>Mon espace</button>
               : <Button />}
@@ -246,6 +266,12 @@ export default function Navbar() {
             {session && <EleveAvatar avatar={avatarCompte(session.user)} graine={graineCompte(session.user)} texte={initialesDe(nom)} size={28} />}
             {session ? nom : 'Connexion'}
           </Link>
+          {session && (
+            <button type="button" className="mobile-logout" onClick={seDeconnecter}>
+              <LogoutIcon />
+              Déconnexion
+            </button>
+          )}
           {!session && <Link to="/devenir-enseignant" onClick={closeMobileMenu}>Devenir enseignant</Link>}
         </nav>
         {!session && (

@@ -11,7 +11,6 @@ import LazyOnView from '../components/LazyOnView'
 import NewsletterSection from '../components/NewsletterSection'
 import Reveal from '../components/Reveal'
 import BackToTop from '../components/BackToTop'
-import ScrollProgress from '../components/ScrollProgress'
   
 
 function SectionPlaceholder({ height = 420 }: { height?: number }) {
@@ -21,7 +20,6 @@ function SectionPlaceholder({ height = 420 }: { height?: number }) {
 export default function home() {
   return (
     <div>
-      <ScrollProgress />
       <Navbar />
       <Hero />
       <Reveal><TeacherSelectionSection /></Reveal>

@@ -16,6 +16,7 @@ import { useApi } from '../lib/useApi'
 import './space.css'
 import './charts/charts.css'
 import './suivi.css'
+import './history.css'
 
 const ECHELLE_ASSIM = { max: 4, graduations: ASSIMILATION.map(([, l, v]) => [v, l] as [number, string]).reverse() }
 const dateCourte = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '')
@@ -66,6 +67,90 @@ function Seance({ e }: { e: Evaluation }) {
         </div>
       )}
     </li>
+  )
+}
+
+// Filtres de la liste des appréciations : type de séance, recherche, matière, mois
+type FiltreSeance = 'toutes' | 'evaluees' | 'surveiller' | 'absences'
+const FILTRES_SEANCE: [FiltreSeance, string, string][] = [
+  ['toutes', 'Toutes', ''], ['evaluees', 'Évaluées', 'green'], ['surveiller', 'À surveiller', 'amber'], ['absences', 'Absences', 'gray'],
+]
+const evaluee = (e: Evaluation) => !e.absence && (e.assimilation != null || e.attitude != null)
+const matchSeance = (e: Evaluation, f: FiltreSeance) =>
+  f === 'toutes' ? true
+    : f === 'evaluees' ? evaluee(e)
+      : f === 'surveiller' ? !e.absence && ((e.assimilation != null && e.assimilation <= 2) || (e.attitude != null && e.attitude <= 2) || Boolean(e.blocages))
+        : e.absence
+const moisCle = (iso: string) => iso.slice(0, 7)
+const moisLabel = (cle: string) => {
+  const t = new Date(`${cle}-01T12:00:00`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}
+const sansAccents = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+function ListeSeances({ evaluations }: { evaluations: Evaluation[] }) {
+  const [filtre, setFiltre] = useState<FiltreSeance>('toutes')
+  const [q, setQ] = useState('')
+  const [matiere, setMatiere] = useState('all')
+  const [mois, setMois] = useState('all')
+
+  const recentes = [...evaluations].reverse()
+  const matieres = [...new Set(recentes.map((e) => e.matiere))].sort((a, b) => a.localeCompare(b, 'fr'))
+  const moisDispo = [...new Set(recentes.map((e) => moisCle(e.date)))]
+  const terme = sansAccents(q.trim())
+  const base = recentes
+    .filter((e) => matiere === 'all' || e.matiere === matiere)
+    .filter((e) => mois === 'all' || moisCle(e.date) === mois)
+    .filter((e) => !terme || sansAccents([e.matiere, e.notions, e.blocages, e.exercices, e.message].filter(Boolean).join(' ')).includes(terme))
+  const shown = base.filter((e) => matchSeance(e, filtre))
+  const nbFiltres = [matiere !== 'all', mois !== 'all', terme !== ''].filter(Boolean).length
+  const reset = () => { setMatiere('all'); setMois('all'); setQ('') }
+
+  return (
+    <section className="su-section">
+      <h2>Appréciations séance par séance</h2>
+      <div className="sh-bar su-bar">
+        <div className="sh-filters" role="tablist" aria-label="Filtrer les séances">
+          {FILTRES_SEANCE.map(([f, l, tone]) => {
+            const n = base.filter((e) => matchSeance(e, f)).length
+            return (
+              <button key={f} type="button" role="tab" aria-selected={filtre === f}
+                className={`sh-filter ${filtre === f ? 'on' : ''} ${n === 0 ? 'empty' : ''}`} onClick={() => setFiltre(f)}>
+                {tone && <i className={`sh-dot ${tone}`} aria-hidden="true" />}
+                <span>{l}</span>
+                <em>{n}</em>
+              </button>
+            )
+          })}
+        </div>
+        <div className="sh-tools">
+          <label className="sh-search">
+            <Icon name="search" size={16} />
+            <input type="search" placeholder="Rechercher une notion, un conseil…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher dans les appréciations" />
+          </label>
+          {matieres.length > 1 && (
+            <select className="ks-input sh-select" value={matiere} onChange={(e) => setMatiere(e.target.value)} aria-label="Matière">
+              <option value="all">Toutes les matières</option>
+              {matieres.map((m) => <option key={m} value={m}>{m}</option>)}
+            </select>
+          )}
+          {moisDispo.length > 1 && (
+            <select className="ks-input sh-select" value={mois} onChange={(e) => setMois(e.target.value)} aria-label="Mois">
+              <option value="all">Tous les mois</option>
+              {moisDispo.map((m) => <option key={m} value={m}>{moisLabel(m)}</option>)}
+            </select>
+          )}
+          {nbFiltres > 0 && <button type="button" className="sh-reset" onClick={reset}>Effacer les filtres ({nbFiltres})</button>}
+        </div>
+      </div>
+      {shown.length === 0 ? (
+        <p className="ks-mu ks-sm su-vide">Aucune séance ne correspond à ces filtres.</p>
+      ) : (
+        <ol className="su-list">
+          {shown.map((e) => <Seance key={`${e.courseId ?? 'r'}-${e.missionId}-${e.date}`} e={e} />)}
+        </ol>
+      )}
+    </section>
   )
 }
 
@@ -200,12 +285,7 @@ export default function SuiviEleve() {
                   </section>
                 )}
 
-                <section className="su-section">
-                  <h2>Appréciations séance par séance</h2>
-                  <ol className="su-list">
-                    {[...p.evaluations].reverse().map((e, i) => <Seance key={`${e.courseId ?? 'r'}-${i}`} e={e} />)}
-                  </ol>
-                </section>
+                <ListeSeances evaluations={p.evaluations} />
               </>
             )}
           </>
