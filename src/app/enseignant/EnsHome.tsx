@@ -113,7 +113,7 @@ export default function EnsHome() {
 
   return (
     <AppShell>
-      <PageHero eyebrow="Espace enseignant" title={<>Bonjour{prenom ? ` ${prenom}` : ''}{ens.data && certifie && <BadgeCertifie size={30} className="eh-cert" />}</>}
+      <PageHero eyebrow="Espace enseignant" title={<>Bonjour{prenom ? ` ${prenom}` : ''}{ens.data && certifie && <BadgeCertifie label size={17} className="eh-cert" />}</>}
         text="Retrouvez vos propositions, vos séances et vos rémunérations."
       />
 

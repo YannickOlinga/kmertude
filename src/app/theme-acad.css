@@ -14,6 +14,8 @@
 .ks.ks-v {
   --a-yellow: #f7e233;
   --a-yellow-l: #fcf3a6;
+  /* Traits (soulignés de titres, onglet actif, liens) : vert de la marque */
+  --a-trait: #6cc847;
   --a-sky: #57c2dc;
   --a-sky-l: #e3f4f9;
   --a-sky-t: #0b6f8c;
@@ -80,7 +82,7 @@
   font-size: clamp(30px, 4.6vw, 44px) !important;
   margin: 8px 0 10px !important;
 }
-/* Le trait jaune sous le titre, signature de la marque */
+/* Le trait vert sous le titre, signature de la marque */
 .ks.ks-v .ch-hero h1::after {
   content: '';
   display: block;
@@ -88,7 +90,7 @@
   height: 6px;
   margin-top: 12px;
   border-radius: 99px;
-  background: var(--a-yellow);
+  background: var(--a-trait);
 }
 .ks.ks-v .ch-hero { border-bottom-color: var(--v-ln); }
 .ks.ks-v .ch-hero p { color: var(--ks-mu); font-size: 15px; }
@@ -105,7 +107,7 @@
 /* ---------- Navigation ---------- */
 .ks.ks-v .ks-tabs a { font-weight: 500; }
 .ks.ks-v .ks-tabs a.active { font-weight: 700; }
-.ks.ks-v .ks-tabs a.active::after { left: 12px; right: 12px; height: 4px; border-radius: 4px 4px 0 0; background: var(--a-yellow); }
+.ks.ks-v .ks-tabs a.active::after { left: 12px; right: 12px; height: 4px; border-radius: 4px 4px 0 0; background: var(--a-trait); }
 .ks.ks-v .ks-tabs a:hover::before { border-radius: 99px; }
 .ks.ks-v .ks-tabs a.active .ks-nav-badge,
 .ks.ks-v .ks-nav-badge,
@@ -188,9 +190,9 @@
 :root[data-theme="dark"] .ks.ks-v .ks-bd.er { border-color: transparent; background: rgba(255, 127, 124, .16); color: #ffa9a7; }
 
 /* Compteurs (notifications, messages non lus) */
-.ks.ks-v .nb-count, .ks.ks-v .nb-dot, .ks.ks-v .ms-badge { background: var(--a-yellow); color: #111; }
+.ks.ks-v .nb-count, .ks.ks-v .nb-dot { background: var(--a-yellow); color: #111; }
 .ks.ks-v .nb-count { border-color: var(--v-card); }
-.ks.ks-v .nb-head-sub .nb-link, .ks.ks-v .nb-head .nb-link { color: var(--v-ink); text-decoration: underline; text-decoration-color: var(--a-yellow); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.ks.ks-v .nb-head-sub .nb-link, .ks.ks-v .nb-head .nb-link { color: var(--v-ink); text-decoration: underline; text-decoration-color: var(--a-trait); text-decoration-thickness: 3px; text-underline-offset: 3px; }
 
 /* Petits titres d'écran (ex. « Messages ») : Montserrat gras, pas de capitales condensées */
 .ks.ks-v h1:not(.ch-hero h1) { font-family: 'Montserrat', sans-serif; font-weight: 700; letter-spacing: -.01em; }
@@ -198,11 +200,24 @@
 
 /* Messagerie : bulles arrondies, les miennes en noir, la sélection en jaune pâle */
 .ks.ks-v .ms-msg p { border-radius: 18px; }
-.ks.ks-v .ms-item.on { background: var(--a-yellow-l); }
-:root[data-theme="dark"] .ks.ks-v .ms-item.on { background: rgba(247, 226, 51, .12); }
+/* Liste des conversations : survol, sélection et non-lus en dégradé de verts */
+.ks.ks-v .ms-item { position: relative; transition: background-color .15s ease; }
+.ks.ks-v .ms-item:hover { background: #f1faec; }
+.ks.ks-v .ms-item.on { background: #e3f5d8; box-shadow: inset 0 0 0 1px #c3e8ae; }
+.ks.ks-v .ms-item.on::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 0 4px 4px 0; background: #4caf2a; }
+.ks.ks-v .ms-item.on .ms-item-top b { color: #1d4f14; font-weight: 700; }
+.ks.ks-v .ms-item.on small, .ks.ks-v .ms-item.on time { color: #3c7a2a; }
+.ks.ks-v .ms-item.unread time { color: #2f8a1c; }
+.ks.ks-v .ms-badge { background: #2f8a1c; color: #fff; }
+:root[data-theme="dark"] .ks.ks-v .ms-item:hover { background: rgba(125, 214, 88, .07); }
+:root[data-theme="dark"] .ks.ks-v .ms-item.on { background: rgba(125, 214, 88, .14); box-shadow: inset 0 0 0 1px rgba(125, 214, 88, .3); }
+:root[data-theme="dark"] .ks.ks-v .ms-item.on::before { background: #7dd658; }
+:root[data-theme="dark"] .ks.ks-v .ms-item.on .ms-item-top b { color: #c9f2b6; }
+:root[data-theme="dark"] .ks.ks-v .ms-item.on small, :root[data-theme="dark"] .ks.ks-v .ms-item.on time, :root[data-theme="dark"] .ks.ks-v .ms-item.unread time { color: #a6e88a; }
+:root[data-theme="dark"] .ks.ks-v .ms-badge { background: #7dd658; color: #10250a; }
 
 /* Liens de texte : soulignés jaune au survol */
-.ks.ks-v .cd-cancel:hover, .ks.ks-v .nb-link:hover { text-decoration: underline; text-decoration-color: var(--a-yellow); text-decoration-thickness: 3px; }
+.ks.ks-v .cd-cancel:hover, .ks.ks-v .nb-link:hover { text-decoration: underline; text-decoration-color: var(--a-trait); text-decoration-thickness: 3px; }
 
 /* Mode sombre : on garde les surfaces sombres, seules les touches de couleur changent */
 :root[data-theme="dark"] .ks.ks-v .ks-btn.p,
@@ -220,7 +235,7 @@
 .ks.ks-v .ch-ask:hover .ch-ask-go { background: #111; color: var(--a-yellow); }
 .ks.ks-v .ch-ask:focus-visible { box-shadow: 0 0 0 2px var(--v-card), 0 0 0 4px var(--a-sky); }
 .ks.ks-v .ch-prog { border-radius: 50%; }
-.ks.ks-v .ch-me-edit, .ks.ks-v .ch-self button, .ks.ks-v .ch-choice-go { color: var(--v-ink); text-decoration-color: var(--a-yellow); text-decoration-thickness: 3px; }
+.ks.ks-v .ch-me-edit, .ks.ks-v .ch-self button, .ks.ks-v .ch-choice-go { color: var(--v-ink); text-decoration-color: var(--a-trait); text-decoration-thickness: 3px; }
 :root[data-theme="dark"] .ks.ks-v .ch-ask { background: var(--v-ink); color: #0a0a0a; }
 :root[data-theme="dark"] .ks.ks-v .ch-ask:hover { background: var(--a-yellow); color: #111; }
 :root[data-theme="dark"] .ks.ks-v .ch-me-edit { color: var(--v-ink); }
@@ -230,6 +245,67 @@
 
 /* Anneaux de focus : bleu ciel plutôt que violet */
 .ks.ks-v :is(.ks-x, .nb-link, .ch-prog, .dp-del, .ct-more, .theme-toggle):focus-visible { box-shadow: 0 0 0 3px rgba(87, 194, 220, .45); }
+
+/* =====================================================================
+   Espace admin : même langage que les espaces famille et enseignant
+   ===================================================================== */
+
+/* En-têtes de fiche (client, élève, enseignant) : nom en capitales condensées, trait jaune */
+.ks.ks-v .cf2-head-id h1 {
+  font-family: 'Anton', 'Montserrat', sans-serif !important;
+  font-size: clamp(26px, 3.6vw, 36px);
+  font-weight: 400;
+  letter-spacing: .01em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.ks.ks-v .cf2-head-id h1::after { content: ''; display: block; width: 44px; height: 5px; margin: 10px 0 8px; border-radius: 99px; background: var(--a-trait); }
+.ks.ks-v .cf2-head-id h1 .kc { vertical-align: -0.05em; }
+.ks.ks-v .cf2-back { font-weight: 600; }
+.ks.ks-v .cf2-back:hover { text-decoration: underline; text-decoration-color: var(--a-trait); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.ks.ks-v .cf2-pass input { font-family: 'Montserrat', sans-serif; letter-spacing: .04em; }
+
+/* Grandes surfaces : 20 px ; blocs intérieurs : 14 px ; petites pastilles : 10 px */
+.ks.ks-v :is(.ad-kpi, .ad-prof, .ad-sum, .ad-panel, .ad-table-wrap, .cf2-kpis, .ad-bord, .ad-litige, .ad-cand, .ad-client) { border-radius: var(--a-radius); }
+.ks.ks-v :is(.ad-facts > div, .ad-sent, .ad-mini > div, .ad-doc, .ad-item, .ad-dec button, .ad-motif, .ad-oblig, .ad-prof-meta, .ad-cand.top) { border-radius: 14px; }
+.ks.ks-v :is(.ad-score, .ad-marge, .ad-client-nums span, .ad-step, .ad-why li, .ad-req, .ad-doc-ico) { border-radius: 10px; }
+.ks.ks-v .ks-sheet { border-radius: var(--a-radius); }
+
+/* Indicateurs du cockpit : icône sur pastille colorée (couleurs de la marque, en rotation) */
+.ks.ks-v .ad-kpi-ico { width: 34px; height: 34px; border: 0; border-radius: 50%; color: #111; }
+.ks.ks-v .ad-kpi:nth-child(4n + 1) .ad-kpi-ico { background: var(--a-yellow); }
+.ks.ks-v .ad-kpi:nth-child(4n + 2) .ad-kpi-ico { background: var(--a-sky); }
+.ks.ks-v .ad-kpi:nth-child(4n + 3) .ad-kpi-ico { background: var(--a-green); }
+.ks.ks-v .ad-kpi:nth-child(4n + 4) .ad-kpi-ico { background: var(--a-coral); }
+.ks.ks-v .ad-kpi-value b, .ks.ks-v .ad-sum p b, .ks.ks-v .cf2-kpis b { font-family: 'Montserrat', sans-serif; font-weight: 700; letter-spacing: -.02em; }
+/* Indicateur en alerte : fond orange pâle, pas de jaune sale */
+:root:not([data-theme="dark"]) .ks.ks-v :is(.ad-kpi.alert, .ad-sum.wn, .ad-bord.valide, .ad-bord.en_cours_transfert) { border-color: #ffd5a8; background: var(--a-orange-l); }
+.ks.ks-v .ad-kpi.alert .ad-kpi-ico { background: var(--a-orange) !important; color: #111; }
+.ks.ks-v .ad-kpi.alert .ad-kpi-label::after { background: var(--a-orange); }
+
+/* Onglets et filtres : pilules */
+.ks.ks-v .ad-seg { padding: 4px; border-radius: 99px; }
+.ks.ks-v .ad-seg button { border-radius: 99px; font-weight: 600; }
+.ks.ks-v .ad-seg button.on, .ks.ks-v .ad-seg button[aria-selected="true"] { background: var(--v-card); color: var(--v-ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.ks.ks-v .ad-filters button { border-radius: 99px; font-weight: 600; }
+.ks.ks-v .ad-filters button.on { background: var(--v-ink); border-color: var(--v-ink); color: var(--v-card); }
+.ks.ks-v .ad-chips a.ks-bd:hover { filter: brightness(.96); }
+
+/* Tableaux : en-tête discret en petites capitales, survol crème */
+.ks.ks-v .ad-table th { background: var(--v-bg); color: var(--v-ink2); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.ks.ks-v .ad-table tbody tr:hover td { background: var(--v-bg); }
+.ks.ks-v .ad-table td b { font-weight: 700; }
+
+/* Candidats proposés : la meilleure suggestion encadrée de jaune */
+.ks.ks-v .ad-cand.top { border: 2px solid var(--a-yellow); }
+.ks.ks-v .ad-cand-rank { padding: 3px 10px; border-radius: 99px; background: var(--a-yellow); color: #111; font-family: 'Montserrat', sans-serif; font-size: 11.5px; font-weight: 700; }
+.ks.ks-v .ad-score b { font-family: 'Montserrat', sans-serif; font-weight: 700; }
+
+/* Liens croisés et noms cliquables : souligné jaune au survol, plus de violet */
+.ks.ks-v .al { border-radius: 99px; }
+.ks.ks-v .al:hover { background: var(--a-yellow-l); color: var(--v-ink); }
+.ks.ks-v a.ad-tcell-id:hover b, .ks.ks-v .ad-tlink:hover { color: var(--v-ink); text-decoration: underline; text-decoration-color: var(--a-trait); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+:root[data-theme="dark"] .ks.ks-v .al:hover { background: rgba(247, 226, 51, .14); }
 
 @media (prefers-reduced-motion: reduce) {
   .ks.ks-v .ks-btn { transition: none; }

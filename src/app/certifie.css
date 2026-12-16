@@ -1,9 +1,20 @@
-/* Pastille de certification : bleu vif, même teinte en clair et en sombre (coche blanche ≥ 3:1) */
-.kc { display: inline-grid; place-items: center; flex: none; vertical-align: -0.15em; margin-left: .3em; color: #1877f2; line-height: 0; }
+/* Badge « compte certifié » : bouclier vert (vert de la marque, foncé pour le contraste), coche blanche */
+.kc { display: inline-grid; place-items: center; flex: none; vertical-align: -0.15em; margin-left: .3em; color: #2f8a1c; line-height: 0; }
 .kc svg { display: block; }
-:root[data-theme="dark"] .kc { color: #3b8bfa; }
-/* Dans un titre de page : un peu plus d'air, centré sur la hauteur des capitales */
-.kc.eh-cert { margin-left: .25em; vertical-align: -0.08em; }
-/* Fenêtre « dossier » admin : la pastille suivie de son libellé */
-.ad-cert { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
-.ad-cert .kc { margin-left: 0; }
+:root[data-theme="dark"] .kc { color: #7dd658; }
+:root[data-theme="dark"] .kc svg path:last-child { stroke: #10250a; }
+
+/* Version avec texte : petite étiquette, typographie normale même dans un titre en capitales */
+.kc.kc-lab {
+  display: inline-flex; align-items: center; gap: 6px; vertical-align: middle;
+  margin-left: .5em; padding: 4px 10px 4px 7px;
+  border: 1px solid rgba(47, 138, 28, .3); border-radius: 99px; background: #e8f7e0;
+  font-family: 'Montserrat', system-ui, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0;
+  line-height: 1.2; text-transform: none; white-space: nowrap;
+}
+.kc.kc-lab > span { color: #24621a; }
+:root[data-theme="dark"] .kc.kc-lab { border-color: rgba(125, 214, 88, .35); background: rgba(125, 214, 88, .12); }
+:root[data-theme="dark"] .kc.kc-lab > span { color: #a6e88a; }
+/* Dans le grand titre de l'accueil enseignant */
+.kc.kc-lab.eh-cert { font-size: 14px; vertical-align: .35em; }
+.kc.kc-lab.ad-cert { margin-left: 0; }

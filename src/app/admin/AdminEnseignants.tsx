@@ -184,7 +184,7 @@ export default function AdminEnseignants() {
                           <span><b>{e.user.full_name}{e.statut_validation === 'valide' && <BadgeCertifie />}</b><small>{e.user.phone ?? e.user.email}</small></span>
                         </Link>
                       </td>
-                      <td>{e.statut_validation === 'valide' ? <BadgeCertifie size={20} /> : <Bd s={ENS_STATUT[e.statut_validation]} />}</td>
+                      <td>{e.statut_validation === 'valide' ? <BadgeCertifie label size={15} className="ad-cert" /> : <Bd s={ENS_STATUT[e.statut_validation]} />}</td>
                       <td className="ad-clip" title={e.specialites ?? ''}>{e.specialites || '—'}</td>
                       <td className="ad-clip" title={zonesTxt(zones.get(e.id) ?? [])}>{zonesTxt(zones.get(e.id) ?? []) || <span className="ks-mu">—</span>}</td>
                       <td className="num">{e.tarif_horaire ? fcfa(e.tarif_horaire) : '—'}</td>
