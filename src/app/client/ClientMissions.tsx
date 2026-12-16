@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import AppShell from '../AppShell'
 import MissionChat from '../MissionChat'
+import ContestResume from '../ContestResume'
+import SeanceSheet from '../SeanceSheet'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { Bd, Field, Loadable, Modal, Msg, type Status } from '../ui'
@@ -38,6 +40,7 @@ export default function ClientMissions() {
   })
   const [chat, setChat] = useState<{ id: number; title: string } | null>(null)
   const [contest, setContest] = useState<Course | null>(null)
+  const [detail, setDetail] = useState<Course | null>(null)
   const [motif, setMotif] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState<number | null>(null)
@@ -138,8 +141,7 @@ export default function ClientMissions() {
                           <p>{c.compte_rendu}</p>
                         </div>
                       )}
-                      {c.motif_contestation && <p className="ks-sm cm-contest"><b>Votre contestation :</b> {c.motif_contestation}</p>}
-                      {c.resolution_admin && <p className="ks-sm cm-contest"><b>Décision de l’équipe{c.pourcentage_facturation != null && c.pourcentage_facturation < 100 ? ` (${c.pourcentage_facturation} % retenus)` : ''} :</b> {c.resolution_admin}</p>}
+                      <ContestResume c={c} role="famille" onDetail={() => setDetail(c)} />
                       {c.status === 'declaree' && (
                         <div className="ks-row">
                           <button type="button" className="ks-btn ok" disabled={busy === c.id} onClick={() => confirm(c)}>
@@ -158,6 +160,10 @@ export default function ClientMissions() {
       </Loadable>
 
       {chat && <MissionChat missionId={chat.id} title={chat.title} onClose={() => setChat(null)} />}
+      {detail && (
+        <SeanceSheet course={detail} mission={missions.find((m) => m.id === detail.mission_id)} role="famille"
+          status={seanceStatus(detail)} onClose={() => setDetail(null)} />
+      )}
       {contest && (
         <Modal title="Contester la séance" onClose={() => setContest(null)}>
           <p className="ks-mu ks-sm">Notre équipe examine chaque contestation et revient vers vous.</p>

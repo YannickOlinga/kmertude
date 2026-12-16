@@ -3,8 +3,11 @@ import { Link } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
+import { EleveAvatar } from '../EleveAvatar'
+import { avatarDe, graineDe } from '../../lib/avatarEleve'
 import { Bd, Field, Loadable, Modal } from '../ui'
 import { EleveForm } from './ClientFiche'
+import { LienEnseignant } from './Liens'
 import { EN_COURS, loadClients, type ClientRow } from './clientsData'
 import {
   deleteBeneficiaire, listBeneficiairesAdmin, listDemandesAdmin, listMissionsAdmin, reactiverBeneficiaire,
@@ -115,9 +118,9 @@ export default function AdminBeneficiaires() {
                   <tr key={r.id} className={r.is_active ? '' : 'off'}>
                     <td>
                       <span className="ad-tcell-id">
-                        <span className="ad-tav">{(r.prenom[0] ?? '?').toUpperCase()}</span>
+                        <EleveAvatar avatar={avatarDe(r)} prenom={r.prenom} graine={graineDe(r)} size={32} />
                         <span>
-                          <b>{r.nom_complet}{r.user_id != null && <em className="cf2-tag">Adulte</em>}</b>
+                          <b><Link to={`/admin/beneficiaires/${r.id}`} className="ad-tlink">{r.nom_complet}</Link>{r.user_id != null && <em className="cf2-tag">Adulte</em>}</b>
                           {r.notes_administratives ? <small title={r.notes_administratives}><Icon name="pen" size={11} /> {r.notes_administratives}</small> : r.besoins_specifiques ? <small>{r.besoins_specifiques}</small> : null}
                         </span>
                       </span>
@@ -131,7 +134,12 @@ export default function AdminBeneficiaires() {
                     </td>
                     <td>
                       <span className="ad-chips">
-                        {actives.map((m) => <span key={`m${m.id}`} className="ks-bd ok">{m.matiere}</span>)}
+                        {actives.map((m) => (
+                          <span key={`m${m.id}`} className="ad-suivi">
+                            <span className="ks-bd ok">{m.matiere}</span>
+                            <LienEnseignant id={m.enseignant_id} avatar={false} />
+                          </span>
+                        ))}
                         {enCours.map((d) => <Link key={`d${d.id}`} to={`/admin/demandes?id=${d.id}`} className="ks-bd wn">{d.matiere} · à pourvoir</Link>)}
                         {actives.length + enCours.length === 0 && <span className="ks-mu ks-sm">Aucun</span>}
                       </span>

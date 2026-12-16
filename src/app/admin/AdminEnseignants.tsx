@@ -3,8 +3,11 @@ import { Link } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
+import { EleveAvatar } from '../EleveAvatar'
+import { avatarCompte, graineCompte, initialesDe } from '../../lib/avatarEleve'
 import { Bd, Loadable, Modal, Msg } from '../ui'
 import DossierReview, { ENS_STATUT } from './DossierReview'
+import { zonesTxt } from './annuaire'
 import {
   PROPOSITION_STATUT, createProposition, fcfa, listDemandesAdmin, listEnseignants, listMissionsAdmin, listPropositionsAdmin, listZones,
   type DemandeAdmin, type Enseignant, type PropositionAdmin, type Zone,
@@ -18,8 +21,6 @@ import './client-fiche.css'
 type Filtre = Enseignant['statut_validation'] | 'tous'
 const FILTRES: [Filtre, string][] = [['tous', 'Tous'], ['valide', 'Certifiés'], ['en_attente', 'À valider'], ['suspendu', 'Suspendus'], ['refuse', 'Refusés']]
 const A_POURVOIR = ['soumise', 'en_cours_traitement', 'proposee']
-const initiales = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?'
-const zonesTxt = (zs: Zone[]) => zs.filter((z) => z.actif !== false).map((z) => z.quartier || z.commune_arrondissement || z.ville).join(', ')
 
 // Tout ce qu'il faut pour la vue d'ensemble : enseignants, zones, missions actives, propositions en cours
 async function loadEnseignants() {
@@ -37,7 +38,7 @@ async function loadEnseignants() {
 }
 
 // Matching inversé : demandes à pourvoir classées par compatibilité pour CET enseignant
-function MatchDemandes({ ens, zones, charge, onClose, onSent }: { ens: Enseignant; zones: Zone[]; charge: number; onClose: () => void; onSent: () => void }) {
+export function MatchDemandes({ ens, zones, charge, onClose, onSent }: { ens: Enseignant; zones: Zone[]; charge: number; onClose: () => void; onSent: () => void }) {
   const data = useApi(async () => {
     const [demandes, props] = await Promise.all([listDemandesAdmin(), listPropositionsAdmin({ enseignant_id: ens.id }).catch(() => null)])
     return { demandes: demandes.filter((d) => A_POURVOIR.includes(d.statut)), props: props ?? [] }
@@ -177,10 +178,10 @@ export default function AdminEnseignants() {
                   return (
                     <tr key={e.id} className={e.user.is_active === false ? 'off' : ''}>
                       <td>
-                        <button type="button" className="ad-tcell-id" onClick={() => setReview(e)}>
-                          <span className="ad-tav">{initiales(e.user.full_name)}</span>
+                        <Link to={`/admin/enseignants/${e.id}`} className="ad-tcell-id">
+                          <EleveAvatar avatar={avatarCompte(e.user)} graine={graineCompte(e.user)} texte={initialesDe(e.user.full_name)} size={32} />
                           <span><b>{e.user.full_name}</b><small>{e.user.phone ?? e.user.email}</small></span>
-                        </button>
+                        </Link>
                       </td>
                       <td><Bd s={ENS_STATUT[e.statut_validation]} /></td>
                       <td className="ad-clip" title={e.specialites ?? ''}>{e.specialites || '—'}</td>
@@ -205,8 +206,8 @@ export default function AdminEnseignants() {
             {shown.map((e) => (
               <article key={e.id} className={`ad-prof ${e.user.is_active === false ? 'off' : ''}`}>
                 <div className="ad-prof-top">
-                  <span className="ch-av" style={{ background: 'var(--ks-ink)' }}>{initiales(e.user.full_name)}</span>
-                  <span className="ad-prof-id"><b>{e.user.full_name}</b><small>{e.user.phone ?? e.user.email}</small></span>
+                  <EleveAvatar avatar={avatarCompte(e.user)} graine={graineCompte(e.user)} texte={initialesDe(e.user.full_name)} size={44} />
+                  <span className="ad-prof-id"><b><Link to={`/admin/enseignants/${e.id}`} className="ad-tlink">{e.user.full_name}</Link></b><small>{e.user.phone ?? e.user.email}</small></span>
                   <Bd s={ENS_STATUT[e.statut_validation]} />
                 </div>
                 <div className="ch-tags">
@@ -218,6 +219,7 @@ export default function AdminEnseignants() {
                   <b>{fcfa(e.tarif_horaire)}/h</b>
                 </div>
                 <div className="ks-row">
+                  <Link to={`/admin/enseignants/${e.id}`} className="ks-btn">Fiche</Link>
                   <button type="button" className="ks-btn" onClick={() => setReview(e)}>Dossier</button>
                   {e.statut_validation === 'valide' && <button type="button" className="ks-btn p" onClick={() => setMatch(e)}><Icon name="sparkle" size={14} /> Matcher</button>}
                 </div>

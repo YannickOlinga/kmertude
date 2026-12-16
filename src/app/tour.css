@@ -62,7 +62,7 @@
 .tr-tip p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: #2b2b33; }
 .tr-tip-head { display: flex; align-items: center; justify-content: space-between; }
 .tr-emoji { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fce4ec; font-size: 20px; }
-.tr-count { font-family: 'Caveat', cursive; font-size: 20px; font-weight: 600; color: #e91e63; }
+.tr-count { margin-left: auto; font-family: 'Caveat', cursive; font-size: 20px; font-weight: 600; color: #e91e63; }
 
 .tr-dots { display: flex; gap: 5px; margin-bottom: 12px; }
 .tr-dots i { width: 7px; height: 7px; border-radius: 99px; background: #e9e6ef; transition: width .2s ease, background .2s ease; }

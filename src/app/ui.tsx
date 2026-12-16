@@ -1,5 +1,6 @@
 // Petits composants partagés par les espaces client / enseignant / admin
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Icon } from './icons'
 
 export type Tone = 'ok' | 'wn' | 'er' | undefined
 export type Status = { label: string; tone?: 'ok' | 'warn' | 'wn' | 'er' }
@@ -34,11 +35,28 @@ export function Loadable({ loading, error, empty, emptyText, onRetry, children }
   return <>{children}</>
 }
 
+// Bouton de fermeture commun à toutes les popups
+export function CloseButton({ onClick, className = '' }: { onClick: () => void; className?: string }) {
+  return (
+    <button type="button" className={`ks-x ${className}`} onClick={onClick} aria-label="Fermer" title="Fermer (Échap)">
+      <Icon name="x" size={16} />
+    </button>
+  )
+}
+
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
   return (
     <div className="ks-ov" onClick={onClose}>
       <div className={`ks-sheet ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
-        <h3>{title}</h3>
+        <div className="ks-sheet-head">
+          <h3>{title}</h3>
+          <CloseButton onClick={onClose} />
+        </div>
         {children}
       </div>
     </div>

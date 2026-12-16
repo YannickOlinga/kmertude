@@ -7,6 +7,7 @@ import { HOME_BY_ROLE, login, registerEnseignant, registerFamille, useSession, t
 import { NIVEAUX_ETUDES, isCanonicalPhone, normalizePhone, parseFcfa } from '../lib/teacherApplications'
 import { isValidEmail } from '../lib/teacherRequests'
 import { errorMessage } from '../lib/useApi'
+import { MSG_EMAIL_PRIS, MSG_TEL_PRIS, MSG_USERNAME_PRIS } from '../lib/api'
 import { img } from '../lib/asset'
 import { cheminInterne } from '../lib/securite'
 import Logo from '../components/Logo'
@@ -106,15 +107,21 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     if (errs[k]) setErrs((e) => ({ ...e, [k]: undefined }))
   }
 
-  const run = async (action: () => Promise<User>) => {
-    setBusy(true)
-    setError('')
-    try { go(await action()) } catch (x) { setError(errorMessage(x)); setBusy(false) }
-  }
   // Met le focus sur le premier champ en erreur
   const focusErreur = (e: Partial<Record<Champ, string>>) => {
     const first = Object.keys(e)[0]
     if (first) window.setTimeout(() => formRef.current?.querySelector<HTMLElement>(`#au-${first}`)?.focus(), 0)
+  }
+  const run = async (action: () => Promise<User>) => {
+    setBusy(true)
+    setError('')
+    try { go(await action()) } catch (x) {
+      const m = errorMessage(x)
+      // Email ou téléphone déjà utilisé par un autre compte : l'erreur s'affiche sous le champ concerné
+      const champ: Champ | null = m === MSG_EMAIL_PRIS ? 'email' : m === MSG_TEL_PRIS ? 'phone' : m === MSG_USERNAME_PRIS && mode !== 'login' ? 'username' : null
+      if (champ) { const e = { [champ]: m }; setErrs((x) => ({ ...x, ...e })); focusErreur(e) } else setError(m)
+      setBusy(false)
+    }
   }
 
   const submitLogin = (e: FormEvent) => {

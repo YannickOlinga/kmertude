@@ -1,0 +1,53 @@
+/* Pastille d'élève : photo, avatar illustré ou initiale sur couleur douce */
+.ea {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.01em;
+  user-select: none;
+}
+.ea > img, .ea > svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ea-init { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05); }
+
+/* Sélecteur */
+.ea-pick { min-width: 0; margin: 0 0 18px; padding: 14px; border: 1px solid var(--v-ln, #e5e5e5); border-radius: 12px; background: var(--v-bg, #fafafa); }
+.ea-pick-top { display: flex; align-items: center; gap: 14px; }
+.ea-preview { box-shadow: 0 0 0 3px var(--v-card, #fff), 0 0 0 4px var(--v-ln, #e5e5e5); }
+.ea-pick-txt { display: grid; gap: 4px; min-width: 0; }
+.ea-pick-title { font-size: 14px; font-weight: 600; color: var(--v-ink, #171717); }
+.ea-pick-title em { font-style: normal; font-weight: 400; color: var(--ks-mu, #666); }
+.ea-pick-help { font-size: 13px; color: var(--ks-mu, #666); }
+.ea-pick-help i { display: inline-block; width: 11px; height: 11px; margin: 0 2px -1px; border: 1px solid; border-radius: 50%; }
+.ea-pick-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.ea-pick-btns .ks-btn { display: inline-flex; align-items: center; gap: 6px; }
+.ea-err { margin: 10px 0 0; font-size: 13px; color: var(--v-redt, #c0392b); }
+
+.ea-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.ea-opt {
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px var(--v-ln, #e5e5e5);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.ea-opt > svg { display: block; width: 100%; height: 100%; }
+.ea-opt:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--v-ln2, #cfcfcf), 0 4px 10px rgba(0, 0, 0, .08); }
+.ea-opt.on { box-shadow: 0 0 0 2px var(--v-card, #fff), 0 0 0 4px #6b46c1; }
+.ea-opt:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--v-card, #fff), 0 0 0 4px rgba(107, 70, 193, .55); }
+@media (max-width: 520px) {
+  .ea-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .ea-opt { max-width: 64px; justify-self: center; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .ea-opt { transition: none; } .ea-opt:hover { transform: none; } }
+
+/* Mode sombre : la pastille garde ses couleurs (photo / pastel), seul le cadre change */
+:root[data-theme="dark"] .ks.ks-v .ea-opt.on { box-shadow: 0 0 0 2px var(--v-card), 0 0 0 4px #a994f5; }
+:root[data-theme="dark"] .ks.ks-v .ea-init { box-shadow: none; }

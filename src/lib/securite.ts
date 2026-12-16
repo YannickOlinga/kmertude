@@ -13,8 +13,10 @@ export function nettoyer(valeur: string, max = 5000): string {
 
 // Nettoie récursivement un corps de requête (chaînes uniquement). Les mots de passe ne sont jamais modifiés.
 const INTOUCHABLES = /password|mot_de_passe|token/i
+// Champs longs légitimes (photo de profil en data URL, validée par l'API : 200 000 caractères max)
+const LONGUEURS: Record<string, number> = { avatar: 200_000 }
 export function nettoyerCorps(v: unknown, cle = ''): unknown {
-  if (typeof v === 'string') return INTOUCHABLES.test(cle) ? v : nettoyer(v)
+  if (typeof v === 'string') return INTOUCHABLES.test(cle) ? v : nettoyer(v, LONGUEURS[cle] ?? 5000)
   if (Array.isArray(v)) return v.map((x) => nettoyerCorps(x, cle))
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, nettoyerCorps(x, k)]))
   return v

@@ -9,6 +9,13 @@ export type SheetData = {
   statut: string
   infos: [string, string][]
   blocs: { titre: string; texte: string; ton?: 'ok' | 'er' }[]
+  // Affichage à l'écran (structuré, sans doublons)
+  eleve: string | null
+  enseignant: string | null
+  faits: { label: string; valeur: string; note?: string }[]
+  details: [string, string][]
+  pedago: { titre: string; texte: string }[]
+  contestation: { motif: string | null; decision: string | null; part: string | null; partielle: boolean } | null
   etapes: { label: string; date: string | null; fait: boolean; ton?: 'ok' | 'er' | 'wn' }[]
 }
 
@@ -48,8 +55,13 @@ export function buildSheet(c: Course, m: Mission | undefined, role: SheetRole, e
   if (enseignant) infos.push(['Enseignant', enseignant])
   if (c.mode_cours) infos.push(['Modalité', MODE[c.mode_cours] ?? c.mode_cours])
   infos.push(['Statut', statutLabel(c, role)])
-  if (montant != null && ['validee', 'declaree', 'contestee'].includes(c.status)) {
-    infos.push([role === 'enseignant' ? 'Rémunération' : 'Montant', `${fcfa(montant)}${pct != null ? ` (${pct} % retenus)` : ''}`])
+  // pourcentage_facturation : part facturée à la famille et rémunérée à l'enseignant
+  const part = pct == null ? null : role === 'enseignant'
+    ? (pct <= 0 ? 'Non rémunérée' : `Rémunérée à ${pct} %`)
+    : (pct <= 0 ? 'Non facturée' : `Facturée à ${pct} %`)
+  const montantVisible = montant != null && ['validee', 'declaree', 'contestee'].includes(c.status)
+  if (montantVisible) {
+    infos.push([role === 'enseignant' ? 'Rémunération' : 'Montant', `${fcfa(montant)}${part ? ` (${part.toLowerCase()})` : ''}`])
   }
   if (c.est_tardive) infos.push(['Déclaration', 'Tardive (plus de 48 h après le cours)'])
 
@@ -59,7 +71,7 @@ export function buildSheet(c: Course, m: Mission | undefined, role: SheetRole, e
   if (c.progres_eleve) blocs.push({ titre: 'Progrès de l’élève', texte: c.progres_eleve })
   if (c.devoirs_donnes) blocs.push({ titre: 'Devoirs', texte: c.devoirs_donnes })
   if (c.motif_contestation) blocs.push({ titre: role === 'famille' ? 'Votre contestation' : 'Contestation de la famille', texte: c.motif_contestation, ton: 'er' })
-  if (c.resolution_admin) blocs.push({ titre: `Décision de l’équipe Kmertude${pct != null ? ` · ${pct} % retenus` : ''}`, texte: c.resolution_admin, ton: 'ok' })
+  if (c.resolution_admin) blocs.push({ titre: `Décision de l’équipe Kmertude${part ? ` · ${part}` : ''}`, texte: c.resolution_admin, ton: 'ok' })
 
   const fin = ['validee', 'annulee', 'absence_eleve', 'absence_enseignant'].includes(c.status)
   const etapes: SheetData['etapes'] = [
@@ -75,9 +87,31 @@ export function buildSheet(c: Course, m: Mission | undefined, role: SheetRole, e
     ton: c.status === 'validee' ? 'ok' : undefined,
   })
 
+  // Vue écran : faits clés en tuiles, détails sans répéter le statut ni la date
+  const debut = new Date(c.date_heure_debut)
+  const faits: SheetData['faits'] = [
+    { label: 'Date', valeur: debut.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/^./, (x) => x.toUpperCase()).replace('.', ''), note: String(debut.getFullYear()) },
+    { label: 'Horaire', valeur: `${heure(c.date_heure_debut)} – ${heure(c.date_heure_fin)}` },
+    { label: 'Durée', valeur: dureeTxt(reelle), note: c.heures_declarees != null && c.heures_declarees !== prevue ? `déclarée · ${dureeTxt(prevue)} prévues` : undefined },
+  ]
+  if (montantVisible) faits.push({ label: role === 'enseignant' ? 'Rémunération' : 'Montant', valeur: fcfa(montant), note: pct != null ? `${pct} % après arbitrage` : undefined })
+  // Élève et enseignant sont dans l'en-tête ; la matière aussi quand elle sert de titre
+  const titre = c.sujet || m?.matiere || 'Séance'
+  const niveau = m?.niveau ?? m?.beneficiaire?.classe_niveau
+  const details: [string, string][] = []
+  if (m && titre !== m.matiere) details.push(['Matière', m.matiere])
+  if (niveau) details.push(['Niveau', niveau])
+  if (c.mode_cours) details.push(['Modalité', MODE[c.mode_cours] ?? c.mode_cours])
+  if (c.est_tardive) details.push(['Déclaration', 'Tardive (plus de 48 h après le cours)'])
+  const pedago = blocs.filter((b) => !b.ton).map(({ titre, texte }) => ({ titre, texte }))
+  const contestation = c.motif_contestation || c.resolution_admin
+    ? { motif: c.motif_contestation ?? null, decision: c.resolution_admin ?? null, part, partielle: pct != null }
+    : null
+
   return {
+    eleve, enseignant: enseignant ?? null, faits, details, pedago, contestation,
     ref: seanceRef(c),
-    titre: c.sujet || m?.matiere || 'Séance',
+    titre,
     sousTitre: [dateFr(c.date_heure_debut), heure(c.date_heure_debut), dureeTxt(reelle), m?.matiere, m?.beneficiaire?.prenom].filter(Boolean).join(' · '),
     statut: statutLabel(c, role),
     infos,

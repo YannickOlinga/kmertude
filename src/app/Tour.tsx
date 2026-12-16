@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { TOURS, TOUR_EVENT, isTourDone, markTourDone } from './tourSteps'
 import type { UserType } from '../lib/session'
 import { Icon } from './icons'
+import { CloseButton } from './ui'
 import './tour.css'
 
 // Tutoriel de première connexion : carte de bienvenue → bulles sur chaque entrée du menu → carte finale.
@@ -94,6 +95,7 @@ export default function Tour({ role, userId }: { role: UserType; userId: number 
     return (
       <div className="tr-ov" role="dialog" aria-modal="true" aria-labelledby="tr-title">
         <div className="tr-card" ref={tipRef} tabIndex={-1}>
+          <CloseButton className="tr-x" onClick={close} />
           <span className="tr-hand">Première visite ?</span>
           <h2 id="tr-title">{script.intro.title}</h2>
           <p>{script.intro.lead}</p>
@@ -116,6 +118,7 @@ export default function Tour({ role, userId }: { role: UserType; userId: number 
     return (
       <div className="tr-ov" role="dialog" aria-modal="true" aria-labelledby="tr-title">
         <div className="tr-card tr-end" ref={tipRef} tabIndex={-1}>
+          <CloseButton className="tr-x" onClick={close} />
           <span className="tr-big" aria-hidden="true"><Icon name="checkCircle" size={40} /></span>
           <h2 id="tr-title">{script.finish.title}</h2>
           <p>{script.finish.text}</p>
@@ -139,6 +142,7 @@ export default function Tour({ role, userId }: { role: UserType; userId: number 
         <div className="tr-tip-head">
           <span className="tr-emoji" aria-hidden="true">{s.icon && <Icon name={s.icon} size={20} />}</span>
           <span className="tr-count">{step + 1} / {n}</span>
+          <CloseButton className="tr-x-inline" onClick={close} />
         </div>
         <h3 id="tr-title">{s.title}</h3>
         <p>{s.text}</p>

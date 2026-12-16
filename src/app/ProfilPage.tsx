@@ -3,10 +3,13 @@ import AppShell from './AppShell'
 import { Field, Loadable, Msg } from './ui'
 import { useEnseignant } from './enseignant/useEnseignant'
 import { updateEnseignant, updateUser, type Enseignant } from '../lib/backend'
-import { updateStoredUser, useSession, type User } from '../lib/session'
+import { displayName, updateStoredUser, useSession, type User } from '../lib/session'
 import { isCanonicalPhone, normalizePhone } from '../lib/teacherApplications'
 import { isValidEmail } from '../lib/teacherRequests'
 import { errorMessage } from '../lib/useApi'
+import { AvatarPicker } from './EleveAvatar'
+import { avatarCompte, graineCompte, initialesDe, memoriserAvatarCompte } from '../lib/avatarEleve'
+import DispoPicker from './DispoPicker'
 
 function useForm(action: () => Promise<string>) {
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({})
@@ -18,6 +21,28 @@ function useForm(action: () => Promise<string>) {
     try { setMsg({ ok: await action() }) } catch (x) { setMsg({ error: errorMessage(x) }) } finally { setBusy(false) }
   }
   return { msg, busy, submit }
+}
+
+// Photo, avatar illustré ou couleur douce par défaut : mêmes choix que pour les élèves
+function PhotoCompte({ user }: { user: User }) {
+  const initial = avatarCompte(user)
+  const [avatar, setAvatar] = useState<string | null>(initial)
+  const { msg, busy, submit } = useForm(async () => {
+    const maj = await updateUser(user.id, { avatar })
+    // Tant que l'API ne connaît pas le champ, le choix est gardé dans ce navigateur
+    if (maj.avatar === undefined) memoriserAvatarCompte(user.id, avatar)
+    updateStoredUser(maj)
+    return avatar ? 'Photo de profil enregistrée.' : 'Couleur par défaut rétablie.'
+  })
+  return (
+    <form onSubmit={submit} className="ks-card" noValidate>
+      <h3>Photo de profil</h3>
+      <AvatarPicker value={avatar} onChange={setAvatar} titre="Photo, avatar ou couleur"
+        prenom={user.first_name ?? user.username} graine={graineCompte(user)} texte={initialesDe(displayName(user))} />
+      <Msg {...msg} />
+      <button type="submit" className="ks-btn p" disabled={busy || avatar === initial}>{busy ? 'Enregistrement…' : 'Enregistrer'}</button>
+    </form>
+  )
 }
 
 function Infos({ user }: { user: User }) {
@@ -69,10 +94,8 @@ function ProfilPedagogique({ ens }: { ens: Enseignant }) {
         <Field label="Niveau d’études"><input value={f.niveau_etudes} onChange={(e) => set('niveau_etudes', e.target.value)} /></Field>
         <Field label="Années d’expérience"><input type="number" min={0} max={60} value={f.experience} onChange={(e) => set('experience', e.target.value)} /></Field>
       </div>
-      <div className="ks-g2">
-        <Field label="Tarif horaire souhaité (FCFA)"><input inputMode="numeric" value={f.tarif} onChange={(e) => set('tarif', e.target.value)} /></Field>
-        <Field label="Disponibilités"><input value={f.disponibilites} onChange={(e) => set('disponibilites', e.target.value)} /></Field>
-      </div>
+      <Field label="Tarif horaire souhaité (FCFA)"><input inputMode="numeric" value={f.tarif} onChange={(e) => set('tarif', e.target.value)} /></Field>
+      <DispoPicker value={f.disponibilites} onChange={(v) => set('disponibilites', v)} />
       <Field label="Présentation"><textarea rows={3} value={f.bio} onChange={(e) => set('bio', e.target.value)} /></Field>
       <Field label="Méthodologie"><textarea rows={2} value={f.methodologie} onChange={(e) => set('methodologie', e.target.value)} /></Field>
       <Msg {...msg} />
@@ -96,6 +119,7 @@ export default function ProfilPage() {
   return (
     <AppShell>
       <h1>Mon profil</h1>
+      <PhotoCompte key={`p${session.user.updated_at}`} user={session.user} />
       <Infos key={session.user.updated_at} user={session.user} />
       {session.user.user_type === 'enseignant' && <TeacherSection />}
     </AppShell>

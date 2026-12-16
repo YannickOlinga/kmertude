@@ -6,6 +6,7 @@ import {
   SEANCE_STATUT, arbitrerSeance, dateFr, fcfa, listCourses, listMissions, type Course, type DecisionArbitrage, type Mission,
 } from '../../lib/backend'
 import { errorMessage, useApi } from '../../lib/useApi'
+import { LienEleve, LienEnseignant, LienFamille } from './Liens'
 import '../space.css'
 import './admin.css'
 
@@ -100,6 +101,13 @@ export default function AdminLitiges() {
                   <div className="ks-sp">
                     <span>
                       <b>{m ? `${m.matiere} · ${m.beneficiaire ? `${m.beneficiaire.prenom} ${m.beneficiaire.nom}` : m.titre}` : `Mission #${c.mission_id}`}</b>
+                      {m && (
+                        <span className="ks-sm ad-litige-who">
+                          <LienEleve id={m.beneficiaire_id} role />
+                          <LienFamille id={m.famille_id} role />
+                          <LienEnseignant id={m.enseignant_id} role />
+                        </span>
+                      )}
                       <span className="ks-mu ks-sm" style={{ display: 'block' }}>
                         Séance du {dateFr(c.date_heure_debut, true)} · {heures(c)} h{c.montant_cours != null ? ` · ${fcfa(c.montant_cours)}` : ''}
                       </span>

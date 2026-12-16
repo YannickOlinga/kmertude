@@ -1,0 +1,80 @@
+/* =====================================================================
+   Fiche de séance (modale) — chargée par SeanceSheet, quelle que soit la page
+   ===================================================================== */
+.ss { --ss-ln: var(--v-ln, var(--ks-ln, #e5e5e5)); --ss-bg: var(--v-bg, #fafafa); --ss-ink: var(--v-ink, #171717); --ss-mu: var(--ks-mu, #666); }
+
+/* En-tête : matière / référence, titre, élève et enseignant, statut */
+.ss-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: -2px 0 18px; }
+.ss-id { display: grid; gap: 4px; min-width: 0; }
+.ss-eyebrow { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11.5px; letter-spacing: .02em; color: var(--ss-mu); text-transform: uppercase; }
+.ss-head h4 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -.025em; color: var(--ss-ink); }
+.ss-head p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 !important; font-size: 14px; color: var(--ss-mu); }
+.ss-head p svg { margin-bottom: -1px; }
+.ss-dot { color: var(--ss-ln); }
+
+/* Faits clés en tuiles */
+.ss-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 0 0 12px; }
+.ss-facts > div { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 12px 14px; border: 1px solid var(--ss-ln); border-radius: 10px; background: var(--ss-bg); }
+.ss-facts dt { font-size: 12px; color: var(--ss-mu); }
+.ss-facts dd { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.01em; color: var(--ss-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ss-facts small { font-size: 12px; color: var(--ss-mu); }
+.ss-facts > div.warn small { color: var(--v-ambert, #8a5a00); font-weight: 500; }
+
+/* Détails : liste clé / valeur compacte */
+.ss-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 0 0 16px; padding: 4px 0; }
+.ss-details > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--ss-ln); }
+.ss-details dt { flex: none; font-size: 13px; color: var(--ss-mu); }
+.ss-details dd { min-width: 0; margin: 0; font-size: 13.5px; font-weight: 500; color: var(--ss-ink); text-align: right; overflow-wrap: anywhere; }
+
+/* Contestation : un seul bloc, motif puis décision */
+.ss-dispute { margin: 0 0 12px; border: 1px solid var(--ss-ln); border-radius: 12px; overflow: hidden; }
+.ss-dispute-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px 14px; border-bottom: 1px solid var(--ss-ln); background: var(--ss-bg); }
+.ss-dispute-head h5 { margin: 0; font-size: 14px; font-weight: 600; color: var(--ss-ink); }
+.ss-dispute-ico { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; }
+.ss-dispute.done .ss-dispute-ico { background: var(--v-greenb, #e9f9ee); color: var(--v-greent, #1a7f37); }
+.ss-dispute.open .ss-dispute-ico { background: var(--v-amberb, #fff4e0); color: var(--v-ambert, #8a5a00); }
+.ss-pill { margin-left: auto; padding: 2px 9px; border-radius: 999px; background: var(--v-amberb, #fff4e0); font-size: 12px; font-weight: 500; color: var(--v-ambert, #8a5a00); white-space: nowrap; }
+.ss-dispute-part { padding: 12px 14px; }
+.ss-dispute-part + .ss-dispute-part { border-top: 1px dashed var(--ss-ln); }
+.ss-dispute-part > span { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 500; color: var(--ss-mu); }
+.ss-dispute-part blockquote { margin: 0; padding-left: 10px; border-left: 2px solid var(--v-red, #e5484d); font-size: 14px; line-height: 1.5; color: var(--ss-ink); white-space: pre-line; overflow-wrap: anywhere; }
+.ss-dispute-part p { margin: 0 !important; font-size: 14px; line-height: 1.5; color: var(--ss-ink); white-space: pre-line; overflow-wrap: anywhere; }
+.ss-dispute-part p.ss-wait { color: var(--ss-mu); }
+
+/* Compte rendu, progrès, devoirs */
+.ss-block { margin: 0 0 10px; padding: 12px 14px; border: 1px solid var(--ss-ln); border-radius: 12px; }
+.ss-block h5, .ss-sub { margin: 0; font-size: 12px; font-weight: 600; color: var(--ss-mu); }
+.ss-block p { margin: 6px 0 0 !important; font-size: 14px; line-height: 1.55; color: var(--ss-ink); white-space: pre-line; overflow-wrap: anywhere; }
+.ss-none { margin: 0 0 12px; }
+
+/* Suivi : frise verticale avec date et heure alignées */
+.ss-sub { margin: 20px 0 6px; }
+.ss-steps { margin: 0 0 16px; padding: 0; list-style: none; }
+.ss-steps li { position: relative; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 0; font-size: 14px; color: var(--ss-mu); }
+.ss-steps li + li::before { content: ''; position: absolute; left: 8.5px; top: -8px; height: 16px; border-left: 1.5px solid var(--ss-ln); }
+.ss-steps li.done + li.done::before { border-left-color: var(--ss-ink); opacity: .35; }
+.ss-steps i { display: grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid var(--ss-ln); border-radius: 50%; background: var(--v-card, #fff); color: #fff; }
+.ss-steps li.done { color: var(--ss-ink); }
+.ss-steps li.done i { border-color: var(--ss-ink); background: var(--ss-ink); color: var(--v-card, #fff); }
+.ss-steps li.ok i { border-color: #1a9b3f; background: #1a9b3f; color: #fff; }
+.ss-steps li.er i { border-color: #e5484d; background: #e5484d; color: #fff; }
+.ss-steps li.wn i { border-color: #f5a623; background: #f5a623; color: #fff; }
+.ss-steps time { display: inline-flex; gap: 6px; font-size: 12.5px; color: var(--ss-mu); font-variant-numeric: tabular-nums; }
+.ss-steps time b { font-weight: 500; color: var(--ss-ink); }
+
+/* Partage et actions */
+.ss-msg { margin: 0 0 10px; color: var(--ss-mu); }
+.ss-share { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; padding: 10px; border: 1px dashed var(--ss-ln); border-radius: 12px; }
+.ss-share .ks-btn { flex: 1; }
+.ss-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--ss-ln); }
+.ss-actions .ks-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+@media (max-width: 600px) {
+  .ss-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ss-details { grid-template-columns: 1fr; }
+  .ss-actions .ks-btn { flex: 1 1 0; }
+}
+
+/* Mode sombre */
+:root[data-theme="dark"] .ks.ks-v .ss-steps li.done i { color: #0a0a0a; }
+:root[data-theme="dark"] .ks.ks-v .ss-dispute-part blockquote { border-left-color: #f87171; }

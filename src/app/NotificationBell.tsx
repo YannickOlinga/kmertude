@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon, type IconName } from './icons'
+import { CloseButton } from './ui'
 import { NOTIF_EVENT, listNotifications, markAllRead, markRead, subscribe, type AppNotification } from '../lib/notifications'
 import { cheminInterne } from '../lib/securite'
 import './notifications.css'
@@ -106,11 +107,17 @@ export default function NotificationBell() {
       {open && (
         <div className="nb-panel" role="dialog" aria-label="Notifications">
           <div className="nb-head">
-            <b>Notifications</b>
-            <span className={`nb-live ${live ? 'on' : ''}`} title={live ? 'Mises à jour en direct' : 'Mises à jour toutes les 30 s'}>
-              {unavailable ? 'Indisponible' : live ? 'En direct' : 'Hors ligne'}
-            </span>
-            {unread > 0 && <button type="button" className="nb-link" onClick={readAll}>Tout marquer comme lu</button>}
+            <div className="nb-head-top">
+              <b>Notifications</b>
+              {unread > 0 && <span className="nb-head-count">{unread > 99 ? '99+' : unread}</span>}
+              <CloseButton className="nb-x" onClick={() => setOpen(false)} />
+            </div>
+            <div className="nb-head-sub">
+              <span className={`nb-live ${live ? 'on' : ''}`} title={live ? 'Mises à jour en direct' : 'Mises à jour toutes les 30 s'}>
+                {unavailable ? 'Indisponible' : live ? 'En direct' : 'Actualisé toutes les 30 s'}
+              </span>
+              {unread > 0 && <button type="button" className="nb-link" onClick={readAll}>Tout marquer comme lu</button>}
+            </div>
           </div>
           <div className="nb-list">
             {unavailable && (
@@ -159,7 +166,7 @@ export default function NotificationBell() {
                 <span className="nb-ico" aria-hidden="true"><Icon name={iconFor(t.type)} size={16} /></span>
                 <span className="nb-txt"><b>{t.titre}</b>{t.message && <span className="nb-msg">{t.message}</span>}</span>
               </button>
-              <button type="button" className="nb-toast-x" aria-label="Fermer" onClick={() => setToasts((x) => x.filter((y) => y.key !== t.key))}>×</button>
+              <button type="button" className="nb-toast-x" aria-label="Fermer" title="Fermer" onClick={() => setToasts((x) => x.filter((y) => y.key !== t.key))}><Icon name="x" size={14} /></button>
             </div>
           ))}
         </div>

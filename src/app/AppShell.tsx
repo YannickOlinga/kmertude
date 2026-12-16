@@ -12,6 +12,8 @@ import './app.css'
 import './theme-v.css'
 import './dark.css'
 import ThemeToggle from './ThemeToggle'
+import { EleveAvatar } from './EleveAvatar'
+import { avatarCompte, graineCompte } from '../lib/avatarEleve'
 
 const NAV: Record<UserType, [string, string, IconName][]> = {
   famille: [
@@ -63,7 +65,7 @@ function UserBox() {
       <ThemeToggle />
       <button type="button" className="ks-help" title="Revoir le tutoriel" aria-label="Revoir le tutoriel" onClick={restartTour}>?</button>
       <Link to="/profil" title="Mon profil" data-tour="profil">
-        <span className="ks-avatar" aria-hidden="true">{initials(name)}</span>
+        <EleveAvatar avatar={avatarCompte(session.user)} graine={graineCompte(session.user)} texte={initials(name)} size={32} className="ks-uav" />
         <span className="ks-uname">{name}</span>
       </Link>
       <button type="button" className="ks-logout" title="Déconnexion" aria-label="Déconnexion"

@@ -6,6 +6,8 @@ import {
   type Granularite, type Periode,
 } from '../../lib/stats'
 import { useApi } from '../../lib/useApi'
+import { exporterStatsCsv, exporterStatsPdf, type StatsExport } from '../../lib/exportStats'
+import ExportMenu from '../ExportMenu'
 import '../charts/charts.css'
 
 const PRESETS: [string, number][] = [['7 jours', 7], ['30 jours', 30], ['90 jours', 90], ['12 mois', 365]]
@@ -63,6 +65,8 @@ export default function CockpitStats({ titre = true }: { titre?: boolean }) {
   const vCourts = v ? v.series.map((s) => bucketLabel(s.periode, gran, true)) : []
   const conversion = v && v.visiteurs_uniques > 0 && d ? Math.round((somme(d.m.demandes) / v.visiteurs_uniques) * 1000) / 10 : null
   const rien = (xs: number[]) => xs.every((x) => x === 0)
+  // Données exportées : exactement ce qui est affiché (même période, même regroupement)
+  const x: StatsExport | null = d && !data.loading ? { periode, precedente: prec, gran, m: d.m, mp: d.mp, visites: d.visites, visitesPrec: d.visitesPrec } : null
 
   return (
     <section className="cs">
@@ -92,6 +96,12 @@ export default function CockpitStats({ titre = true }: { titre?: boolean }) {
             {GRANS.filter(([g]) => !(g === 'jour' && nbJours > 400)).map(([g, l]) => <option key={g} value={g}>{l}</option>)}
           </select>
         </label>
+        <span className="cs-export">
+          <ExportMenu desactive={!x} raison="Statistiques en cours de chargement" choix={x ? [
+            { label: 'Rapport PDF', aide: 'Indicateurs, détail et audience, à imprimer', icone: 'receipt', action: () => exporterStatsPdf(x) },
+            { label: 'Tableur (CSV)', aide: `Une ligne par ${gran}, pour Excel`, icone: 'folder', action: () => exporterStatsCsv(x) },
+          ] : []} />
+        </span>
       </div>
 
       {data.error && <p className="ks-err">{data.error} <button type="button" className="ks-btn sm" onClick={data.reload}>Réessayer</button></p>}
