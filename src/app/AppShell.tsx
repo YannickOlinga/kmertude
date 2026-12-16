@@ -13,6 +13,7 @@ import './theme-v.css'
 import './dark.css'
 import './theme-acad.css'
 import ThemeToggle from './ThemeToggle'
+import LangToggle from './LangToggle'
 import { EleveAvatar } from './EleveAvatar'
 import { avatarCompte, graineCompte } from '../lib/avatarEleve'
 
@@ -63,6 +64,7 @@ function UserBox() {
   return (
     <div className="ks-user">
       <NotificationBell />
+      <LangToggle />
       <ThemeToggle />
       <button type="button" className="ks-help" title="Revoir le tutoriel" aria-label="Revoir le tutoriel" onClick={restartTour}>?</button>
       <Link to="/profil" title="Mon profil" data-tour="profil">

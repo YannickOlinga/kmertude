@@ -1,0 +1,67 @@
+/* Sélecteur de langue — même gabarit que l'interrupteur de thème */
+.lang-toggle {
+  --lt-track: #f2f2f2;
+  --lt-ln: #e5e5e5;
+  --lt-knob: #fff;
+  --lt-knob-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 0 0 1px rgba(0, 0, 0, .04);
+  --lt-mu: #8f8f8f;
+  --lt-ink: #171717;
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid var(--lt-ln);
+  border-radius: 999px;
+  background: var(--lt-track);
+}
+:root[data-theme="dark"] .lang-toggle:not(.lt-public) {
+  --lt-track: #1a1a1a;
+  --lt-ln: #2e2e2e;
+  --lt-knob: #303030;
+  --lt-knob-shadow: 0 1px 2px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .06);
+  --lt-ink: #ededed;
+}
+.lang-toggle .lt-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 30px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--lt-knob);
+  box-shadow: var(--lt-knob-shadow);
+  transition: transform .3s cubic-bezier(.3, .7, .4, 1);
+}
+.lang-toggle.is-en .lt-knob { transform: translateX(30px); }
+.lang-toggle button,
+.lang-toggle button:hover {
+  position: relative;
+  z-index: 1;
+  width: 30px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  color: var(--lt-mu);
+  font: 700 11px/1 'Montserrat', 'Poppins', system-ui, sans-serif;
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+.lang-toggle button[aria-checked="true"] { color: var(--lt-ink); }
+.lang-toggle button:hover:not([aria-checked="true"]) { color: var(--lt-ink); }
+.lang-toggle button:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--a-sky, #57c2dc); }
+
+/* Changement de langue : fondu flouté de l'ancienne page vers la nouvelle */
+@keyframes lt-out { to { opacity: 0; filter: blur(6px); transform: translateY(-4px); } }
+@keyframes lt-in { from { opacity: 0; filter: blur(6px); transform: translateY(4px); } }
+html.vt-lang::view-transition-old(root) { animation: lt-out .28s ease both; }
+html.vt-lang::view-transition-new(root) { animation: lt-in .38s ease .06s both; }
+
+@media (prefers-reduced-motion: reduce) { .lang-toggle .lt-knob, .lang-toggle button { transition: none; } }

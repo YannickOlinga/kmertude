@@ -27,3 +27,19 @@ export function useTheme(): [Theme, (t: Theme) => void] {
   const t = useSyncExternalStore((cb) => { listeners.add(cb); return () => listeners.delete(cb) }, currentTheme, () => 'light' as Theme)
   return [t, setTheme]
 }
+
+// Bascule animée : le nouveau thème se dévoile en cercle à partir du point cliqué (View Transitions).
+// Repli sans animation si le navigateur ne la gère pas ou si l'utilisateur limite les animations.
+type DocVT = Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } }
+export function setThemeAnime(t: Theme, x: number, y: number, rendu: (maj: () => void) => void = (maj) => maj()) {
+  const doc = document as DocVT
+  if (!doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setTheme(t); return }
+  const rayon = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+  const vt = doc.startViewTransition(() => rendu(() => setTheme(t)))
+  vt.ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${rayon}px at ${x}px ${y}px)`] },
+      { duration: 550, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' },
+    )
+  }).catch(() => { /* transition interrompue : le thème est déjà appliqué */ })
+}

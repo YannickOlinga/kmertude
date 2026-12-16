@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import './navbar.css'
 import Button from './Button.tsx'
 import Logo from './Logo'
+import LangToggle from '../app/LangToggle'
 import { HOME_BY_ROLE, displayName, logout, useSession } from '../lib/session'
 import { EleveAvatar } from '../app/EleveAvatar'
 import { avatarCompte, graineCompte, initialesDe } from '../lib/avatarEleve'
@@ -88,6 +89,7 @@ export default function Navbar() {
   // Ville, téléphone et compte : sur la ligne du logo une fois connecté, sur une ligne au-dessus pour les visiteurs
   const outils = (
     <div className="navbar-tools">
+      <LangToggle className="lt-public" />
       <div className="navbar-item navbar-agency">
         <svg className="icon text-black" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>

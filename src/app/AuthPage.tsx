@@ -12,6 +12,7 @@ import { img } from '../lib/asset'
 import { cheminInterne } from '../lib/securite'
 import Logo from '../components/Logo'
 import ThemeToggle from './ThemeToggle'
+import LangToggle from './LangToggle'
 import './app.css'
 import './theme-v.css'
 import './auth.css'
@@ -187,7 +188,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       </aside>
 
       <main className="au-main">
-        <ThemeToggle className="au-theme" />
+        <div className="au-prefs"><LangToggle /><ThemeToggle /></div>
         <div className="au-box">
           {mode === 'login' ? (
             <form ref={formRef} onSubmit={submitLogin} noValidate>

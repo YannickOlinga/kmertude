@@ -68,3 +68,15 @@
 @media (prefers-reduced-motion: reduce) {
   .theme-toggle, .tt-knob, .tt-ico { transition: none; }
 }
+
+/* Bascule de thème animée : on remplace le fondu par défaut par le cercle (animé en JS) */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+
+/* Le soleil et la lune pivotent en changeant de mode */
+.tt-ico svg { transition: transform .45s cubic-bezier(.3, .7, .4, 1); }
+.theme-toggle.is-dark .tt-sun svg { transform: rotate(-90deg) scale(.85); }
+.theme-toggle:not(.is-dark) .tt-moon svg { transform: rotate(40deg) scale(.85); }
+@media (prefers-reduced-motion: reduce) { .tt-ico svg { transition: none; } }

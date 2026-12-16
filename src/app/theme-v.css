@@ -599,7 +599,7 @@
 
 /* Demande de cours */
 .ks.ks-v .cd-form { border-radius: 12px; }
-.ks.ks-v .cd-block h2 span { border-radius: 6px; background: var(--v-ink); font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500; }
+.ks.ks-v .cd-block h2 span:not(.ks-req):not(.ks-sr) { border-radius: 6px; background: var(--v-ink); font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500; }
 .ks.ks-v .cd-who button { border: 1px solid var(--v-ln); border-radius: 8px; }
 .ks.ks-v .cd-who button:hover { border-color: var(--v-ln2); }
 .ks.ks-v .cd-who button.on { border-color: var(--v-ink); background: var(--v-card); box-shadow: 0 0 0 1px var(--v-ink); }

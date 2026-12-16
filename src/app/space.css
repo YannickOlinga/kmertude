@@ -308,7 +308,7 @@
 .cd-form.is-blocked { opacity: .55; pointer-events: none; }
 .cd-block { padding: 18px 0; border-bottom: 1px solid var(--ks-ln); }
 .cd-block h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px !important; font-size: 16px; }
-.cd-block h2 span {
+.cd-block h2 span:not(.ks-req):not(.ks-sr) {
   display: grid;
   place-items: center;
   width: 26px;
