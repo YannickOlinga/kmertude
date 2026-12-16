@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Lang } from '../../lib/i18n'
+import { ChoixCookies } from '../../components/CookieBanner.tsx'
 
 // Pages légales, en français et en anglais (rédigées séparément : pas de traduction automatique).
 // Les mentions surlignées « À compléter » doivent être remplacées par les informations officielles
@@ -298,8 +299,7 @@ const FR: LegalDoc[] = [
         body: (
           <p>
             L’exécution du service que vous demandez (cours, suivi, facturation), nos obligations légales (comptabilité),
-            votre consentement (rappel par un conseiller, newsletter) et notre intérêt légitime à mesurer l’audience du site
-            de façon anonyme.
+            votre consentement (rappel par un conseiller, newsletter, mesure d’audience anonyme acceptée dans le bandeau).
           </p>
         ),
       },
@@ -394,6 +394,7 @@ const FR: LegalDoc[] = [
                 <tr><td>Photos et avatars</td><td>Afficher plus vite les photos de profil</td><td>Jusqu’à suppression</td></tr>
                 <tr><td>Carte (enseignants)</td><td>Éviter de relocaliser les mêmes quartiers</td><td>Jusqu’à suppression</td></tr>
                 <tr><td>Mesure d’audience</td><td>Compter les visites avec un identifiant aléatoire, sans donnée personnelle</td><td>Jusqu’à suppression (visite : jusqu’à la fermeture de l’onglet)</td></tr>
+                <tr><td>Votre choix (bandeau)</td><td>Retenir si vous avez accepté ou refusé la mesure d’audience</td><td>Jusqu’à suppression</td></tr>
               </tbody>
             </table>
           </div>
@@ -403,11 +404,15 @@ const FR: LegalDoc[] = [
         id: 'audience',
         h: 'Mesure d’audience',
         body: (
-          <p>
-            Nous comptons les pages vues pour savoir quelles pages sont utiles. L’identifiant utilisé est tiré au hasard : il ne
-            permet pas de vous identifier et n’est partagé avec aucun tiers. Si votre navigateur envoie le signal « Ne pas me
-            suivre » (Do Not Track), aucune visite n’est comptée.
-          </p>
+          <>
+            <p>
+              Avec votre accord, donné dans le bandeau affiché lors de votre première visite, nous comptons les pages vues pour
+              savoir quelles pages sont utiles. L’identifiant utilisé est tiré au hasard : il ne permet pas de vous identifier et
+              n’est partagé avec aucun tiers. Sans accord, ou si votre navigateur envoie le signal « Ne pas me suivre » (Do Not
+              Track), aucune visite n’est comptée. Refuser n’empêche pas d’utiliser le site.
+            </p>
+            <ChoixCookies lang="fr" />
+          </>
         ),
       },
       {
@@ -704,8 +709,7 @@ const EN: LegalDoc[] = [
         body: (
           <p>
             Performing the service you request (lessons, follow-up, invoicing), our legal obligations (accounting), your
-            consent (call back by an advisor, newsletter) and our legitimate interest in measuring the site’s audience
-            anonymously.
+            consent (call back by an advisor, newsletter, anonymous audience measurement accepted in the banner).
           </p>
         ),
       },
@@ -799,6 +803,7 @@ const EN: LegalDoc[] = [
                 <tr><td>Photos and avatars</td><td>Show profile pictures faster</td><td>Until deleted</td></tr>
                 <tr><td>Map (teachers)</td><td>Avoid locating the same neighbourhoods again</td><td>Until deleted</td></tr>
                 <tr><td>Audience measurement</td><td>Count visits with a random identifier, with no personal data</td><td>Until deleted (visit: until the tab is closed)</td></tr>
+                <tr><td>Your choice (banner)</td><td>Remember whether you accepted or refused audience measurement</td><td>Until deleted</td></tr>
               </tbody>
             </table>
           </div>
@@ -808,10 +813,14 @@ const EN: LegalDoc[] = [
         id: 'audience',
         h: 'Audience measurement',
         body: (
-          <p>
-            We count page views to know which pages are useful. The identifier used is random: it can’t identify you and isn’t
-            shared with any third party. If your browser sends the “Do Not Track” signal, no visit is counted.
-          </p>
+          <>
+            <p>
+              With your consent, given in the banner shown on your first visit, we count page views to know which pages are
+              useful. The identifier used is random: it can’t identify you and isn’t shared with any third party. Without consent,
+              or if your browser sends the “Do Not Track” signal, no visit is counted. Refusing doesn’t stop you using the site.
+            </p>
+            <ChoixCookies lang="en" />
+          </>
         ),
       },
       {

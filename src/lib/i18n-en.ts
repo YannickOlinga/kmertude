@@ -1970,6 +1970,12 @@ export const EN: Record<string, string> = {
   'Cookies et stockage local': 'Cookies and local storage',
   'Ce que nous enregistrons sur votre appareil': 'What we store on your device',
   'Comment les supprimer': 'How to delete them',
+  // Bandeau de consentement
+  'Vos préférences de confidentialité': 'Your privacy preferences',
+  'Préférences de confidentialité': 'Privacy preferences',
+  'Kmertude n’utilise aucun cookie publicitaire. Avec votre accord, nous mesurons l’audience du site de façon anonyme pour l’améliorer. Votre choix est modifiable à tout moment.': 'Kmertude uses no advertising cookies. With your consent, we measure the site’s audience anonymously to improve it. You can change your choice at any time.',
+  'Accepter': 'Accept',
+  'En savoir plus': 'Learn more',
 }
 
 // Mois et jours (dates formatées en français par le navigateur)

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { trackPage } from './lib/analytics'
+import CookieBanner from './components/CookieBanner.tsx'
 import Home from './pages/home.tsx'
 import RequireAuth from './components/RequireAuth.tsx'
 import EspaceSiConnecte from './components/EspaceSiConnecte.tsx'
@@ -85,6 +86,7 @@ function App() {
   return (
     <Router basename={import.meta.env.BASE_URL}>
       <PageTracker />
+      <CookieBanner />
       <Suspense fallback={<div aria-hidden="true" style={{ minHeight: '100vh' }} />}>
         <Routes>
           <Route path="/" element={<Home />} />

@@ -44,6 +44,7 @@ function validate(step: number, a: TeacherApplication): Errors {
     if (!/^[a-zA-Z0-9._-]{3,50}$/.test(a.username.trim())) e.username = '3 à 50 caractères : lettres, chiffres, . _ -'
     if (a.password.length < 8) e.password = '8 caractères minimum.'
     if (!a.consent) e.consent = 'Votre accord est nécessaire pour étudier votre dossier.'
+    if (!a.cgu) e.cgu = 'Veuillez accepter les conditions pour continuer.'
   }
   return e
 }
@@ -309,6 +310,11 @@ export default function TeacherSignupFlow() {
               <span>J’accepte que Kmertude vérifie mes pièces justificatives et me propose des missions. Je pourrai accepter ou refuser chaque proposition.</span>
             </label>
             {err('consent')}
+            <label className="rf-consent">
+              <input type="checkbox" checked={data.cgu} onChange={(e) => set('cgu', e.target.checked)} />
+              <span>J’accepte les <Link to="/conditions-generales" target="_blank">conditions générales</Link> et la <Link to="/donnees-personnelles" target="_blank">politique de données personnelles</Link>. *</span>
+            </label>
+            {err('cgu')}
           </fieldset>
         )}
 

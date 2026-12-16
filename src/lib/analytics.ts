@@ -2,6 +2,7 @@
 // Aucun cookie, aucune donnée personnelle : identifiants aléatoires (localStorage / sessionStorage),
 // chemin sans paramètres, domaine référent. Respecte « Ne pas me suivre ».
 import { API_BASE } from './api'
+import { getConsent } from './consent'
 
 const rid = () => (crypto.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9_-]/g, '')
 function stored(storage: Storage, key: string) {
@@ -21,7 +22,8 @@ let dernier = ''
 let premierePage = true
 
 export function trackPage(pathname: string) {
-  if (disabled || dnt() || pathname === dernier) return
+  // Mesure seulement après accord explicite (bandeau de consentement)
+  if (disabled || dnt() || getConsent() !== 'accepte' || pathname === dernier) return
   dernier = pathname
   // Le référent n'a de sens que pour la page d'arrivée sur le site
   const ref = premierePage && document.referrer && !document.referrer.startsWith(window.location.origin) ? document.referrer : null

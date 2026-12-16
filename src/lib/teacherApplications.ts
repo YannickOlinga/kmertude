@@ -28,6 +28,8 @@ export type TeacherApplication = {
   username: string
   password: string
   consent: boolean
+  // Acceptation des conditions générales et de la politique de données personnelles
+  cgu: boolean
 }
 
 export const OTHER = 'Autre (à préciser)'
@@ -71,6 +73,7 @@ export const EMPTY_APPLICATION: TeacherApplication = {
   username: '',
   password: '',
   consent: false,
+  cgu: false,
 }
 
 // Format canonique camerounais : +2376XXXXXXXX
