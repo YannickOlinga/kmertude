@@ -3,6 +3,8 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'r
 import { trackPage } from './lib/analytics'
 import Home from './pages/home.tsx'
 import RequireAuth from './components/RequireAuth.tsx'
+import EspaceSiConnecte from './components/EspaceSiConnecte.tsx'
+import { versDemandeClient } from './lib/espace'
 import './App.css'
 
 // Chargement à la demande : chaque page devient un chunk séparé pour
@@ -86,8 +88,8 @@ function App() {
       <Suspense fallback={<div aria-hidden="true" style={{ minHeight: '100vh' }} />}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/demande" element={<DemandePage />} />
-          <Route path="/devenir-enseignant" element={<DevenirEnseignantPage />} />
+          <Route path="/demande" element={<EspaceSiConnecte cible={{ famille: versDemandeClient, enseignant: '/enseignant', administrateur: '/admin/demandes' }}><DemandePage /></EspaceSiConnecte>} />
+          <Route path="/devenir-enseignant" element={<EspaceSiConnecte cible={{ enseignant: '/enseignant/dossier' }}><DevenirEnseignantPage /></EspaceSiConnecte>} />
           <Route path="/auth" element={<LegacyAuthRedirect />} />
           <Route path="/login" element={<AuthPage mode="login" />} />
           <Route path="/register" element={<AuthPage mode="register" />} />

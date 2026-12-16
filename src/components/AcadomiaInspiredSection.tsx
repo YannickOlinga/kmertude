@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSession } from '../lib/session'
 import ProfileFormModal, { type Profile } from './ProfileFormModal'
 import { getSearch, type SavedSearch } from '../lib/savedSearches'
 import { img } from '../lib/asset'
@@ -18,10 +19,18 @@ export default function AcadomiaInspiredSection() {
   const [open, setOpen] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
   const relaunchId = searchParams.get('relaunch')
+  const session = useSession()
+  const navigate = useNavigate()
+  const connecte = Boolean(session)
 
   useEffect(() => {
     if (!relaunchId) return
     const saved = getSearch(relaunchId)
+    if (saved && connecte) {
+      // Connecté : la demande se fait dans l'espace (/demande redirige selon le rôle)
+      navigate(saved.subjects?.length ? `/demande?subjects=${encodeURIComponent(saved.subjects.join(','))}` : '/demande')
+      return
+    }
     if (saved) {
       setProfile(saved.profile ?? 'parent')
       setInitial(saved)
@@ -29,9 +38,10 @@ export default function AcadomiaInspiredSection() {
       document.getElementById('km-academia-title')?.scrollIntoView({ block: 'start' })
     }
     setSearchParams((prev) => { prev.delete('relaunch'); return prev }, { replace: true })
-  }, [relaunchId, setSearchParams])
+  }, [relaunchId, setSearchParams, connecte, navigate])
 
   const selectProfile = (item: (typeof PROFILES)[number]) => {
+    if (connecte) { navigate('/demande'); return }
     setProfile(item.id)
     setInitial(undefined)
     setOpen(true)

@@ -991,3 +991,38 @@
 .navbar:not(.scrolled) .nav-link:hover {
     color: #16a34a;
 }
+
+/* Barre du haut : ville, téléphone et compte en pilules de même hauteur,
+   sur fond blanc pour rester lisibles au-dessus de la photo quand la barre défile */
+.navbar-top-right { gap: 10px; }
+.navbar-top-right .navbar-item {
+    height: 34px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    color: #111;
+    background: rgba(255, 255, 255, .92);
+    border: 1px solid rgba(17, 17, 17, .1);
+    box-shadow: 0 1px 2px rgba(17, 17, 17, .06);
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.navbar-top-right .navbar-item:hover { color: #111; background: #fff; border-color: rgba(17, 17, 17, .22); }
+.navbar-top-right .navbar-item .icon { color: #111; }
+.navbar-top-right .navbar-phone { color: #fff !important; background: #e91e63; border-color: #e91e63; font-weight: 600; letter-spacing: .01em; }
+.navbar-top-right .navbar-phone .icon { color: #fff; }
+.navbar-top-right .navbar-phone:hover { background: #c2185b; border-color: #c2185b; }
+.navbar-top-right .navbar-account a { color: #111 !important; }
+
+/* Utilisateur connecté : photo ou avatar + nom à la place de « Mon compte » */
+.navbar-top-right .navbar-user { gap: 8px; padding: 0 14px 0 4px; font-weight: 600; text-decoration: none; }
+.navbar-user .ea { flex-shrink: 0; box-shadow: 0 0 0 2px #fff; }
+.navbar-user-name { max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+.mobile-panel-links .mobile-user { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+
+/* Logo en haut de page (fond clair) : encre foncée, sans ombre ; il repasse en blanc une fois la barre sur la photo */
+.navbar:not(.scrolled) .kl .kl-title { color: #111; text-shadow: none; }
+.navbar:not(.scrolled) .kl .kl-sub { color: #333; text-shadow: none; }

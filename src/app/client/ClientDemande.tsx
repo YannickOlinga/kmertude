@@ -50,7 +50,7 @@ export default function ClientDemande() {
   })
 
   const [benef, setBenef] = useState(params.get('beneficiaire') ?? '')
-  const [matiere, setMatiere] = useState('')
+  const [matiere, setMatiere] = useState(params.get('matiere') ?? '')
   const [modalite, setModalite] = useState<Modalite>('presentiel')
   const [heures, setHeures] = useState(2)
   const [adresse, setAdresse] = useState<Adresse>(EMPTY_ADRESSE)

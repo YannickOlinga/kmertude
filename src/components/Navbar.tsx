@@ -3,12 +3,15 @@ import { Link, useNavigate } from 'react-router-dom'
 import './navbar.css'
 import Button from './Button.tsx'
 import Logo from './Logo'
-import { HOME_BY_ROLE, useSession } from '../lib/session'
+import { HOME_BY_ROLE, displayName, useSession } from '../lib/session'
+import { EleveAvatar } from '../app/EleveAvatar'
+import { avatarCompte, graineCompte, initialesDe } from '../lib/avatarEleve'
 
 export default function Navbar() {
   const navigate = useNavigate()
   const session = useSession()
   const accountHref = session ? HOME_BY_ROLE[session.user.user_type] : '/login'
+  const nom = session ? displayName(session.user) : ''
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [isStagesDropdownOpen, setIsStagesDropdownOpen] = useState(false)
@@ -80,7 +83,7 @@ export default function Navbar() {
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                 <circle cx="12" cy="10" r="3"></circle>
               </svg>
-              <span className='text-black'>Choisir ma ville</span>
+              <span>Choisir ma ville</span>
             </div>
             <div className="navbar-item navbar-phone">
               <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -88,13 +91,20 @@ export default function Navbar() {
               </svg>
               <span>+237 622 244 994</span>
             </div>
-            <div className="navbar-item navbar-account">
-              <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                <circle cx="12" cy="7" r="4"></circle>
-              </svg>
-              <Link to={accountHref} style={{textDecoration: 'none', color: 'black'}}>{session ? 'Mon compte' : 'Connexion'}</Link>
-            </div>
+            {session ? (
+              <Link to={accountHref} className="navbar-item navbar-account navbar-user" title="Mon espace">
+                <EleveAvatar avatar={avatarCompte(session.user)} graine={graineCompte(session.user)} texte={initialesDe(nom)} size={26} />
+                <span className="navbar-user-name">{nom}</span>
+              </Link>
+            ) : (
+              <div className="navbar-item navbar-account">
+                <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <Link to="/login" style={{textDecoration: 'none', color: 'black'}}>Connexion</Link>
+              </div>
+            )}
           </div>
         </div>
 
@@ -104,6 +114,8 @@ export default function Navbar() {
           </div>
 
           <div className="navbar-menu">
+            {/* Connecté (famille, enseignant, admin) : plus d'offres ni de recrutement, juste l'accès à son espace */}
+            {!session && (
             <ul className="nav-links">
               <li 
                 className="nav-item dropdown" 
@@ -190,7 +202,10 @@ export default function Navbar() {
                 )}
               </li>
             </ul>
-            <Button />
+            )}
+            {session
+              ? <button type="button" onClick={() => navigate(accountHref)}>Mon espace</button>
+              : <Button />}
           </div>
 
           <button
@@ -218,24 +233,33 @@ export default function Navbar() {
           </button>
         </div>
         <nav className="mobile-panel-links">
-          <Link to="/en-primaire" onClick={closeMobileMenu}>Cours en primaire</Link>
-          <Link to="/au-college" onClick={closeMobileMenu}>Cours au college</Link>
-          <Link to="/au-lycee" onClick={closeMobileMenu}>Cours au lycee</Link>
-          <Link to="/dans-superieur" onClick={closeMobileMenu}>Cours dans le superieur</Link>
-          <Link to="/pour-adultes" onClick={closeMobileMenu}>Pour adultes</Link>
-          <Link to={accountHref} onClick={closeMobileMenu}>{session ? 'Mon espace' : 'Connexion'}</Link>
-          <Link to="/devenir-enseignant" onClick={closeMobileMenu}>Devenir enseignant</Link>
+          {!session && (
+            <>
+              <Link to="/en-primaire" onClick={closeMobileMenu}>Cours en primaire</Link>
+              <Link to="/au-college" onClick={closeMobileMenu}>Cours au college</Link>
+              <Link to="/au-lycee" onClick={closeMobileMenu}>Cours au lycee</Link>
+              <Link to="/dans-superieur" onClick={closeMobileMenu}>Cours dans le superieur</Link>
+              <Link to="/pour-adultes" onClick={closeMobileMenu}>Pour adultes</Link>
+            </>
+          )}
+          <Link to={accountHref} onClick={closeMobileMenu} className={session ? 'mobile-user' : undefined}>
+            {session && <EleveAvatar avatar={avatarCompte(session.user)} graine={graineCompte(session.user)} texte={initialesDe(nom)} size={28} />}
+            {session ? nom : 'Connexion'}
+          </Link>
+          {!session && <Link to="/devenir-enseignant" onClick={closeMobileMenu}>Devenir enseignant</Link>}
         </nav>
-        <button
-          className="btn-tarif mobile-tarif-btn"
-          type="button"
-          onClick={() => {
-            closeMobileMenu()
-            navigate('/demande')
-          }}
-        >
-          VOIR MON TARIF
-        </button>
+        {!session && (
+          <button
+            className="btn-tarif mobile-tarif-btn"
+            type="button"
+            onClick={() => {
+              closeMobileMenu()
+              navigate('/demande')
+            }}
+          >
+            VOIR MON TARIF
+          </button>
+        )}
       </aside>
     </header>
   )
