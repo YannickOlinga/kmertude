@@ -137,7 +137,7 @@ export default function AdminBeneficiaires() {
                         {actives.map((m) => (
                           <span key={`m${m.id}`} className="ad-suivi">
                             <span className="ks-bd ok">{m.matiere}</span>
-                            <LienEnseignant id={m.enseignant_id} avatar={false} />
+                            <LienEnseignant id={m.enseignant_id} />
                           </span>
                         ))}
                         {enCours.map((d) => <Link key={`d${d.id}`} to={`/admin/demandes?id=${d.id}`} className="ks-bd wn">{d.matiere} · à pourvoir</Link>)}

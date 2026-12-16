@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Bd, Field, Loadable, Modal, Msg } from '../ui'
 import AccountEditor from './AccountEditor'
+import { EleveAvatar } from '../EleveAvatar'
+import { avatarCompte, graineCompte, initialesDe } from '../../lib/avatarEleve'
 import { Icon } from '../icons'
 import {
   DOCS_OBLIGATOIRES, DOCUMENT_LABEL, MISSION_STATUS, slotDocument, dateFr, downloadDocument, fcfa, getCoordonneesEnseignant, listDocumentsEnseignant, listMissionsAdmin,
@@ -60,6 +62,7 @@ export default function DossierReview({ ens, onClose, onDone }: { ens: Enseignan
   return (
     <Modal wide title={ens.user.full_name} onClose={onClose}>
       <div className="ad-detail-sum">
+        <EleveAvatar avatar={avatarCompte(ens.user)} graine={graineCompte(ens.user)} texte={initialesDe(ens.user.full_name)} size={36} />
         <Bd s={ENS_STATUT[s]} />
         {!ens.user.is_active && <Bd s={{ label: 'Compte désactivé', tone: 'er' }} />}
         <span>★ {ens.note_sur_5.toFixed(1)} ({ens.nombre_avis} avis)</span>

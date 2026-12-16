@@ -3,6 +3,8 @@ import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import { Icon, type IconName } from '../icons'
 import { Bd, Field, Loadable, Msg, Seg } from '../ui'
+import { EleveAvatar } from '../EleveAvatar'
+import { avatarCompte, graineCompte, initialesDe } from '../../lib/avatarEleve'
 import {
   BORDEREAU_STATUT, FACTURE_STATUT, confirmerVersement, dateFr, emettreFacture, fcfa, genererBordereau, genererFacturesMensuelles,
   getCoordonneesEnseignant, getFamille, listBordereauxAdmin, listEnseignants, listFacturesAdmin, rapprochementManuel, validerBordereau,
@@ -134,6 +136,10 @@ function Bordereaux() {
     try { await action(); setMsg({ ok }); await data.reload() } catch (x) { setMsg({ error: errorMessage(x) }) } finally { setBusy(false) }
   }
   const nom = (id: number) => data.data?.profs.find((p) => p.id === id)?.user.full_name ?? `Enseignant #${id}`
+  const pastille = (id: number) => {
+    const u = data.data?.profs.find((p) => p.id === id)?.user
+    return <EleveAvatar avatar={u ? avatarCompte(u) : null} graine={u ? graineCompte(u) : `e${id}`} texte={initialesDe(nom(id))} size={36} />
+  }
   const list = [...(data.data?.bordereaux ?? [])].sort((a, b) => Number(a.statut === 'paye') - Number(b.statut === 'paye') || b.periode_debut.localeCompare(a.periode_debut))
 
   return (
@@ -147,6 +153,7 @@ function Bordereaux() {
             return (
               <article key={b.id} className={`ad-bord ${b.statut}`}>
                 <div className="ad-bord-main">
+                  {pastille(b.enseignant_id)}
                   <span className="ad-bord-id">
                     <b>{nom(b.enseignant_id)}</b>
                     <small>{dateFr(b.periode_debut)} → {dateFr(b.periode_fin)} · {b.lignes.length} séance{b.lignes.length > 1 ? 's' : ''}</small>

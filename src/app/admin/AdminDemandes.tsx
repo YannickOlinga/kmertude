@@ -151,7 +151,12 @@ function Propositions({ demande, onChange }: { demande: DemandeAdmin; onChange: 
   }
 
   const byProf = new Map((sent.data ?? []).filter(Boolean).map((p) => [p!.enseignant_id, p!]))
-  const name = (id: number) => profs.data?.valides.find((e) => e.id === id)?.user.full_name ?? `Enseignant #${id}`
+  const prof = (id: number) => profs.data?.valides.find((e) => e.id === id)
+  const name = (id: number) => prof(id)?.user.full_name ?? `Enseignant #${id}`
+  const pastille = (id: number) => {
+    const u = prof(id)?.user
+    return <EleveAvatar avatar={u ? avatarCompte(u) : null} graine={u ? graineCompte(u) : `e${id}`} texte={initialesDe(name(id))} size={32} />
+  }
 
   const envoyees = (sent.data ?? []).filter(Boolean)
   return (
@@ -180,7 +185,7 @@ function Propositions({ demande, onChange }: { demande: DemandeAdmin; onChange: 
           <h3>Propositions envoyées</h3>
           {envoyees.map((p) => (
             <div key={p!.id} className="ad-sent-row">
-              <EleveAvatar avatar={null} graine={name(p!.enseignant_id)} texte={initialesDe(name(p!.enseignant_id))} size={32} />
+              {pastille(p!.enseignant_id)}
               <span><b><Link to={`/admin/enseignants/${p!.enseignant_id}`} className="ad-tlink">{name(p!.enseignant_id)}</Link></b><small>{fcfa(p!.tarif_horaire_propose)}/h{p!.statut === 'en_attente' ? delai(p!.date_expiration) : ''}{p!.statut === 'refusee' && p!.motif_refus ? ` · motif : ${p!.motif_refus}` : ''}</small></span>
               <Bd s={p!.statut === 'option_posee' ? { label: 'Accord du prof', tone: 'ok' } : PROPOSITION_STATUT[p!.statut]} />
               {p!.statut === 'option_posee' && <button type="button" className="ks-btn sm ok" onClick={() => affecter(p!.id)}>Confirmer l’affectation</button>}

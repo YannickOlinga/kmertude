@@ -6,7 +6,7 @@ import SeanceSheet from '../SeanceSheet'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
-import { graineDe } from '../../lib/avatarEleve'
+import { avatarCompte, graineCompte, graineDe, initialesDe } from '../../lib/avatarEleve'
 import { Bd, Field, Loadable, Msg, type Status } from '../ui'
 import {
   MISSION_STATUS, MODALITE_LABEL, SEANCE_STATUT, createCourse, dateFr, declarerSeance, fcfa, getDemande, getFamille, listCourses, listMissions,
@@ -205,7 +205,7 @@ function Contact({ mission }: { mission: Mission }) {
     <div className="es-contact">
       {f && (
         <div>
-          <span className="es-contact-ico"><Icon name="phone" size={18} /></span>
+          <EleveAvatar avatar={avatarCompte(f.user)} graine={graineCompte(f.user)} texte={initialesDe(f.user.full_name)} size={40} />
           <span>
             <small>Famille</small>
             <b>{f.user.full_name}</b>

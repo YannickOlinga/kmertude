@@ -2,12 +2,14 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEven
 import { useSearchParams } from 'react-router-dom'
 import AppShell from './AppShell'
 import { Icon } from './icons'
+import { EleveAvatar } from './EleveAvatar'
 import { Loadable } from './ui'
 import {
   getFamille, getPresentationEnseignant, listConversations, listEnseignants, listMessages, listMissions, listMissionsAdmin,
   sendMessage, type Conversation, type Message, type Mission,
 } from '../lib/backend'
 import { useSession, type UserType } from '../lib/session'
+import { graineCompte, initialesDe } from '../lib/avatarEleve'
 import { NOTIF_EVENT, type AppNotification } from '../lib/notifications'
 import { errorMessage, useApi } from '../lib/useApi'
 import './messages.css'
@@ -15,8 +17,28 @@ import './messages.css'
 const MAX = 3000
 const POLL_MS = 8000
 
-// Fil enrichi pour l'affichage : interlocuteur, élève, matière
-type Thread = Conversation & { title: string; subtitle: string; initial: string }
+// Personne affichée : nom + photo / avatar illustré (null → initiales sur couleur)
+type Personne = { nom: string; avatar: string | null; graine: string }
+// Fil enrichi pour l'affichage : interlocuteur(s), élève, matière
+type Thread = Conversation & { title: string; subtitle: string; famille: Personne; prof: Personne }
+
+// Pastille d'une personne, ou de l'équipe Kmertude
+function Pastille({ p, size = 40, className = '' }: { p: Personne | 'equipe'; size?: number; className?: string }) {
+  if (p === 'equipe') return <span className={`ms-av ms-av-team ${className}`} style={{ width: size, height: size, fontSize: Math.round(size * 0.4) }} aria-hidden="true">K</span>
+  return <EleveAvatar avatar={p.avatar} graine={p.graine} texte={initialesDe(p.nom)} size={size} className={`ms-av-img ${className}`} />
+}
+// En-tête et liste : l'interlocuteur ; pour l'admin, la famille avec l'enseignant en médaillon
+function ThreadAvatar({ t, role, size = 40 }: { t: Thread; role: UserType; size?: number }) {
+  if (role === 'administrateur') {
+    return (
+      <span className="ms-duo" style={{ width: size, height: size }}>
+        <Pastille p={t.famille} size={size} />
+        <Pastille p={t.prof} size={Math.round(size * 0.55)} className="ms-duo-sub" />
+      </span>
+    )
+  }
+  return <Pastille p={role === 'famille' ? t.prof : t.famille} size={size} />
+}
 
 const heure = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 function jourLabel(iso: string) {
@@ -45,16 +67,22 @@ async function loadThreads(role: UserType): Promise<Thread[]> {
     (role === 'administrateur' ? listMissionsAdmin() : listMissions()).catch(() => [] as Mission[]),
   ])
   const byMission = new Map(missions.map((m) => [m.id, m]))
-  const names = new Map<string, string>()
+  const people = new Map<string, Personne>()
 
   if (role === 'famille') {
     const ids = [...new Set(convs.map((c) => c.enseignant_id))]
-    await Promise.all(ids.map(async (id) => names.set(`e${id}`, (await getPresentationEnseignant(id).catch(() => null))?.prenom ?? 'Votre enseignant')))
+    await Promise.all(ids.map(async (id) => {
+      const p = await getPresentationEnseignant(id).catch(() => null)
+      people.set(`e${id}`, { nom: p?.prenom ?? 'Votre enseignant', avatar: p?.avatar ?? null, graine: `e${id}` })
+    }))
   } else {
     const ids = [...new Set(convs.map((c) => c.famille_id))]
-    await Promise.all(ids.map(async (id) => names.set(`f${id}`, (await getFamille(id).catch(() => null))?.user.full_name ?? 'Famille')))
+    await Promise.all(ids.map(async (id) => {
+      const f = await getFamille(id).catch(() => null)
+      people.set(`f${id}`, { nom: f?.user.full_name ?? 'Famille', avatar: f?.user.avatar ?? null, graine: f ? graineCompte(f.user) : `f${id}` })
+    }))
     if (role === 'administrateur') {
-      for (const e of await listEnseignants().catch(() => [])) names.set(`e${e.id}`, e.user.full_name)
+      for (const e of await listEnseignants().catch(() => [])) people.set(`e${e.id}`, { nom: e.user.full_name, avatar: e.user.avatar ?? null, graine: graineCompte(e.user) })
     }
   }
 
@@ -62,10 +90,10 @@ async function loadThreads(role: UserType): Promise<Thread[]> {
     const m = byMission.get(c.mission_id)
     const eleve = m?.beneficiaire?.prenom
     const cours = [m?.matiere, eleve].filter(Boolean).join(' · ') || `Mission #${c.mission_id}`
-    const prof = names.get(`e${c.enseignant_id}`) ?? 'Enseignant'
-    const fam = names.get(`f${c.famille_id}`) ?? 'Famille'
-    const title = role === 'famille' ? prof : role === 'enseignant' ? fam : `${fam} ↔ ${prof}`
-    return { ...c, title, subtitle: cours, initial: (title[0] ?? '?').toUpperCase() }
+    const prof = people.get(`e${c.enseignant_id}`) ?? { nom: 'Enseignant', avatar: null, graine: `e${c.enseignant_id}` }
+    const famille = people.get(`f${c.famille_id}`) ?? { nom: 'Famille', avatar: null, graine: `f${c.famille_id}` }
+    const title = role === 'famille' ? prof.nom : role === 'enseignant' ? famille.nom : `${famille.nom} ↔ ${prof.nom}`
+    return { ...c, title, subtitle: cours, famille, prof }
   }).sort((a, b) => (b.dernier_message_at ?? b.created_at).localeCompare(a.dernier_message_at ?? a.created_at))
 }
 
@@ -148,7 +176,7 @@ function ThreadView({ thread, me, role, onBack, onActivity }: {
     <section className="ms-thread" aria-label={`Conversation avec ${thread.title}`}>
       <header className="ms-thread-head">
         <button type="button" className="ms-back" onClick={onBack} aria-label="Retour aux conversations"><Icon name="back" /></button>
-        <span className="ms-av" aria-hidden="true">{thread.initial}</span>
+        <ThreadAvatar t={thread} role={role} size={40} />
         <span className="ms-thread-id">
           <b>{thread.title}</b>
           <small>{thread.subtitle}</small>
@@ -170,8 +198,10 @@ function ThreadView({ thread, me, role, onBack, onActivity }: {
               {g.items.map((m) => {
                 const mine = m.sender_user_id === me
                 const staff = m.sender_role === 'administrateur' && !mine
+                const auteur = staff ? 'equipe' as const : m.sender_role === 'enseignant' ? thread.prof : thread.famille
                 return (
-                  <div key={m.id} className={`ms-msg ${mine ? 'mine' : ''} ${staff ? 'staff' : ''} ${m.first ? 'first' : ''} ${m.last ? 'last' : ''}`}>
+                  <div key={m.id} className={`ms-msg ${mine ? 'mine' : 'theirs'} ${staff ? 'staff' : ''} ${m.first ? 'first' : ''} ${m.last ? 'last' : ''}`}>
+                    {!mine && (m.last ? <Pastille p={auteur} size={28} className="ms-msg-av" /> : <span className="ms-msg-av" aria-hidden="true" />)}
                     {m.first && !mine && (role === 'administrateur' || staff) && <span className="ms-author">{ROLE_LABEL[m.sender_role] ?? m.sender_role}</span>}
                     <p>{m.contenu}</p>
                     {m.last && (
@@ -267,7 +297,7 @@ export default function MessagesPage() {
               {shown.map((t) => (
                 <li key={t.id}>
                   <button type="button" className={`ms-item ${t.id === current?.id ? 'on' : ''} ${t.unread_count > 0 ? 'unread' : ''}`} onClick={() => open(t)}>
-                    <span className="ms-av" aria-hidden="true">{t.initial}</span>
+                    <ThreadAvatar t={t} role={role} size={44} />
                     <span className="ms-item-txt">
                       <span className="ms-item-top"><b>{t.title}</b><time>{quand(t.dernier_message_at ?? t.created_at)}</time></span>
                       <span className="ms-item-bot">

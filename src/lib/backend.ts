@@ -610,7 +610,9 @@ export const confirmerVersement = (id: number, reference_transaction_transfert: 
   send<Bordereau>('POST', `/remunerations/bordereaux/${id}/confirmer-versement`, { reference_transaction_transfert })
 
 // Présentation commerciale de l'enseignant pour la famille (prénom, bio, note…)
-export type PresentationEnseignant = { id: number; prenom: string; bio: string | null; specialites: string | null; experience_annees: number; note_sur_5: number; nombre_avis: number }
+export type PresentationEnseignant = { id: number; prenom: string; bio: string | null; specialites: string | null; experience_annees: number; note_sur_5: number; nombre_avis: number
+  // Photo ou avatar illustré du compte ; absent tant que l'API ne l'expose pas
+  avatar?: string | null }
 export const getPresentationEnseignant = (id: number) => get<PresentationEnseignant>(`/users/enseignants/${id}/presentation-famille`)
 
 // Heures restantes avant une échéance (ex. validation 72 h)

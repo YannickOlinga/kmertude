@@ -6,6 +6,8 @@ import ContestResume from '../ContestResume'
 import SeanceSheet from '../SeanceSheet'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
+import { EleveAvatar } from '../EleveAvatar'
+import { initialesDe } from '../../lib/avatarEleve'
 import { Bd, Field, Loadable, Modal, Msg, type Status } from '../ui'
 import {
   MISSION_STATUS, SEANCE_STATUT, confirmerSeance, contesterSeance, dateFr, fcfa, getPresentationEnseignant, heuresRestantes,
@@ -98,7 +100,7 @@ export default function ClientMissions() {
             <section key={m.id} className="cm-mission">
               <div className="ks-card cm-head">
                 <div className="cm-id">
-                  <span className="cm-av">{(prof?.prenom?.[0] ?? '?').toUpperCase()}</span>
+                  <EleveAvatar avatar={prof?.avatar} graine={`e${m.enseignant_id}`} texte={initialesDe(prof?.prenom ?? '?')} size={44} />
                   <div>
                     <b>{prof?.prenom ?? 'Votre enseignant'}</b>
                     <span className="ks-mu ks-sm">{m.matiere} · {[m.niveau ?? m.beneficiaire?.classe_niveau, eleve].filter(Boolean).join(' · ')}</span>

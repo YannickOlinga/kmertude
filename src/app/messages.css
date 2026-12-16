@@ -71,6 +71,13 @@
   font-weight: 600;
 }
 
+/* Photo / avatar illustré à la place de l'initiale */
+.ms-av-img { flex: none; }
+.ms-av-team { background: var(--ks-pk, #e91e63); }
+.ms-duo { position: relative; flex: none; display: inline-block; }
+.ms-duo > .ms-av-img:first-child { width: 100% !important; height: 100% !important; }
+.ms-duo .ms-duo-sub { position: absolute; right: -4px; bottom: -4px; box-shadow: 0 0 0 2px var(--ks-card); }
+
 /* ---------- Conversation ---------- */
 .ms-thread { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .ms-thread-head { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--ks-ln); }
@@ -117,6 +124,11 @@
 .ms-msg.staff p { border-style: dashed; }
 .ms-msg small { margin: 3px 4px 0; font-size: 11px; color: var(--ks-mu); }
 .ms-author { margin: 0 0 3px 4px; font-size: 12px; font-weight: 600; color: var(--ks-mu); }
+/* Messages reçus : pastille de l'auteur à gauche, sous le dernier message d'une série */
+.ms-msg.theirs { grid-template-columns: 28px minmax(0, auto); column-gap: 8px; justify-content: start; }
+.ms-msg.theirs > :not(.ms-msg-av) { grid-column: 2; }
+.ms-msg-av { grid-column: 1; grid-row: 1 / span 3; align-self: end; width: 28px; }
+.ms-msg.last .ms-msg-av { margin-bottom: 17px; }
 
 .ms-empty { display: grid; place-items: center; gap: 6px; height: 100%; min-height: 220px; padding: 24px; text-align: center; }
 .ms-empty > span { font-size: 34px; }

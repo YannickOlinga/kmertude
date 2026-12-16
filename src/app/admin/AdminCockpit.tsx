@@ -5,6 +5,8 @@ import PageHero from '../PageHero'
 import { Icon, type IconName } from '../icons'
 import { Loadable } from '../ui'
 import DossierReview from './DossierReview'
+import { EleveAvatar } from '../EleveAvatar'
+import { avatarCompte, graineCompte } from '../../lib/avatarEleve'
 import { fcfa, getSupervision, listCourses, listEnseignants, type Enseignant } from '../../lib/backend'
 import { useApi } from '../../lib/useApi'
 import '../space.css'
@@ -87,7 +89,7 @@ export default function AdminCockpit() {
             {profs.data?.map((e) => (
               <article key={e.id} className="ad-prof">
                 <div className="ad-prof-top">
-                  <span className="ch-av" style={{ background: 'var(--ks-ac)' }}>{initiales(e.user.full_name)}</span>
+                  <EleveAvatar avatar={avatarCompte(e.user)} graine={graineCompte(e.user)} texte={initiales(e.user.full_name)} size={40} />
                   <span className="ad-prof-id">
                     <b>{e.user.full_name}</b>
                     <small>{e.user.phone ?? e.user.email}</small>
