@@ -7,6 +7,7 @@ import { EleveAvatar } from '../EleveAvatar'
 import { avatarCompte, graineCompte, initialesDe } from '../../lib/avatarEleve'
 import { Bd, Loadable, Modal, Msg } from '../ui'
 import DossierReview, { ENS_STATUT } from './DossierReview'
+import { BadgeCertifie } from '../Certifie'
 import { zonesTxt } from './annuaire'
 import {
   PROPOSITION_STATUT, createProposition, fcfa, listDemandesAdmin, listEnseignants, listMissionsAdmin, listPropositionsAdmin, listZones,
@@ -180,10 +181,10 @@ export default function AdminEnseignants() {
                       <td>
                         <Link to={`/admin/enseignants/${e.id}`} className="ad-tcell-id">
                           <EleveAvatar avatar={avatarCompte(e.user)} graine={graineCompte(e.user)} texte={initialesDe(e.user.full_name)} size={32} />
-                          <span><b>{e.user.full_name}</b><small>{e.user.phone ?? e.user.email}</small></span>
+                          <span><b>{e.user.full_name}{e.statut_validation === 'valide' && <BadgeCertifie />}</b><small>{e.user.phone ?? e.user.email}</small></span>
                         </Link>
                       </td>
-                      <td><Bd s={ENS_STATUT[e.statut_validation]} /></td>
+                      <td>{e.statut_validation === 'valide' ? <BadgeCertifie size={20} /> : <Bd s={ENS_STATUT[e.statut_validation]} />}</td>
                       <td className="ad-clip" title={e.specialites ?? ''}>{e.specialites || '—'}</td>
                       <td className="ad-clip" title={zonesTxt(zones.get(e.id) ?? [])}>{zonesTxt(zones.get(e.id) ?? []) || <span className="ks-mu">—</span>}</td>
                       <td className="num">{e.tarif_horaire ? fcfa(e.tarif_horaire) : '—'}</td>
@@ -207,8 +208,8 @@ export default function AdminEnseignants() {
               <article key={e.id} className={`ad-prof ${e.user.is_active === false ? 'off' : ''}`}>
                 <div className="ad-prof-top">
                   <EleveAvatar avatar={avatarCompte(e.user)} graine={graineCompte(e.user)} texte={initialesDe(e.user.full_name)} size={44} />
-                  <span className="ad-prof-id"><b><Link to={`/admin/enseignants/${e.id}`} className="ad-tlink">{e.user.full_name}</Link></b><small>{e.user.phone ?? e.user.email}</small></span>
-                  <Bd s={ENS_STATUT[e.statut_validation]} />
+                  <span className="ad-prof-id"><b><Link to={`/admin/enseignants/${e.id}`} className="ad-tlink">{e.user.full_name}</Link>{e.statut_validation === 'valide' && <BadgeCertifie />}</b><small>{e.user.phone ?? e.user.email}</small></span>
+                  {e.statut_validation !== 'valide' && <Bd s={ENS_STATUT[e.statut_validation]} />}
                 </div>
                 <div className="ch-tags">
                   {(e.specialites ?? '').split(/[,;]/).map((x) => x.trim()).filter(Boolean).slice(0, 3).map((x) => <span key={x}>{x}</span>)}

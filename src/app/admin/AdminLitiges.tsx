@@ -55,12 +55,12 @@ function Arbitrage({ course, mission, onClose, onDone }: { course: Course; missi
         ))}
       </div>
       {decision === 'valider_partiel' && (
-        <Field label="Pourcentage retenu (%)">
+        <Field required label="Pourcentage retenu (%)">
           <input type="number" min={0} max={100} step={1} value={pct} onChange={(e) => setPct(e.target.value)} />
           {montant != null && Number(pct) >= 0 && <small className="ks-mu">Soit {fcfa(Math.round((montant * Number(pct)) / 100))} facturés sur {fcfa(montant)}</small>}
         </Field>
       )}
-      <Field label="Note d’arbitrage (visible par la famille et l’enseignant, min. 5 caractères)">
+      <Field required label="Note d’arbitrage (visible par la famille et l’enseignant, min. 5 caractères)">
         <textarea rows={3} value={resolution} onChange={(e) => setResolution(e.target.value)} placeholder="Ex. Après appel des deux parties, la séance a duré 1 h au lieu de 2 h." />
       </Field>
       <Msg error={err} />

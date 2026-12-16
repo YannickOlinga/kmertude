@@ -394,3 +394,4 @@
 .ks-x.nb-x { width: 28px; height: 28px; margin: -2px -6px -2px 0; }
 :root[data-theme="dark"] .ks.ks-v .ks-x.tr-x { color: var(--ks-mu); }
 :root[data-theme="dark"] .ks.ks-v .ks-x.tr-x:hover { border-color: var(--v-ln2); background: var(--v-bg2); color: var(--v-ink); }
+

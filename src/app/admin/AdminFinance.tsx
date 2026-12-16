@@ -75,7 +75,7 @@ function Rapprochement({ factures, onDone }: { factures: Facture[]; onDone: () =
     <div className="ad-rappro">
       <div>
       <p className="ks-mu ks-sm ad-intro">Saisissez un paiement reçu par SMS : il est réparti automatiquement sur les factures ouvertes du client, de la plus ancienne à la plus récente.</p>
-      <Field label="Client">
+      <Field required label="Client">
         <select value={famille} onChange={(e) => setFamille(e.target.value)}>
           <option value="">{familleIds.length ? 'Choisir…' : 'Aucune facture ouverte'}</option>
           {familleIds.map((id) => <option key={id} value={id}>{noms.data?.get(id) ?? `Famille #${id}`}</option>)}
@@ -84,11 +84,11 @@ function Rapprochement({ factures, onDone }: { factures: Facture[]; onDone: () =
       <div className="ks-f">Opérateur</div>
       <Seg value={op} onChange={setOp} options={[['mtn_momo', 'MTN MoMo'], ['orange_money', 'Orange Money']]} />
       <div className="ks-g2">
-        <Field label="Montant (FCFA)"><input inputMode="numeric" value={montant} onChange={(e) => setMontant(e.target.value)} placeholder="45 000" /></Field>
-        <Field label="Code SMS reçu"><input value={sms} onChange={(e) => setSms(e.target.value)} placeholder="Ex. MP241124.1530.A12345" /></Field>
+        <Field required label="Montant (FCFA)"><input inputMode="numeric" value={montant} onChange={(e) => setMontant(e.target.value)} placeholder="45 000" /></Field>
+        <Field required label="Code SMS reçu"><input value={sms} onChange={(e) => setSms(e.target.value)} placeholder="Ex. MP241124.1530.A12345" /></Field>
       </div>
       <Field label="Numéro payeur (facultatif)"><input type="tel" value={tel} onChange={(e) => setTel(e.target.value)} placeholder="+237 6XX XX XX XX" /></Field>
-      <Field label="Note de rapprochement"><textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex. paiement reçu sur le numéro agence" /></Field>
+      <Field required label="Note de rapprochement"><textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex. paiement reçu sur le numéro agence" /></Field>
       </div>
 
       <aside className="ad-preview">
@@ -186,7 +186,7 @@ function Bordereaux() {
         <div className="ad-gen">
           <h3>Générer un bordereau</h3>
           <p className="ks-mu ks-sm">Seules les séances dont la famille a payé la facture sont incluses.</p>
-          <Field label="Enseignant">
+          <Field required label="Enseignant">
             <select value={prof} onChange={(e) => setProf(e.target.value)}>
               <option value="">Choisir…</option>
               {data.data?.profs.map((p) => <option key={p.id} value={p.id}>{p.user.full_name}</option>)}

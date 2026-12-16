@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { SelectOther } from './ui'
+import { Req, SelectOther } from './ui'
 import { Icon, type IconName } from './icons'
 import { useReferentiels } from './referentiels'
 import { HOME_BY_ROLE, login, registerEnseignant, registerFamille, useSession, type User } from '../lib/session'
@@ -51,10 +51,11 @@ function force(pw: string) {
 const FORCE = ['Trop court', 'Faible', 'Moyen', 'Bon', 'Excellent']
 const slug = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '')
 
-function Champ({ label, err, hint, children, id }: { label: string; err?: string; hint?: ReactNode; children: ReactNode; id: string }) {
+// Tous les champs de connexion et d'inscription sont obligatoires (étoile par défaut)
+function Champ({ label, err, hint, children, id, required = true }: { label: string; err?: string; hint?: ReactNode; children: ReactNode; id: string; required?: boolean }) {
   return (
     <div className={`au-f ${err ? 'has-err' : ''}`}>
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{label}{required && <Req />}</label>
       {children}
       {err ? <p className="au-err" id={`${id}-err`} role="alert">{err}</p> : hint ? <p className="au-hint">{hint}</p> : null}
     </div>
@@ -271,11 +272,11 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                 <fieldset className="au-teacher">
                   <legend>Votre profil enseignant</legend>
                   <div className={`au-sel ${errs.specialites ? 'has-err' : ''}`} id="au-specialites" tabIndex={-1}>
-                    <SelectOther label="Matière principale" options={refs?.systeme_educatif.matieres_courantes ?? []} value={f.specialites} onChange={(v) => set('specialites', v)} />
+                    <SelectOther required label="Matière principale" options={refs?.systeme_educatif.matieres_courantes ?? []} value={f.specialites} onChange={(v) => set('specialites', v)} />
                     {errs.specialites && <p className="au-err" role="alert">{errs.specialites}</p>}
                   </div>
                   <div className={`au-sel ${errs.niveau_etudes ? 'has-err' : ''}`} id="au-niveau_etudes" tabIndex={-1}>
-                    <SelectOther label="Niveau d’études" options={NIVEAUX_ETUDES.filter((n) => !n.startsWith('Autre'))} value={f.niveau_etudes} onChange={(v) => set('niveau_etudes', v)} />
+                    <SelectOther required label="Niveau d’études" options={NIVEAUX_ETUDES.filter((n) => !n.startsWith('Autre'))} value={f.niveau_etudes} onChange={(v) => set('niveau_etudes', v)} />
                     {errs.niveau_etudes && <p className="au-err" role="alert">{errs.niveau_etudes}</p>}
                   </div>
                   <Champ label="Tarif horaire souhaité" id="au-tarif" err={errs.tarif} hint="Indicatif : l’équipe le confirme à chaque mission.">
@@ -289,7 +290,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
               <label className={`au-cgu ${errs.cgu ? 'has-err' : ''}`}>
                 <input type="checkbox" id="au-cgu" checked={cgu} onChange={(e) => { setCgu(e.target.checked); setErrs((x) => ({ ...x, cgu: undefined })) }} />
-                <span>J’accepte les <Link to="/conditions-generales" target="_blank">conditions générales</Link> et la <Link to="/donnees-personnelles" target="_blank">politique de données personnelles</Link>.</span>
+                <span>J’accepte les <Link to="/conditions-generales" target="_blank">conditions générales</Link> et la <Link to="/donnees-personnelles" target="_blank">politique de données personnelles</Link>.<Req /></span>
               </label>
               {errs.cgu && <p className="au-err" role="alert">{errs.cgu}</p>}
 

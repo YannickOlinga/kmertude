@@ -5,7 +5,7 @@ import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
 import { avatarDe, graineDe } from '../../lib/avatarEleve'
-import { Bd, Field, Loadable, Msg, Seg, SelectOther } from '../ui'
+import { Bd, Field, Loadable, Msg, Req, Seg, SelectOther } from '../ui'
 import { AdresseFields } from '../fields'
 import { EMPTY_ADRESSE, useReferentiels, type Adresse } from '../referentiels'
 import {
@@ -20,10 +20,10 @@ import DispoPicker from '../DispoPicker'
 const PROGRESS: DemandeStatut[] = ['soumise', 'en_cours_traitement', 'proposee', 'affectee']
 const PROGRESS_LABEL = ['Envoyée', 'Qualifiée', 'Enseignant proposé', 'Affectée']
 
-function Block({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+function Block({ n, title, children, required }: { n: number; title: string; children: ReactNode; required?: boolean }) {
   return (
     <section className="cd-block">
-      <h2><span>{n}</span>{title}</h2>
+      <h2><span>{n}</span>{title}{required && <Req />}</h2>
       {children}
     </section>
   )
@@ -135,7 +135,7 @@ export default function ClientDemande() {
             </div>
           ) : (
             <form onSubmit={submit} noValidate className={`ks-card cd-form ${blocked ? 'is-blocked' : ''}`}>
-              <Block n={1} title="Pour qui ?">
+              <Block n={1} title="Pour qui ?" required>
                 <div className="cd-who">
                   {benefs.map((b) => (
                     <button key={b.id} type="button" aria-pressed={chosen?.id === b.id}
@@ -151,7 +151,7 @@ export default function ClientDemande() {
               </Block>
 
               <Block n={2} title="Le cours">
-                <SelectOther label="Matière" options={refs?.systeme_educatif.matieres_courantes ?? []} value={matiere} onChange={setMatiere} />
+                <SelectOther required label="Matière" options={refs?.systeme_educatif.matieres_courantes ?? []} value={matiere} onChange={setMatiere} />
                 <div className="ks-f">Modalité</div>
                 <Seg value={modalite} onChange={setModalite} options={[['presentiel', 'À domicile'], ['en_ligne', 'En ligne'], ['hybride', 'Hybride']]} />
                 <div className="ks-f">Heures par semaine</div>
@@ -163,7 +163,7 @@ export default function ClientDemande() {
               </Block>
 
               <Block n={3} title={modalite === 'en_ligne' ? 'Votre localisation' : 'Où se déroulent les cours ?'}>
-                <AdresseFields value={adresse} onChange={setAdresse} />
+                <AdresseFields value={adresse} onChange={setAdresse} requis={['ville', 'quartier']} />
               </Block>
 
               <Block n={4} title="Vos préférences">

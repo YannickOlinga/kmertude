@@ -91,10 +91,10 @@ export function EleveForm({ familleId, edit, self, onDone, onCancel }: { famille
       <form onSubmit={submit} noValidate>
         <AvatarPicker value={avatar} onChange={setAvatar} prenom={f.prenom || (self ? '?' : '')} graine={graineDe(f) || 'nouveau'} />
         <div className="ks-g2">
-          <Field label={`Prénom${self ? ' (facultatif)' : ''}`}><input value={f.prenom} onChange={(e) => set('prenom', e.target.value)} /></Field>
-          <Field label={`Nom${self ? ' (facultatif)' : ''}`}><input value={f.nom} onChange={(e) => set('nom', e.target.value)} /></Field>
+          <Field required={!self} label={`Prénom${self ? ' (facultatif)' : ''}`}><input value={f.prenom} onChange={(e) => set('prenom', e.target.value)} /></Field>
+          <Field required={!self} label={`Nom${self ? ' (facultatif)' : ''}`}><input value={f.nom} onChange={(e) => set('nom', e.target.value)} /></Field>
         </div>
-        <SelectOther label="Niveau" options={[...(refs?.systeme_educatif.toutes_les_classes ?? []), 'Adulte']} value={f.classe_niveau} onChange={(v) => set('classe_niveau', v)} />
+        <SelectOther required label="Niveau" options={[...(refs?.systeme_educatif.toutes_les_classes ?? []), 'Adulte']} value={f.classe_niveau} onChange={(v) => set('classe_niveau', v)} />
         <SelectOther label="Série (facultatif)" options={refs?.systeme_educatif.series_secondaire ?? []} value={f.serie} onChange={(v) => set('serie', v)} placeholder="Aucune" />
         <Field label="Établissement"><input value={f.etablissement_scolaire} onChange={(e) => set('etablissement_scolaire', e.target.value)} /></Field>
         <Field label="Besoins spécifiques (visibles par l’enseignant)"><textarea rows={2} value={f.besoins_specifiques} onChange={(e) => set('besoins_specifiques', e.target.value)} /></Field>
@@ -192,17 +192,17 @@ function DemandeForm({ familleId, eleves, onDone, onCancel }: { familleId: numbe
       ) : (
         <form onSubmit={submit} noValidate>
           <div className="ks-g2">
-            <Field label="Élève">
+            <Field required label="Élève">
               <select value={benef} onChange={(e) => { const id = Number(e.target.value); setBenef(id); setNiveau(actifs.find((b) => b.id === id)?.classe_niveau ?? '') }}>
                 {actifs.map((b) => <option key={b.id} value={b.id}>{b.nom_complet} · {b.classe_niveau}</option>)}
               </select>
             </Field>
-            <SelectOther label="Niveau" options={refs?.systeme_educatif.toutes_les_classes ?? []} value={niveau} onChange={setNiveau} />
+            <SelectOther required label="Niveau" options={refs?.systeme_educatif.toutes_les_classes ?? []} value={niveau} onChange={setNiveau} />
           </div>
-          <SelectOther label="Matière" options={refs?.systeme_educatif.matieres_courantes ?? []} value={matiere} onChange={setMatiere} />
+          <SelectOther required label="Matière" options={refs?.systeme_educatif.matieres_courantes ?? []} value={matiere} onChange={setMatiere} />
           <div className="ks-f">Modalité</div>
           <Seg value={modalite} onChange={setModalite} options={[['presentiel', 'À domicile'], ['en_ligne', 'En ligne'], ['hybride', 'Hybride']]} />
-          <div className="ks-g2 cf2-adresse"><AdresseFields value={adresse} onChange={setAdresse} /></div>
+          <div className="ks-g2 cf2-adresse"><AdresseFields value={adresse} onChange={setAdresse} requis={['ville', 'quartier']} /></div>
           <div className="ks-g2">
             <Field label="Heures par semaine"><input type="number" min={1} max={40} value={heures} onChange={(e) => setHeures(e.target.value)} /></Field>
             <Field label="Tarif client (FCFA/h, facultatif)"><input inputMode="numeric" value={tarif} onChange={(e) => setTarif(e.target.value)} placeholder="Peut être fixé à la qualification" /></Field>
@@ -423,7 +423,7 @@ function Factures({ familleId, factures, reload }: { familleId: number; factures
               <input inputMode="numeric" value={montant} onChange={(e) => setMontant(e.target.value)} />
             </Field>
           )}
-          <Field label="Motif (visible dans l’historique)"><textarea rows={2} value={motif} onChange={(e) => setMotif(e.target.value)} /></Field>
+          <Field required label="Motif (visible dans l’historique)"><textarea rows={2} value={motif} onChange={(e) => setMotif(e.target.value)} /></Field>
           <Msg error={msg.error} />
           <div className="ks-row">
             <button type="button" className="ks-btn" onClick={() => setAction(null)}>Fermer</button>
@@ -490,11 +490,11 @@ function Paiements({ familleId, user }: { familleId: number; user: User }) {
             <p className="ks-sm ks-mu" style={{ marginTop: 0 }}>Le montant est réparti automatiquement sur les factures les plus anciennes.</p>
             <Seg value={f.op} onChange={(op) => setF({ ...f, op })} options={[['mtn_momo', 'MTN MoMo'], ['orange_money', 'Orange Money']]} />
             <div className="ks-g2">
-              <Field label="Montant reçu (FCFA)"><input inputMode="numeric" value={f.montant} onChange={(e) => setF({ ...f, montant: e.target.value })} /></Field>
-              <Field label="Numéro payeur"><input type="tel" value={f.tel} onChange={(e) => setF({ ...f, tel: e.target.value })} placeholder="+237 6XX XX XX XX" /></Field>
+              <Field required label="Montant reçu (FCFA)"><input inputMode="numeric" value={f.montant} onChange={(e) => setF({ ...f, montant: e.target.value })} /></Field>
+              <Field label="Numéro payeur (facultatif)"><input type="tel" value={f.tel} onChange={(e) => setF({ ...f, tel: e.target.value })} placeholder="+237 6XX XX XX XX" /></Field>
             </div>
-            <Field label="Référence du SMS reçu"><input value={f.ref} onChange={(e) => setF({ ...f, ref: e.target.value })} placeholder="Ex. MP2611.1234.A56789" /></Field>
-            <Field label="Note de rapprochement"><textarea rows={2} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Field>
+            <Field required label="Référence du SMS reçu"><input value={f.ref} onChange={(e) => setF({ ...f, ref: e.target.value })} placeholder="Ex. MP2611.1234.A56789" /></Field>
+            <Field required label="Note de rapprochement"><textarea rows={2} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Field>
             <Msg error={msg.error} />
             <div className="ks-row">
               <button type="button" className="ks-btn" onClick={() => setOpen(false)}>Annuler</button>

@@ -1,0 +1,236 @@
+/* =====================================================================
+   Direction artistique « Acadomia » appliquée aux espaces connectés,
+   par-dessus le thème épuré (theme-v.css) : on garde la structure sobre
+   (bordures fines, pas d'ombre, beaucoup d'air) et on change la matière :
+   - fond crème chaud, cartes blanches très arrondies (20 px) ;
+   - titres de page en capitales condensées (Anton) soulignés d'un trait jaune ;
+   - texte en Montserrat, encre quasi noire ;
+   - boutons en pilule, noirs pour l'action principale ;
+   - accents vifs (jaune, bleu ciel, vert, corail) réservés aux repères :
+     onglet actif, compteurs, états. Jamais d'aplat coloré sur de grandes surfaces.
+   Charger APRÈS theme-v.css et dark.css.
+   ===================================================================== */
+
+.ks.ks-v {
+  --a-yellow: #f7e233;
+  --a-yellow-l: #fcf3a6;
+  --a-sky: #57c2dc;
+  --a-sky-l: #e3f4f9;
+  --a-sky-t: #0b6f8c;
+  --a-green: #7dd658;
+  --a-green-l: #e8f7e0;
+  --a-green-t: #2f6b17;
+  --a-coral: #ff7f7c;
+  --a-coral-l: #ffe7e6;
+  --a-coral-t: #b3263e;
+  --a-orange: #ffb263;
+  --a-orange-l: #fff0dd;
+  --a-orange-t: #8a4b00;
+  --a-radius: 20px;
+  /* L'ancien violet de marque devient l'encre : les composants qui le lisent passent au noir */
+  --km-violet: var(--v-ink);
+  --km-violet-dark: var(--v-ink2);
+  --km-violet-light: var(--a-yellow-l);
+  --a-radius-sm: 12px;
+  font-family: 'Montserrat', 'Geist', system-ui, -apple-system, sans-serif;
+  font-feature-settings: normal;
+  letter-spacing: 0;
+}
+
+/* Jetons clairs : crème, encre noire, lignes chaudes */
+:root:not([data-theme="dark"]) .ks.ks-v {
+  --v-bg: #fdf7f1;
+  --v-bg2: #f6ece0;
+  --v-card: #fff;
+  --v-ink: #111;
+  --v-ink2: #313132;
+  --v-mu: #857b70;
+  --v-ln: #efe4d7;
+  --v-ln2: #dccbb8;
+  --v-blue: var(--a-sky-t);
+  --v-green: var(--a-green);
+  --v-greent: var(--a-green-t);
+  --v-greenb: var(--a-green-l);
+  --v-amber: var(--a-orange);
+  --v-ambert: var(--a-orange-t);
+  --v-amberb: var(--a-orange-l);
+  --v-red: #e64461;
+  --v-redt: var(--a-coral-t);
+  --v-redb: var(--a-coral-l);
+  --ks-mu: #6f665c;
+  background: var(--v-bg);
+}
+:root:not([data-theme="dark"]) .ks.ks-v .ks-top { background: rgba(253, 247, 241, .88); }
+@media (max-width: 768px) {
+  :root:not([data-theme="dark"]) .ks.ks-v .ks-bottom { background: rgba(253, 247, 241, .94); }
+}
+:root:not([data-theme="dark"]) .ks.ks-v.ks-admin,
+:root:not([data-theme="dark"]) .ks.ks-v .ks-side { background: var(--v-bg); }
+.ks.ks-v ::selection { background: var(--a-yellow); color: #111; }
+
+/* ---------- Titres ---------- */
+.ks.ks-v .ch-hero h1 {
+  font-family: 'Anton', 'Montserrat', sans-serif;
+  font-weight: 400;
+  letter-spacing: .01em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.ks.ks-v .ch-hero h1 {
+  font-size: clamp(30px, 4.6vw, 44px) !important;
+  margin: 8px 0 10px !important;
+}
+/* Le trait jaune sous le titre, signature de la marque */
+.ks.ks-v .ch-hero h1::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 6px;
+  margin-top: 12px;
+  border-radius: 99px;
+  background: var(--a-yellow);
+}
+.ks.ks-v .ch-hero { border-bottom-color: var(--v-ln); }
+.ks.ks-v .ch-hero p { color: var(--ks-mu); font-size: 15px; }
+.ks.ks-v .ch-eyebrow {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--v-ink2);
+}
+.ks.ks-v h2 { font-size: 17px; font-weight: 700; letter-spacing: 0; }
+.ks.ks-v h3 { font-weight: 700; }
+
+/* ---------- Navigation ---------- */
+.ks.ks-v .ks-tabs a { font-weight: 500; }
+.ks.ks-v .ks-tabs a.active { font-weight: 700; }
+.ks.ks-v .ks-tabs a.active::after { left: 12px; right: 12px; height: 4px; border-radius: 4px 4px 0 0; background: var(--a-yellow); }
+.ks.ks-v .ks-tabs a:hover::before { border-radius: 99px; }
+.ks.ks-v .ks-tabs a.active .ks-nav-badge,
+.ks.ks-v .ks-nav-badge,
+.ks.ks-v .ks-side .ks-nav-badge { background: var(--a-yellow); color: #111; font-weight: 700; }
+
+/* Barre latérale admin : pilules, actif sur fond jaune */
+.ks.ks-v .ks-side a:not(.ks-brand) { border-radius: 99px; padding: 9px 14px; font-weight: 500; }
+.ks.ks-v .ks-side a.active { background: var(--a-yellow) !important; color: #111 !important; font-weight: 700; }
+.ks.ks-v .ks-side a.active .ks-ico { color: #111; }
+.ks.ks-v .ks-side-tag { font-family: 'Montserrat', sans-serif; font-weight: 700; letter-spacing: .12em; }
+@media (max-width: 768px) {
+  .ks.ks-v .ks-bottom a.active { color: var(--v-ink); font-weight: 700; }
+  .ks.ks-v .ks-bottom a.active .ks-ico { color: #111; background: var(--a-yellow); border-radius: 99px; padding: 2px 10px; width: auto; box-sizing: content-box; }
+}
+
+/* ---------- Surfaces ---------- */
+.ks.ks-v .ks-card { border-radius: var(--a-radius); padding: 22px 26px; }
+.ks.ks-v .ch-stats { border-radius: var(--a-radius); }
+.ks.ks-v .ks-modal, .ks.ks-v .ks-modal-box, .ks.ks-v .nb-panel { border-radius: var(--a-radius); }
+
+/* ---------- Boutons : pilules ---------- */
+.ks.ks-v .ks-btn {
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+.ks.ks-v .ks-btn.sm { height: 32px; padding: 0 14px; }
+.ks.ks-v .ks-btn.p,
+.ks.ks-v .ks-btn.ch-hero-cta,
+.ks.ks-v .ks-btn.dk { background: var(--v-ink); border-color: var(--v-ink); color: var(--v-card); }
+.ks.ks-v .ks-btn.p:hover:not(:disabled),
+.ks.ks-v .ks-btn.ch-hero-cta:hover:not(:disabled),
+.ks.ks-v .ks-btn.dk:hover:not(:disabled) { background: var(--a-yellow); border-color: var(--a-yellow); color: #111; }
+.ks.ks-v .ks-btn.ok { background: var(--a-green); border-color: var(--a-green); color: #111; }
+.ks.ks-v .ks-btn.ok:hover:not(:disabled) { background: #6cc847; border-color: #6cc847; }
+.ks.ks-v .ks-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--a-sky); }
+
+/* Segments (filtres) en pilules */
+.ks.ks-v .ks-seg button:first-child { border-radius: 99px 0 0 99px; }
+.ks.ks-v .ks-seg button:last-child { border-radius: 0 99px 99px 0; }
+
+/* ---------- Champs ---------- */
+.ks.ks-v .ks-f input:not([type=checkbox]):not([type=radio]),
+.ks.ks-v .ks-f select,
+.ks.ks-v .ks-f textarea,
+.ks.ks-v .ks-input { border-radius: var(--a-radius-sm); padding: 10px 14px; background: var(--v-card); }
+.ks.ks-v .ks-f input:focus,
+.ks.ks-v .ks-f select:focus,
+.ks.ks-v .ks-f textarea:focus,
+.ks.ks-v .ks-input:focus { border-color: var(--a-sky); box-shadow: 0 0 0 3px rgba(87, 194, 220, .25); }
+.ks.ks-v .ks-f { color: var(--v-ink2); font-weight: 600; }
+
+/* ---------- États : étiquettes pleines aux couleurs de la marque ----------
+   Forme « ticket » (rayon 8 px), aplat vif + encre noire, icône d'état à gauche.
+   Neutre : contour fin, sans icône. Couleur + icône + libellé : jamais la couleur seule. */
+.ks.ks-v .ks-bd {
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--v-ln2);
+  border-radius: 8px;
+  background: var(--v-card);
+  color: var(--v-ink2);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.ks.ks-v .ks-bd::before { display: none; }
+.ks.ks-v .ks-bd .ks-ico { flex: none; stroke-width: 3; }
+.ks.ks-v .ks-bd.ok { border-color: transparent; background: var(--a-green); color: #10250a; }
+.ks.ks-v .ks-bd.wn { border-color: transparent; background: var(--a-orange); color: #3d2100; }
+.ks.ks-v .ks-bd.er { border-color: transparent; background: var(--a-coral); color: #3d0a12; }
+/* Sombre : aplats atténués, texte clair teinté (contraste ≥ 4,5:1) */
+:root[data-theme="dark"] .ks.ks-v .ks-bd { border-color: var(--v-ln2); background: transparent; color: var(--v-ink2); }
+:root[data-theme="dark"] .ks.ks-v .ks-bd.ok { border-color: transparent; background: rgba(125, 214, 88, .16); color: #a6e88a; }
+:root[data-theme="dark"] .ks.ks-v .ks-bd.wn { border-color: transparent; background: rgba(255, 178, 99, .16); color: #ffc98f; }
+:root[data-theme="dark"] .ks.ks-v .ks-bd.er { border-color: transparent; background: rgba(255, 127, 124, .16); color: #ffa9a7; }
+
+/* Compteurs (notifications, messages non lus) */
+.ks.ks-v .nb-count, .ks.ks-v .nb-dot, .ks.ks-v .ms-badge { background: var(--a-yellow); color: #111; }
+.ks.ks-v .nb-count { border-color: var(--v-card); }
+.ks.ks-v .nb-head-sub .nb-link, .ks.ks-v .nb-head .nb-link { color: var(--v-ink); text-decoration: underline; text-decoration-color: var(--a-yellow); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+
+/* Petits titres d'écran (ex. « Messages ») : Montserrat gras, pas de capitales condensées */
+.ks.ks-v h1:not(.ch-hero h1) { font-family: 'Montserrat', sans-serif; font-weight: 700; letter-spacing: -.01em; }
+.ks.ks-v .ms-av-team { background: var(--a-yellow); color: #111; }
+
+/* Messagerie : bulles arrondies, les miennes en noir, la sélection en jaune pâle */
+.ks.ks-v .ms-msg p { border-radius: 18px; }
+.ks.ks-v .ms-item.on { background: var(--a-yellow-l); }
+:root[data-theme="dark"] .ks.ks-v .ms-item.on { background: rgba(247, 226, 51, .12); }
+
+/* Liens de texte : soulignés jaune au survol */
+.ks.ks-v .cd-cancel:hover, .ks.ks-v .nb-link:hover { text-decoration: underline; text-decoration-color: var(--a-yellow); text-decoration-thickness: 3px; }
+
+/* Mode sombre : on garde les surfaces sombres, seules les touches de couleur changent */
+:root[data-theme="dark"] .ks.ks-v .ks-btn.p,
+:root[data-theme="dark"] .ks.ks-v .ks-btn.ch-hero-cta,
+:root[data-theme="dark"] .ks.ks-v .ks-btn.dk { background: var(--v-ink); border-color: var(--v-ink); color: #0a0a0a; }
+:root[data-theme="dark"] .ks.ks-v .ks-side a.active,
+:root[data-theme="dark"] .ks.ks-v .ks-btn.p:hover:not(:disabled),
+:root[data-theme="dark"] .ks.ks-v .ks-btn.dk:hover:not(:disabled) { background: var(--a-yellow) !important; border-color: var(--a-yellow); color: #111 !important; }
+
+/* Carte élève : « Demander un cours » en pilule noire, jaune au survol */
+.ks.ks-v .ch-ask { border-radius: 99px; padding-left: 20px; background: var(--v-ink); color: var(--v-card); box-shadow: none; }
+.ks.ks-v .ch-ask-txt small { color: inherit; opacity: .72; }
+.ks.ks-v .ch-ask-go { border-radius: 50%; background: var(--a-yellow); color: #111; }
+.ks.ks-v .ch-ask:hover { background: var(--a-yellow); color: #111; box-shadow: none; }
+.ks.ks-v .ch-ask:hover .ch-ask-go { background: #111; color: var(--a-yellow); }
+.ks.ks-v .ch-ask:focus-visible { box-shadow: 0 0 0 2px var(--v-card), 0 0 0 4px var(--a-sky); }
+.ks.ks-v .ch-prog { border-radius: 50%; }
+.ks.ks-v .ch-me-edit, .ks.ks-v .ch-self button, .ks.ks-v .ch-choice-go { color: var(--v-ink); text-decoration-color: var(--a-yellow); text-decoration-thickness: 3px; }
+:root[data-theme="dark"] .ks.ks-v .ch-ask { background: var(--v-ink); color: #0a0a0a; }
+:root[data-theme="dark"] .ks.ks-v .ch-ask:hover { background: var(--a-yellow); color: #111; }
+:root[data-theme="dark"] .ks.ks-v .ch-me-edit { color: var(--v-ink); }
+:root[data-theme="dark"] .ks.ks-v .ms-send { background: var(--a-yellow); color: #111; }
+.ks.ks-v .ms-send:not(:disabled) { background: var(--v-ink); color: var(--v-card); }
+.ks.ks-v .ms-send:hover:not(:disabled) { background: var(--a-yellow); color: #111; }
+
+/* Anneaux de focus : bleu ciel plutôt que violet */
+.ks.ks-v :is(.ks-x, .nb-link, .ch-prog, .dp-del, .ct-more, .theme-toggle):focus-visible { box-shadow: 0 0 0 3px rgba(87, 194, 220, .45); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ks.ks-v .ks-btn { transition: none; }
+}

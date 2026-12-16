@@ -309,12 +309,6 @@
 
 /* ---------- Tableau de bord enseignant (v2) ---------- */
 .eh-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.eh-chip {
-  display: inline-flex; align-items: center; gap: 8px; align-self: center; padding: 6px 12px 6px 10px;
-  border: 1px solid var(--v-ln, #e5e5e5); border-radius: 999px; background: var(--v-card, #fff);
-  font-size: 13px; font-weight: 500; color: var(--v-ink, #171717); white-space: nowrap;
-}
-.eh-chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--v-green, #16a34a); box-shadow: 0 0 0 3px var(--v-greenb, #dcfce7); }
 
 .ks.ks-v .eh-status { margin-bottom: 20px; }
 .eh-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 20px; }

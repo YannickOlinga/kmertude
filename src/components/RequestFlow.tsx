@@ -134,7 +134,7 @@ export default function RequestFlow({ initial, profileChosen = false, onCancel }
               </div>
             </fieldset>
             <label className="rf-question" htmlFor="rf-city">
-              {data.format === 'en-ligne' ? 'Votre ville (facultatif)' : 'Où vont se dérouler les cours ?'}
+              {data.format === 'en-ligne' ? 'Votre ville (facultatif)' : 'Où vont se dérouler les cours ? *'}
             </label>
             <input
               id="rf-city"
@@ -151,7 +151,7 @@ export default function RequestFlow({ initial, profileChosen = false, onCancel }
 
         {step === 2 && (
           <fieldset>
-            <legend>{data.profile === 'adulte' ? 'Quel est votre objectif ?' : 'Quelle classe ?'}</legend>
+            <legend>{data.profile === 'adulte' ? 'Quel est votre objectif ? *' : 'Quelle classe ? *'}</legend>
             {levels.map((g) => (
               <div key={g.group} className="rf-chip-group">
                 {levels.length > 1 && <span className="rf-chip-title">{g.group}</span>}
@@ -166,7 +166,7 @@ export default function RequestFlow({ initial, profileChosen = false, onCancel }
 
         {step === 3 && (
           <fieldset>
-            <legend>Quelle(s) matière(s) ?</legend>
+            <legend>Quelle(s) matière(s) ? *</legend>
             <p className="rf-question">Plusieurs choix possibles.</p>
             <div className="rf-chips">
               {SUBJECTS.map((s) => chip(data.subjects.includes(s), s, () => toggleSubject(s)))}
@@ -183,17 +183,17 @@ export default function RequestFlow({ initial, profileChosen = false, onCancel }
             </div>
             <div className="rf-grid">
               <div>
-                <label className="rf-label" htmlFor="rf-first">Prénom</label>
+                <label className="rf-label" htmlFor="rf-first">Prénom *</label>
                 <input id="rf-first" className="rf-input" value={data.firstName} onChange={(e) => set('firstName', e.target.value)} autoComplete="given-name" />
                 {err('firstName')}
               </div>
               <div>
-                <label className="rf-label" htmlFor="rf-last">Nom</label>
+                <label className="rf-label" htmlFor="rf-last">Nom *</label>
                 <input id="rf-last" className="rf-input" value={data.lastName} onChange={(e) => set('lastName', e.target.value)} autoComplete="family-name" />
                 {err('lastName')}
               </div>
               <div>
-                <label className="rf-label" htmlFor="rf-phone">Téléphone</label>
+                <label className="rf-label" htmlFor="rf-phone">Téléphone *</label>
                 <input id="rf-phone" className="rf-input" type="tel" placeholder="6 90 00 00 00" value={data.phone} onChange={(e) => set('phone', e.target.value)} autoComplete="tel" />
                 {err('phone')}
               </div>
@@ -213,7 +213,7 @@ export default function RequestFlow({ initial, profileChosen = false, onCancel }
               <input type="checkbox" checked={data.consent} onChange={(e) => set('consent', e.target.checked)} />
               <span>
                 J’accepte d’être recontacté(e) par un conseiller Kmertude au sujet de ma demande
-                (<Link to="/donnees-personnelles" target="_blank">données personnelles</Link>).
+                (<Link to="/donnees-personnelles" target="_blank">données personnelles</Link>). *
               </span>
             </label>
             {err('consent')}

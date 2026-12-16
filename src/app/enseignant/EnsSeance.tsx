@@ -7,7 +7,7 @@ import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
 import { avatarCompte, graineCompte, graineDe, initialesDe } from '../../lib/avatarEleve'
-import { Bd, Field, Loadable, Msg, type Status } from '../ui'
+import { Bd, Field, Loadable, Msg, Req, type Status } from '../ui'
 import {
   MISSION_STATUS, MODALITE_LABEL, SEANCE_STATUT, createCourse, dateFr, declarerSeance, fcfa, getDemande, getFamille, listCourses, listMissions,
   type Course, type Mission,
@@ -77,9 +77,9 @@ function Declaration({ course, onDone, onCancel }: { course: Course; onDone: () 
       <button type="button" className="ch-back" onClick={onCancel}>← Retour aux séances</button>
       <h1>Compte rendu de séance</h1>
       <p className="ks-mu ks-sm ch-form-lead">Séance du {dateFr(course.date_heure_debut, true)}. Le parent le lit avant de confirmer la séance.</p>
-      <div className="ks-f">Durée réelle<DureeInput label="Durée réelle" value={f.minutes} onChange={(v) => set('minutes', v)} /></div>
+      <div className="ks-f"><span className="ks-f-lab">Durée réelle<Req /></span><DureeInput label="Durée réelle" value={f.minutes} onChange={(v) => set('minutes', v)} /></div>
       <label className="ks-check"><input type="checkbox" checked={f.absence} onChange={(e) => set('absence', e.target.checked)} />Absence de l’élève</label>
-      <Field label="Notions abordées"><textarea rows={2} value={f.notions} onChange={(e) => set('notions', e.target.value)} placeholder="Min. 3 caractères" /></Field>
+      <Field required={!f.absence} label="Notions abordées"><textarea rows={2} value={f.notions} onChange={(e) => set('notions', e.target.value)} placeholder="Min. 3 caractères" /></Field>
       <div className="ks-f">Niveau d’assimilation</div>
       <Chips options={ASSIMILATION} value={f.assimilation} onChange={(v) => set('assimilation', v)} />
       <div className="ks-f">Attitude / concentration</div>
@@ -165,15 +165,15 @@ function Planifier({ mission, courses, missions, onDone }: { mission: Mission; c
     <form onSubmit={submit} className="ks-card es-plan" noValidate>
       <h2><Icon name="calendar" /> Planifier une séance</h2>
       <div className="ks-g2">
-        <Field label="Date"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
-        <Field label="Heure">
+        <Field required label="Date"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
+        <Field required label="Heure">
           <select value={heure} onChange={(e) => setHeure(e.target.value)}>
             {optionsHeure(heure).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </Field>
       </div>
       <div className="ks-g2">
-        <div className="ks-f">Durée prévue<DureeInput label="Durée prévue" value={minutes} onChange={setMinutes} /></div>
+        <div className="ks-f"><span className="ks-f-lab">Durée prévue<Req /></span><DureeInput label="Durée prévue" value={minutes} onChange={setMinutes} /></div>
         <Field label="Sujet (facultatif)"><input value={sujet} onChange={(e) => setSujet(e.target.value)} placeholder="Ex. équations du 2nd degré" /></Field>
       </div>
       {occupe && (
@@ -314,7 +314,6 @@ export default function EnsSeance() {
 
             {mission.status === 'active' && <Planifier mission={mission} courses={data.data?.courses ?? []} missions={missions} onDone={data.reload} />}
 
-            <h2>Séances</h2>
             <SeancesListe seances={seances} mission={mission} status={status}
               onDeclarer={(c) => { setDeclaring(c); setSent(false) }} onDetail={setDetail} />
             {detail && <SeanceSheet course={detail} mission={mission} role="enseignant" status={status(detail)} onClose={() => setDetail(null)} />}

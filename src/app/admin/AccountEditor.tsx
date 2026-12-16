@@ -36,7 +36,7 @@ export default function AccountEditor({ user, onSaved }: { user: User; onSaved: 
       <div className="ks-g2">
         <Field label="Prénom"><input value={f.first_name} onChange={(e) => set('first_name', e.target.value)} /></Field>
         <Field label="Nom"><input value={f.last_name} onChange={(e) => set('last_name', e.target.value)} /></Field>
-        <Field label="Email"><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} /></Field>
+        <Field required label="Email"><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} /></Field>
         <Field label="Téléphone"><input type="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+237 6XX XX XX XX" /></Field>
       </div>
       <p className="ks-sm ks-mu" style={{ margin: '0 0 10px' }}>

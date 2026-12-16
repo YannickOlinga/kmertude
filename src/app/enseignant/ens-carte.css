@@ -1,0 +1,57 @@
+/* Carte de l'accueil enseignant : propositions (losange orange) et élèves actuels (rond bleu) */
+.ec { position: relative; }
+.ec-map {
+  height: 360px;
+  border: 1px solid var(--v-ln, #eee);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--v-bg2, #f2f2f2);
+  z-index: 0; /* les volets de Leaflet restent sous l'en-tête collant et les menus */
+}
+@media (max-width: 640px) { .ec-map { height: 300px; } }
+.ec-load, .ec-note {
+  position: absolute; left: 12px; bottom: 12px; z-index: 500; margin: 0; padding: 5px 10px;
+  border-radius: 8px; background: var(--v-card, #fff); box-shadow: 0 1px 4px rgba(0, 0, 0, .15);
+  font-size: 12px; color: var(--v-ink2, #444);
+}
+
+/* Fond sobre : couleurs d'OpenStreetMap adoucies ; mode sombre = fond inversé */
+.ec-map .leaflet-tile-pane { filter: grayscale(.8) contrast(.92) brightness(1.04); }
+:root[data-theme="dark"] .ec-map .leaflet-tile-pane { filter: grayscale(.9) invert(1) hue-rotate(180deg) brightness(.85) contrast(.9); }
+
+/* Marqueurs */
+.ec-pin-wrap { background: none; border: 0; }
+.ec-pin { display: block; width: 18px; height: 18px; margin: 2px; box-sizing: border-box; border: 2.5px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .3); transition: transform .15s ease; }
+.ec-pin.eleve { border-radius: 50%; background: #1490b8; }
+.ec-pin.prop { border-radius: 3px; background: #f08a24; transform: rotate(45deg) scale(.9); }
+.leaflet-marker-icon:hover .ec-pin.eleve, .leaflet-marker-icon:focus-visible .ec-pin.eleve { transform: scale(1.2); }
+.leaflet-marker-icon:hover .ec-pin.prop, .leaflet-marker-icon:focus-visible .ec-pin.prop { transform: rotate(45deg) scale(1.1); }
+.leaflet-marker-icon:focus-visible { outline: none; }
+.leaflet-marker-icon:focus-visible .ec-pin { box-shadow: 0 0 0 3px #57c2dc, 0 2px 6px rgba(0, 0, 0, .3); }
+
+/* Légende (dans l'en-tête du panneau) */
+.ec-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--v-ink2, #444); }
+.ec-legend li { display: inline-flex; align-items: center; gap: 7px; }
+.ec-legend .ec-pin { width: 12px; height: 12px; margin: 0; border-width: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
+.ec-legend b { font-weight: 700; color: var(--v-ink, #111); }
+.ec-online { margin: 10px 0 0; font-size: 12.5px; color: var(--ks-mu, #666); }
+
+/* Bulles */
+.ec-pop { display: grid; gap: 3px; min-width: 190px; font-family: 'Montserrat', system-ui, sans-serif; }
+.ec-pop b { font-size: 14px; color: #111; }
+.ec-pop small { font-size: 12px; color: #555; }
+.ec-pop a { margin-top: 6px; font-size: 12.5px; font-weight: 700; color: #111 !important; text-decoration: underline; text-decoration-color: #f7e233; text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.ec-pop-tag { justify-self: start; margin-bottom: 2px; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; color: #fff; }
+.ec-pop-tag.prop { background: #c2650a; }
+.ec-pop-tag.eleve { background: #0f7395; }
+.leaflet-popup-content-wrapper { border-radius: 12px; }
+
+:root[data-theme="dark"] .ec-map { border-color: var(--v-ln); }
+:root[data-theme="dark"] .ec-pin { border-color: #111; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 2px 6px rgba(0, 0, 0, .5); }
+@media (prefers-reduced-motion: reduce) { .ec-pin { transition: none; } }
+
+/* Contrôles Leaflet : le thème recolore tous les liens, on fixe leurs couleurs */
+.ks.ks-v .ec-map .leaflet-bar a { color: #111; background: #fff; }
+.ks.ks-v .ec-map .leaflet-bar a:hover { background: #f4f4f4; }
+.ks.ks-v .ec-map .leaflet-control-attribution { background: rgba(255, 255, 255, .85); color: #333; }
+.ks.ks-v .ec-map .leaflet-control-attribution a { color: #0b6f8c; }

@@ -70,7 +70,7 @@ function Zones({ enseignantId }: { enseignantId: number | undefined }) {
       </Loadable>
       <form onSubmit={add} noValidate className="ed-sub">
         <h3>Ajouter une zone</h3>
-        <AdresseFields value={adresse} onChange={setAdresse} repere={false} />
+        <AdresseFields value={adresse} onChange={setAdresse} repere={false} requis={['ville']} />
         <Field label="Rayon (km)"><input type="number" min={1} max={100} value={rayon} onChange={(e) => setRayon(e.target.value)} /></Field>
         <Msg {...msg} />
         <button type="submit" className="ks-btn p w" disabled={busy}>＋ Ajouter la zone</button>
@@ -114,8 +114,8 @@ function MobileMoneyForm({ initial, onSaved }: { initial: Awaited<ReturnType<typ
       <p className="ks-mu ks-sm">Vos rémunérations sont versées sur ce numéro. Le nom du titulaire doit correspondre à votre identité.</p>
       {initial && <p className="ks-sm">{initial.est_verifie ? <Bd s={{ label: 'Numéro vérifié', tone: 'ok' }} /> : <Bd s={{ label: 'Vérification en attente', tone: 'wn' }} />}</p>}
       <Seg value={op} onChange={setOp} options={[['mtn_momo', 'MTN MoMo'], ['orange_money', 'Orange Money']]} />
-      <Field label="Numéro"><input type="tel" value={num} onChange={(e) => setNum(e.target.value)} placeholder="+237 6XX XX XX XX" /></Field>
-      <Field label="Nom du titulaire du compte SIM"><input value={nom} onChange={(e) => setNom(e.target.value)} /></Field>
+      <Field required label="Numéro"><input type="tel" value={num} onChange={(e) => setNum(e.target.value)} placeholder="+237 6XX XX XX XX" /></Field>
+      <Field required label="Nom du titulaire du compte SIM"><input value={nom} onChange={(e) => setNom(e.target.value)} /></Field>
       <Msg {...msg} />
       <button type="submit" className="ks-btn p w" disabled={busy}>{busy ? 'Enregistrement…' : 'Enregistrer'}</button>
     </form>

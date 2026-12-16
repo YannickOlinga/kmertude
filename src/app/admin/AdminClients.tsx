@@ -66,12 +66,12 @@ function NouveauClient({ onClose, onCreated }: { onClose: () => void; onCreated:
     <Modal title="Nouveau client" onClose={onClose}>
       <form onSubmit={submit} noValidate>
         <div className="ks-g2">
-          <Field label="Prénom"><input value={f.first_name} onChange={(e) => set('first_name', e.target.value)} autoFocus /></Field>
-          <Field label="Nom"><input value={f.last_name} onChange={(e) => set('last_name', e.target.value)} /></Field>
+          <Field required label="Prénom"><input value={f.first_name} onChange={(e) => set('first_name', e.target.value)} autoFocus /></Field>
+          <Field required label="Nom"><input value={f.last_name} onChange={(e) => set('last_name', e.target.value)} /></Field>
         </div>
-        <Field label="Téléphone"><input type="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+237 6XX XX XX XX" /></Field>
-        <Field label="Email"><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} /></Field>
-        <Field label="Mot de passe provisoire">
+        <Field required label="Téléphone"><input type="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+237 6XX XX XX XX" /></Field>
+        <Field required label="Email"><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} /></Field>
+        <Field required label="Mot de passe provisoire">
           <span className="cf2-pass">
             <input value={f.password} onChange={(e) => set('password', e.target.value)} />
             <button type="button" className="cf2-ibtn" title="Générer" aria-label="Générer un mot de passe" onClick={() => set('password', motDePasse())}><Icon name="refresh" size={15} /></button>

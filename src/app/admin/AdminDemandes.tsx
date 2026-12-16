@@ -4,6 +4,7 @@ import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
+import { BadgeCertifie } from '../Certifie'
 import { avatarCompte, graineCompte, initialesDe } from '../../lib/avatarEleve'
 import { Bd, Field, Loadable, Msg } from '../ui'
 import {
@@ -84,7 +85,7 @@ function Qualification({ demande, onSaved }: { demande: DemandeAdmin; onSaved: (
       </dl>
 
       <div className="ad-tarif">
-        <Field label="Tarif client (FCFA/h)"><input inputMode="numeric" value={tarif} onChange={(e) => setTarif(e.target.value)} placeholder="5 000" /></Field>
+        <Field required label="Tarif client (FCFA/h)"><input inputMode="numeric" value={tarif} onChange={(e) => setTarif(e.target.value)} placeholder="5 000" /></Field>
         <Field label="Notes administratives"><textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Résumé de l’appel, contraintes…" /></Field>
       </div>
       <Msg {...msg} />
@@ -208,7 +209,7 @@ function Propositions({ demande, onChange }: { demande: DemandeAdmin; onChange: 
               <div className="ad-cand-top">
                 <EleveAvatar avatar={avatarCompte(e.user)} graine={graineCompte(e.user)} texte={(e.user.first_name?.[0] ?? '?').toUpperCase()} size={36} />
                 <span className="ad-cand-id">
-                  <b><Link to={`/admin/enseignants/${e.id}`} className="ad-tlink" title="Voir la fiche de l’enseignant">{e.user.first_name} {e.user.last_name?.[0] ?? ''}.</Link>{sug.bloquant && <em className="ad-hors" title="Ne remplit pas tous les critères de la demande (matière, zone ou tarif)">Hors critères</em>}</b>
+                  <b><Link to={`/admin/enseignants/${e.id}`} className="ad-tlink" title="Voir la fiche de l’enseignant">{e.user.first_name} {e.user.last_name?.[0] ?? ''}.</Link>{e.statut_validation === 'valide' && <BadgeCertifie size={14} />}{sug.bloquant && <em className="ad-hors" title="Ne remplit pas tous les critères de la demande (matière, zone ou tarif)">Hors critères</em>}</b>
                   <small>{e.specialites} · {zones || 'zones non renseignées'}</small>
                 </span>
                 <span className={`ad-score ${sug.score >= 70 ? 'hi' : sug.score >= 45 ? 'md' : ''}`} title="Score de compatibilité">

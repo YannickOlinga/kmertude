@@ -88,11 +88,11 @@ function BenefForm({ mode, onDone, onCancel }: { mode: Mode; onDone: () => void;
         </div>
       ) : (
         <>
-          <Field label={`Prénom${self ? ' (facultatif)' : ''}`}><input value={f.prenom} onChange={(e) => set('prenom', e.target.value)} placeholder="Junior" /></Field>
-          <Field label={`Nom${self ? ' (facultatif)' : ''}`}><input value={f.nom} onChange={(e) => set('nom', e.target.value)} placeholder="Kamga" /></Field>
+          <Field required={!self} label={`Prénom${self ? ' (facultatif)' : ''}`}><input value={f.prenom} onChange={(e) => set('prenom', e.target.value)} placeholder="Junior" /></Field>
+          <Field required={!self} label={`Nom${self ? ' (facultatif)' : ''}`}><input value={f.nom} onChange={(e) => set('nom', e.target.value)} placeholder="Kamga" /></Field>
         </>
       )}
-      <SelectOther label="Niveau scolaire" options={[...(refs?.systeme_educatif.toutes_les_classes ?? []), 'Adulte']} value={f.classe_niveau} onChange={(v) => set('classe_niveau', v)} />
+      <SelectOther required label="Niveau scolaire" options={[...(refs?.systeme_educatif.toutes_les_classes ?? []), 'Adulte']} value={f.classe_niveau} onChange={(v) => set('classe_niveau', v)} />
       <SelectOther label="Série (facultatif)" options={refs?.systeme_educatif.series_secondaire ?? []} value={f.serie} onChange={(v) => set('serie', v)} placeholder="Aucune" />
       <Field label={self ? 'Établissement ou formation (facultatif)' : 'Établissement'}><input value={f.etablissement_scolaire} onChange={(e) => set('etablissement_scolaire', e.target.value)} placeholder={self ? 'Ex. BTS comptabilité, préparation concours' : 'Lycée de Bonamoussadi'} /></Field>
       <Field label={self ? 'Objectifs d’apprentissage' : 'Besoins spécifiques'}><textarea rows={2} value={f.besoins_specifiques} onChange={(e) => set('besoins_specifiques', e.target.value)} placeholder={self ? 'Ex. reprendre l’anglais professionnel' : 'Ex. difficultés en algèbre'} /></Field>

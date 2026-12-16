@@ -1,0 +1,9 @@
+/* Pastille de certification : bleu vif, même teinte en clair et en sombre (coche blanche ≥ 3:1) */
+.kc { display: inline-grid; place-items: center; flex: none; vertical-align: -0.15em; margin-left: .3em; color: #1877f2; line-height: 0; }
+.kc svg { display: block; }
+:root[data-theme="dark"] .kc { color: #3b8bfa; }
+/* Dans un titre de page : un peu plus d'air, centré sur la hauteur des capitales */
+.kc.eh-cert { margin-left: .25em; vertical-align: -0.08em; }
+/* Fenêtre « dossier » admin : la pastille suivie de son libellé */
+.ad-cert { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.ad-cert .kc { margin-left: 0; }

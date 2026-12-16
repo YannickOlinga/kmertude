@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { EleveAvatar } from '../EleveAvatar'
+import { BadgeCertifie } from '../Certifie'
 import { avatarCompte, avatarDe, graineCompte, graineDe, initialesDe } from '../../lib/avatarEleve'
 import { lienClient, lienEleve, lienEnseignant, useAnnuaire } from './annuaire'
 import './liens.css'
@@ -41,7 +42,7 @@ export function LienEnseignant({ id, role, avatar = true, repli }: Props) {
   return (
     <Link to={lienEnseignant(e.id)} className="al" title={`Fiche de ${e.user.full_name}`}>
       {avatar && <EleveAvatar avatar={avatarCompte(e.user)} graine={graineCompte(e.user)} texte={initialesDe(e.user.full_name)} size={20} />}
-      <span>{role && <em>Enseignant</em>}{e.user.full_name}</span>
+      <span>{role && <em>Enseignant</em>}{e.user.full_name}{e.statut_validation === 'valide' && <BadgeCertifie size={13} />}</span>
     </Link>
   )
 }

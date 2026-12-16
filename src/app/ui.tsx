@@ -1,14 +1,22 @@
 // Petits composants partagés par les espaces client / enseignant / admin
 import { useEffect, useState, type ReactNode } from 'react'
 import { Icon } from './icons'
+import './req.css'
 
 export type Tone = 'ok' | 'wn' | 'er' | undefined
 export type Status = { label: string; tone?: 'ok' | 'warn' | 'wn' | 'er' }
 
+// Étiquette d'état : couleur + icône + libellé (l'état ne repose jamais sur la couleur seule)
+const BD_ICO = { ok: 'check', wn: 'clock', er: 'x' } as const
 export function Bd({ s }: { s: Status | undefined }) {
   if (!s) return null
   const tone = s.tone === 'warn' ? 'wn' : s.tone
-  return <span className={`ks-bd ${tone ?? ''}`}>{s.label}</span>
+  return (
+    <span className={`ks-bd ${tone ?? ''}`}>
+      {tone && <Icon name={BD_ICO[tone]} size={12} />}
+      {s.label}
+    </span>
+  )
 }
 
 export function Alert({ tone, children }: { tone: 'ok' | 'wn' | 'er'; children: ReactNode }) {
@@ -77,8 +85,14 @@ export const OTHER = 'Autre (à préciser)'
 
 // Liste déroulante avec dernière option « Autre (à préciser) » qui révèle un champ texte.
 // value contient la valeur finale (option choisie ou texte saisi).
-export function SelectOther({ label, options, value, onChange, other = true, placeholder = 'Choisir…' }: {
+// Étoile des champs obligatoires : visible, et annoncée « obligatoire » aux lecteurs d'écran
+export function Req() {
+  return <><span className="ks-req" aria-hidden="true">*</span><span className="ks-sr"> (obligatoire)</span></>
+}
+
+export function SelectOther({ label, options, value, onChange, other = true, placeholder = 'Choisir…', required }: {
   label: string
+  required?: boolean
   options: string[]
   value: string
   onChange: (v: string) => void
@@ -89,8 +103,9 @@ export function SelectOther({ label, options, value, onChange, other = true, pla
   const [otherMode, setOtherMode] = useState(isOther)
   return (
     <label className="ks-f">
-      {label}
+      <span className="ks-f-lab">{label}{required && <Req />}</span>
       <select
+        aria-required={required || undefined}
         value={otherMode ? OTHER : value}
         onChange={(e) => {
           if (e.target.value === OTHER) { setOtherMode(true); onChange('') }
@@ -106,8 +121,8 @@ export function SelectOther({ label, options, value, onChange, other = true, pla
   )
 }
 
-export function Field({ label, children }: { label: string; children: ReactNode }) {
-  return <label className="ks-f">{label}{children}</label>
+export function Field({ label, children, required }: { label: string; children: ReactNode; required?: boolean }) {
+  return <label className="ks-f"><span className="ks-f-lab">{label}{required && <Req />}</span>{children}</label>
 }
 
 export const Msg = ({ ok, error }: { ok?: string; error?: string }) => (

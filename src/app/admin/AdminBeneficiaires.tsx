@@ -47,7 +47,7 @@ function AjoutEleve({ clients, onClose, onDone }: { clients: ClientRow[]; onClos
   if (fid != null) return <EleveForm familleId={fid} self={self} onCancel={onClose} onDone={onDone} />
   return (
     <Modal title="Ajouter un élève" onClose={onClose}>
-      <Field label="Famille">
+      <Field required label="Famille">
         <select defaultValue="" onChange={(e) => e.target.value && setFid(Number(e.target.value))}>
           <option value="" disabled>Choisir la famille…</option>
           {familles.map((c) => <option key={c.familleId} value={c.familleId!}>{c.user.full_name || c.user.username}{c.user.phone ? ` · ${c.user.phone}` : ''}</option>)}

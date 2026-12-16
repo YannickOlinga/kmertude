@@ -169,7 +169,7 @@ export default function ClientMissions() {
       {contest && (
         <Modal title="Contester la séance" onClose={() => setContest(null)}>
           <p className="ks-mu ks-sm">Notre équipe examine chaque contestation et revient vers vous.</p>
-          <Field label="Motif (obligatoire, min. 10 caractères)">
+          <Field required label="Motif (min. 10 caractères)">
             <textarea rows={3} value={motif} onChange={(e) => setMotif(e.target.value)} placeholder="Expliquez le problème" autoFocus />
           </Field>
           <Msg error={err} />

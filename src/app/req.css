@@ -1,0 +1,4 @@
+/* Champs obligatoires : étoile rouge après le libellé ; texte « (obligatoire) » réservé aux lecteurs d'écran */
+.ks-req { margin-left: 3px; color: #d6293e; font-weight: 700; }
+:root[data-theme="dark"] .ks-req { color: #ff8a8a; }
+.ks-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }

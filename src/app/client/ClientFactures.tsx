@@ -142,7 +142,7 @@ export default function ClientFactures() {
                   </button>
                 ))}
               </div>
-              <Field label="Numéro qui paie"><input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+237 6XX XX XX XX" /></Field>
+              <Field required label="Numéro qui paie"><input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+237 6XX XX XX XX" /></Field>
               <Msg error={err} />
               <div className="ks-row">
                 <button type="button" className="ks-btn" onClick={close}>Annuler</button>

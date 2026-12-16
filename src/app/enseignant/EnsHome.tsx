@@ -1,14 +1,21 @@
+import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
+import { BadgeCertifie } from '../Certifie'
 import { Icon } from '../icons'
 import { Loadable } from '../ui'
 import { useEnseignant } from './useEnseignant'
-import { DOCS_OBLIGATOIRES, getCoordonnees, obligatoiresEnvoyes, listCourses, listMesDocuments, listMesPropositions, listMissions, listZones } from '../../lib/backend'
+import { DOCS_OBLIGATOIRES, getCoordonnees, getDemande, obligatoiresEnvoyes, listCourses, listMesDocuments, listMesPropositions, listMissions, listZones } from '../../lib/backend'
+import type { PointCarte } from './EnsCarte'
+
+// Leaflet n'est chargé que sur cette page
+const EnsCarte = lazy(() => import('./EnsCarte'))
 import { useSession } from '../../lib/session'
 import { useApi } from '../../lib/useApi'
 import '../space.css'
 import './ens.css'
+import './ens-carte.css'
 
 const STATUT = {
   en_attente: { tone: 'wn', ico: 'clock' as const, title: 'Profil en attente de validation', text: 'Notre équipe vérifie votre dossier. Vous pourrez accepter des missions dès sa certification.' },
@@ -47,6 +54,34 @@ export default function EnsHome() {
       prochaine: prochaine ? { c: prochaine, matiere: mission?.matiere ?? prochaine.sujet ?? 'Séance', eleve: mission?.beneficiaire?.prenom ?? null } : null,
     }
   })
+  // Carte : propositions en attente de confirmation + élèves des missions actives (cours en présentiel)
+  const carte = useApi(async () => {
+    const [props, missions] = await Promise.all([listMesPropositions().catch(() => []), listMissions().catch(() => [])])
+    const points: PointCarte[] = []
+    let enLigne = 0
+    for (const p of props.filter((x) => x.statut === 'en_attente' || x.statut === 'option_posee')) {
+      if (p.demande.modalite === 'en_ligne') { enLigne++; continue }
+      points.push({
+        cle: `p${p.id}`, type: 'proposition', lien: '/enseignant/propositions',
+        titre: `${p.demande.matiere} · ${p.demande.prenom_eleve}`,
+        detail: `${p.demande.classe_niveau} · ${p.statut === 'option_posee' ? 'accord donné, en attente de l’équipe' : 'réponse attendue'}`,
+        lieu: { ville: p.demande.localisation_ville, quartier: p.demande.localisation_quartier },
+      })
+    }
+    const actives = missions.filter((m) => m.status === 'active')
+    const demandes = await Promise.all(actives.map((m) => (m.demande_cours_id ? getDemande(m.demande_cours_id).catch(() => null) : Promise.resolve(null))))
+    actives.forEach((m, i) => {
+      const d = demandes[i]
+      if (!d || d.modalite === 'en_ligne') { enLigne++; return }
+      const eleve = m.beneficiaire ? `${m.beneficiaire.prenom} ${m.beneficiaire.nom}` : m.titre
+      points.push({
+        cle: `m${m.id}`, type: 'eleve', lien: '/enseignant/seance', titre: eleve,
+        detail: `${m.matiere}${m.beneficiaire?.classe_niveau ? ` · ${m.beneficiaire.classe_niveau}` : ''}`,
+        lieu: { ville: d.localisation_ville, arrondissement: d.commune_arrondissement, quartier: d.localisation_quartier },
+      })
+    })
+    return { points, enLigne, nbProps: points.filter((x) => x.type === 'proposition').length, nbEleves: points.filter((x) => x.type === 'eleve').length }
+  })
   const dossier = useApi(async () => {
     const id = ens.data?.id
     const [zones, coord, docs] = await Promise.all([
@@ -78,9 +113,9 @@ export default function EnsHome() {
 
   return (
     <AppShell>
-      <PageHero eyebrow="Espace enseignant" title={<>Bonjour{prenom ? ` ${prenom}` : ''}</>}
+      <PageHero eyebrow="Espace enseignant" title={<>Bonjour{prenom ? ` ${prenom}` : ''}{ens.data && certifie && <BadgeCertifie size={30} className="eh-cert" />}</>}
         text="Retrouvez vos propositions, vos séances et vos rémunérations."
-        action={ens.data && certifie ? <span className="eh-chip ok"><i aria-hidden="true" /> {statut.title}</span> : undefined} />
+      />
 
       <Loadable loading={ens.loading} error={ens.error} onRetry={ens.reload}>
         {!certifie && (
@@ -136,6 +171,26 @@ export default function EnsHome() {
                 ) : (
                   <p className="eh-empty"><span className="eh-empty-ico mu" aria-hidden="true"><Icon name="calendar" size={16} /></span> Aucune séance planifiée. Planifiez la suivante depuis l’onglet Séance.</p>
                 )}
+              </section>
+            )}
+
+            {certifie && (
+              <section className="eh-panel" aria-labelledby="eh-map-t">
+                <div className="eh-panel-head">
+                  <h2 id="eh-map-t" className="eh-h">Ma carte</h2>
+                  <ul className="ec-legend" aria-label="Légende">
+                    <li><span className="ec-pin prop" aria-hidden="true" /> Propositions en attente <b>{carte.data?.nbProps ?? '…'}</b></li>
+                    <li><span className="ec-pin eleve" aria-hidden="true" /> Élèves actuels <b>{carte.data?.nbEleves ?? '…'}</b></li>
+                  </ul>
+                </div>
+                {carte.data && carte.data.points.length === 0 ? (
+                  <p className="eh-empty"><span className="eh-empty-ico mu" aria-hidden="true"><Icon name="pin" size={16} /></span> Aucun cours à domicile pour l’instant : vos élèves et propositions apparaîtront ici.</p>
+                ) : (
+                  <Suspense fallback={<div className="ec-map" aria-busy="true" />}>
+                    {carte.data && <EnsCarte points={carte.data.points} />}
+                  </Suspense>
+                )}
+                {(carte.data?.enLigne ?? 0) > 0 && <p className="ec-online">+ {carte.data!.enLigne} cours en ligne (sans adresse, non affichés sur la carte).</p>}
               </section>
             )}
 

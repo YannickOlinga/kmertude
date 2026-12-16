@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Icon } from '../icons'
+import { Bd, type Status as BdStatus } from '../ui'
 import ContestResume from '../ContestResume'
 import { fmtDuree } from '../../lib/duree'
 import type { Course, Mission } from '../../lib/backend'
@@ -8,19 +9,16 @@ import './seances-liste.css'
 type Status = { label: string; tone?: string }
 const h = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h')
 const jourSemaine = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')
-const PLIEES = 5
 
-// Séances d'une mission, rangées par ce qu'elles demandent : à déclarer, à venir, passées
+// Séances d'une mission encore à traiter : à déclarer, à venir.
+// Les séances passées se consultent dans l'Historique, pas ici.
 export default function SeancesListe({ seances, mission, status, onDeclarer, onDetail }: {
   seances: Course[]; mission: Mission; status: (c: Course) => Status
   onDeclarer: (c: Course) => void; onDetail: (c: Course) => void
 }) {
-  const [tout, setTout] = useState(false)
   const parDate = [...seances].sort((a, b) => a.date_heure_debut.localeCompare(b.date_heure_debut))
   const aDeclarer = parDate.filter((c) => c.status === 'planifiee' && c.is_past)
   const aVenir = parDate.filter((c) => c.status === 'planifiee' && !c.is_past)
-  const passees = parDate.filter((c) => c.status !== 'planifiee').reverse()
-  const visibles = tout ? passees : passees.slice(0, PLIEES)
 
   if (seances.length === 0) {
     return (
@@ -31,7 +29,10 @@ export default function SeancesListe({ seances, mission, status, onDeclarer, onD
     )
   }
 
-  const ligne = (c: Course, mode: 'todo' | 'next' | 'past') => {
+  // Que des séances passées : rien à faire ici, la section disparaît
+  if (aDeclarer.length === 0 && aVenir.length === 0) return null
+
+  const ligne = (c: Course, mode: 'todo' | 'next') => {
     const s = mode === 'next' ? { label: 'Planifiée', tone: '' } : status(c)
     const titre = c.sujet?.trim() ? c.sujet.trim()[0].toUpperCase() + c.sujet.trim().slice(1) : `Séance de ${mission.matiere}`
     const absent = c.status === 'absence_eleve'
@@ -50,7 +51,7 @@ export default function SeancesListe({ seances, mission, status, onDeclarer, onD
               <i aria-hidden="true">·</i>{fmtDuree(c.duree_minutes)}
             </small>
           </span>
-          {mode !== 'todo' && <span className={`sl-bd ${s.tone ?? ''}`}>{s.label}</span>}
+          {mode !== 'todo' && <Bd s={s as BdStatus} />}
           {mode !== 'todo' && <span className="sl-chev" aria-hidden="true"><Icon name="arrow" size={15} /></span>}
         </button>
         {mode === 'todo' && (
@@ -65,7 +66,7 @@ export default function SeancesListe({ seances, mission, status, onDeclarer, onD
     )
   }
 
-  const groupe = (titre: string, n: number, ico: 'pen' | 'calendar' | 'clock', items: ReactNode, tone = '') => (
+  const groupe = (titre: string, n: number, ico: 'pen' | 'calendar', items: ReactNode, tone = '') => (
     <section className={`sl-group ${tone}`}>
       <h3><Icon name={ico} size={15} /> {titre} <span>{n}</span></h3>
       <ul>{items}</ul>
@@ -74,18 +75,9 @@ export default function SeancesListe({ seances, mission, status, onDeclarer, onD
 
   return (
     <div className="sl">
+      <h2>Séances</h2>
       {aDeclarer.length > 0 && groupe('À déclarer', aDeclarer.length, 'pen', aDeclarer.map((c) => ligne(c, 'todo')), 'wn')}
       {aVenir.length > 0 && groupe('À venir', aVenir.length, 'calendar', aVenir.map((c) => ligne(c, 'next')))}
-      {passees.length > 0 && groupe('Passées', passees.length, 'clock', <>
-        {visibles.map((c) => ligne(c, 'past'))}
-        {passees.length > PLIEES && (
-          <li className="sl-more">
-            <button type="button" onClick={() => setTout((v) => !v)} aria-expanded={tout}>
-              {tout ? 'Afficher moins' : `Afficher les ${passees.length - PLIEES} plus anciennes`}
-            </button>
-          </li>
-        )}
-      </>)}
     </div>
   )
 }

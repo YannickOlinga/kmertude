@@ -6,6 +6,7 @@ import { EleveAvatar } from '../EleveAvatar'
 import { avatarCompte, graineCompte, initialesDe } from '../../lib/avatarEleve'
 import { Bd, Loadable } from '../ui'
 import DossierReview, { ENS_STATUT } from './DossierReview'
+import { BadgeCertifie } from '../Certifie'
 import { MatchDemandes } from './AdminEnseignants'
 import { Empty, Section } from './ClientFiche'
 import { LienEleve, LienFamille } from './Liens'
@@ -53,7 +54,7 @@ export default function EnseignantFiche() {
             <header className="cf2-head">
               <EleveAvatar avatar={avatarCompte(e.user)} graine={graineCompte(e.user)} texte={initialesDe(e.user.full_name)} size={56} />
               <div className="cf2-head-id">
-                <h1>{e.user.full_name}</h1>
+                <h1>{e.user.full_name}{e.statut_validation === 'valide' && <BadgeCertifie size={22} />}</h1>
                 <p>
                   <span>{e.user.email}</span>
                   {e.user.phone && <a href={lienTel(e.user.phone)}><Icon name="phone" size={13} /> {e.user.phone}</a>}
@@ -61,7 +62,7 @@ export default function EnseignantFiche() {
                 </p>
               </div>
               <div className="cf2-head-badges">
-                <Bd s={ENS_STATUT[e.statut_validation]} />
+                {e.statut_validation !== 'valide' && <Bd s={ENS_STATUT[e.statut_validation]} />}
                 {e.user.is_active === false && <Bd s={{ label: 'Compte désactivé', tone: 'er' }} />}
               </div>
               <span className="cf2-actions">
