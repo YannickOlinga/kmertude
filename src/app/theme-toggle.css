@@ -80,3 +80,13 @@
 .theme-toggle.is-dark .tt-sun svg { transform: rotate(-90deg) scale(.85); }
 .theme-toggle:not(.is-dark) .tt-moon svg { transform: rotate(40deg) scale(.85); }
 @media (prefers-reduced-motion: reduce) { .tt-ico svg { transition: none; } }
+
+/* Gabarit commun avec le sélecteur de langue, insensible aux règles globales des boutons */
+.theme-toggle { --tt-h: 30px; box-sizing: border-box; width: calc(var(--tt-h) * 2 - 2px); height: var(--tt-h); min-width: 0; min-height: 0; margin: 0; }
+.tt-knob, .tt-ico { width: calc(var(--tt-h) - 6px); height: calc(var(--tt-h) - 6px); }
+.theme-toggle.is-dark .tt-knob { transform: translateX(calc(var(--tt-h) - 2px)); }
+.tt-moon { margin-left: 4px; }
+@media (max-width: 768px) {
+  .theme-toggle { --tt-h: 36px; }
+  .tt-ico svg { width: 16px; height: 16px; }
+}

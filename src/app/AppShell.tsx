@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { displayName, logout, useSession, type UserType } from '../lib/session'
 import { listConversations } from '../lib/backend'
 import { BadgeCertifie } from './Certifie'
@@ -98,14 +98,49 @@ function UserBox({ side = false }: { side?: boolean }) {
     )
   }
 
+  return <UserBoxTop name={name} admin={admin} avatar={avatar} deconnexion={deconnexion}
+    onLogout={async () => { await logout(); navigate('/login', { replace: true }) }} />
+}
+
+// En-tête des espaces famille / enseignant. Sur mobile, langue, thème, aide et déconnexion
+// passent dans un menu « ⋯ » pour que la barre tienne sur une ligne.
+function UserBoxTop({ name, admin, avatar, deconnexion, onLogout }: { name: string; admin: boolean; avatar: ReactNode; deconnexion: ReactNode; onLogout: () => void }) {
+  const [ouvert, setOuvert] = useState(false)
+  const boite = useRef<HTMLDivElement>(null)
+  const { pathname } = useLocation()
+  // Fermé à chaque changement de page
+  const [page, setPage] = useState(pathname)
+  if (page !== pathname) { setPage(pathname); setOuvert(false) }
+  useEffect(() => {
+    if (!ouvert) return
+    const clic = (e: PointerEvent) => { if (!boite.current?.contains(e.target as Node)) setOuvert(false) }
+    const touche = (e: KeyboardEvent) => { if (e.key === 'Escape') setOuvert(false) }
+    document.addEventListener('pointerdown', clic)
+    document.addEventListener('keydown', touche)
+    return () => { document.removeEventListener('pointerdown', clic); document.removeEventListener('keydown', touche) }
+  }, [ouvert])
   return (
-    <div className="ks-user">
-      {outils}
+    <div className="ks-user" ref={boite}>
+      <NotificationBell />
+      <div className={`ks-user-more ${ouvert ? 'open' : ''}`} id="ks-user-more">
+        <LangToggle />
+        <ThemeToggle />
+        <button type="button" className="ks-help" title="Revoir le tutoriel" aria-label="Revoir le tutoriel" onClick={() => { setOuvert(false); restartTour() }}>?<span className="ks-help-txt">Revoir le tutoriel</span></button>
+        <button type="button" className="ks-more-logout" onClick={onLogout}>
+          <Icon name="logout" size={16} /> Déconnexion
+        </button>
+      </div>
       <Link to="/profil" title="Mon profil" data-tour="profil">
         {avatar}
         <span className="ks-uname"><span className="ks-uname-t">{name}</span>{admin && <BadgeCertifie equipe size={14} />}</span>
       </Link>
-      {deconnexion}
+      <span className="ks-user-logout">{deconnexion}</span>
+      <button type="button" className="ks-more-btn" aria-label="Plus d’options" title="Plus d’options"
+        aria-expanded={ouvert} aria-controls="ks-user-more" onClick={() => setOuvert((v) => !v)}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" />
+        </svg>
+      </button>
     </div>
   )
 }

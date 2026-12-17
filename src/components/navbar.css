@@ -1062,3 +1062,35 @@
 .navbar .navbar-top { display: flex; justify-content: flex-end; padding: 8px 0; border-bottom: 1px solid rgba(0, 0, 0, .08); }
 @media (max-width: 768px) { .navbar .navbar-top { display: none; } }
 .navbar-user-badge { margin-left: -2px; }
+
+/* ---------- Responsive final (prioritaire sur les blocs plus haut) ---------- */
+/* Tablette : on resserre la ligne principale avant de basculer en menu mobile */
+@media (max-width: 1024px) and (min-width: 769px) {
+  .navbar-main { gap: 16px; }
+  .navbar-menu { gap: 14px; }
+  .navbar-menu .nav-links { gap: 16px; }
+  .navbar-menu .nav-link { font-size: 12.5px; letter-spacing: 0; }
+  .navbar-menu > button { padding: 9px 14px; font-size: 14px; }
+  .navbar-tools { gap: 6px; }
+  .navbar-tools .navbar-agency span { display: none; }
+  .navbar-tools .navbar-agency { padding: 0 9px; }
+}
+/* Mobile : logo à gauche, bouton menu à droite, sur une seule ligne */
+@media (max-width: 768px) {
+  .navbar .navbar-main { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 0; }
+  .navbar .navbar-logo { flex: 0 1 auto; min-width: 0; margin: 0; text-align: left; }
+  .navbar .navbar-menu { display: none; }
+  .navbar .mobile-menu-btn { display: inline-flex; flex-direction: column; justify-content: center; flex: none; width: 44px; height: 44px; margin-right: -8px; padding: 10px; border-radius: 10px; }
+  .navbar .mobile-menu-btn span { width: 22px; height: 2.5px; margin: 2.5px 0; }
+  .navbar .mobile-menu-btn.active span:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+  .navbar .mobile-menu-btn.active span:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+  .navbar .mobile-menu-btn:focus-visible { outline: 2px solid #6cc847; outline-offset: 2px; }
+}
+@media (max-width: 380px) {
+  .navbar .navbar-container { padding: 0 12px; }
+  .navbar .navbar-logo .kl-title { font-size: 20px; }
+}
+/* Panneau mobile : langue et téléphone en tête */
+.mobile-panel-extra { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 20px; border-bottom: 1px solid rgba(0, 0, 0, .08); }
+.mobile-phone { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: #e91e63; color: #fff !important; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.mobile-phone:hover { background: #c2185b; }

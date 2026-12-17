@@ -235,7 +235,8 @@ export default function Navbar() {
             className={`mobile-menu-btn ${isMobileMenuOpen ? 'active' : ''}`}
             type="button"
             onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-            aria-label="Ouvrir le menu"
+            aria-label={isMobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-expanded={isMobileMenuOpen}
           >
             <span></span>
             <span></span>
@@ -255,13 +256,22 @@ export default function Navbar() {
             </svg>
           </button>
         </div>
+        <div className="mobile-panel-extra">
+          <LangToggle className="lt-public" />
+          <a href="tel:+237622244994" className="mobile-phone">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+            +237 622 244 994
+          </a>
+        </div>
         <nav className="mobile-panel-links">
           {!session && (
             <>
               <Link to="/en-primaire" onClick={closeMobileMenu}>Cours en primaire</Link>
-              <Link to="/au-college" onClick={closeMobileMenu}>Cours au college</Link>
-              <Link to="/au-lycee" onClick={closeMobileMenu}>Cours au lycee</Link>
-              <Link to="/dans-superieur" onClick={closeMobileMenu}>Cours dans le superieur</Link>
+              <Link to="/au-college" onClick={closeMobileMenu}>Cours au collège</Link>
+              <Link to="/au-lycee" onClick={closeMobileMenu}>Cours au lycée</Link>
+              <Link to="/dans-superieur" onClick={closeMobileMenu}>Cours dans le supérieur</Link>
               <Link to="/pour-adultes" onClick={closeMobileMenu}>Pour adultes</Link>
             </>
           )}

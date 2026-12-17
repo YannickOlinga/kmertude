@@ -65,3 +65,14 @@ html.vt-lang::view-transition-old(root) { animation: lt-out .28s ease both; }
 html.vt-lang::view-transition-new(root) { animation: lt-in .38s ease .06s both; }
 
 @media (prefers-reduced-motion: reduce) { .lang-toggle .lt-knob, .lang-toggle button { transition: none; } }
+
+/* Gabarit commun avec l'interrupteur de thème, insensible aux règles globales des boutons
+   (index.css impose 44 px minimum aux boutons sur mobile, ce qui décalait la pastille) */
+.lang-toggle { --lt-h: 30px; --lt-seg: 30px; box-sizing: border-box; height: var(--lt-h); min-width: 0; min-height: 0; }
+.lang-toggle .lt-knob { width: var(--lt-seg); height: calc(var(--lt-h) - 6px); }
+.lang-toggle.is-en .lt-knob { transform: translateX(var(--lt-seg)); }
+.lang-toggle button, .lang-toggle button:hover { width: var(--lt-seg); height: calc(var(--lt-h) - 6px); min-width: 0; min-height: 0; }
+@media (max-width: 768px) {
+  .lang-toggle { --lt-h: 36px; --lt-seg: 36px; }
+  .lang-toggle button, .lang-toggle button:hover { font-size: 12px; }
+}

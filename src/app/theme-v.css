@@ -721,3 +721,30 @@
 .ks.ks-v .ks-side-me-txt .ks-uname { display: block; font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
 .ks.ks-v .ks-side-me-txt .ks-uname-t { display: inline; white-space: normal; overflow: visible; }
 .ks.ks-v .ks-side-me-txt .ks-uname > :not(.ks-uname-t) { display: inline-flex; margin-left: 4px; vertical-align: -2px; }
+
+/* ---------- En-tête des espaces : menu « ⋯ » sur mobile ---------- */
+.ks-user-more { display: contents; }
+.ks-more-btn, .ks-more-logout, .ks-help-txt { display: none; }
+@media (max-width: 640px) {
+  .ks.ks-v .ks-top { gap: 8px; }
+  .ks.ks-v .ks-top .ks-brand { min-width: 0; flex: 0 1 auto; }
+  .ks.ks-v .ks-user { position: relative; gap: 8px; flex: none; }
+  .ks.ks-v .ks-user-logout { display: none; }
+  .ks.ks-v .ks-more-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--v-ln); border-radius: 50%; background: var(--v-card); color: var(--v-ink); cursor: pointer; }
+  .ks.ks-v .ks-more-btn[aria-expanded="true"] { border-color: var(--v-ln2); background: var(--v-bg2); }
+  .ks.ks-v .ks-user-more { display: none; }
+  .ks.ks-v .ks-user-more.open {
+    position: absolute; top: calc(100% + 10px); right: 0; z-index: 60;
+    display: grid; grid-template-columns: auto auto; align-items: center; justify-content: space-between; gap: 12px;
+    width: 236px; padding: 14px; border: 1px solid var(--v-ln); border-radius: 14px;
+    background: var(--v-card); box-shadow: 0 12px 32px rgba(0, 0, 0, .14);
+  }
+  .ks.ks-v .ks-user-more.open .lang-toggle { grid-column: 1; }
+  .ks.ks-v .ks-user-more.open .theme-toggle { grid-column: 2; justify-self: end; }
+  .ks.ks-v .ks-user-more.open .ks-help { grid-column: 1 / -1; width: 100%; height: 36px; border-radius: 10px; font-size: 13px; }
+  .ks.ks-v .ks-user-more.open .ks-help { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .ks.ks-v .ks-user-more.open .ks-help-txt { display: inline; font-weight: 500; }
+  .ks.ks-v .ks-more-logout { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 38px; border: 1px solid rgba(179, 38, 62, .25); border-radius: 10px; background: #fff1f1; color: #b3263e; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  :root[data-theme="dark"] .ks.ks-v .ks-more-logout { background: rgba(255, 107, 107, .12); color: #ff8a8a; border-color: rgba(255, 107, 107, .3); }
+}
+@media (max-width: 360px) { .ks.ks-v .ks-top .ks-brand .kl-sub { display: none; } }

@@ -3,6 +3,7 @@
 // Pour ajouter une traduction : ajouter une ligne ici, rien d'autre à changer.
 
 export const EN: Record<string, string> = {
+  'Plus d’options': 'More options',
   'Page introuvable': 'Page not found',
   'Le lien est peut-être ancien ou mal saisi. Revenez à l’accueil ou faites une demande de cours.': 'The link may be outdated or mistyped. Go back to the home page or request a lesson.',
   'Mot de passe et double authentification pour protéger votre compte.': 'Password and two-factor authentication to protect your account.',
@@ -1229,9 +1230,9 @@ export const EN: Record<string, string> = {
   'Concours d\'entrée': 'Entrance exams',
   'Mon espace': 'My account',
   'Cours en primaire': 'Primary school lessons',
-  'Cours au college': 'Middle school lessons',
-  'Cours au lycee': 'High school lessons',
-  'Cours dans le superieur': 'Higher education lessons',
+  'Cours au collège': 'Middle school lessons',
+  'Cours au lycée': 'High school lessons',
+  'Cours dans le supérieur': 'Higher education lessons',
   'Cours particuliers': 'Private lessons',
   'Stages': 'Courses',
   'Ouvrir le menu': 'Open the menu',
