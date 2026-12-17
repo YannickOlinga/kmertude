@@ -1,40 +1,43 @@
 import { useState } from 'react'
 import { Icon } from './icons'
 import { Bd, Modal, type Status } from './ui'
-import { getPresentationEnseignant, type Course, type Mission } from '../lib/backend'
-import { buildSheet, sheetPdf, sheetText, type SheetRole } from '../lib/seanceSheet'
+import { dateFr, getPresentationEnseignant, listComptesRendus, type CompteRendu, type Course, type Mission } from '../lib/backend'
+import { buildSheet, sheetPdf, sheetText, telecharger, type SheetRole } from '../lib/seanceSheet'
 import { useApi } from '../lib/useApi'
 import './seance-sheet.css'
 
-// Fiche détaillée d'une séance, téléchargeable en PDF et partageable
-export default function SeanceSheet({ course, mission, role, status, onClose }: {
+// Fiche détaillée d'une séance : compte rendu bien visible, téléchargeable seul ou avec tout le détail (PDF)
+
+export default function SeanceSheet({ course, mission, role, status, onClose, rapport }: {
   course: Course
   mission?: Mission
   role: SheetRole
   status: Status
   onClose: () => void
+  // Compte rendu détaillé déjà chargé par la page ; sinon il est recherché ici
+  rapport?: CompteRendu | null
 }) {
   // La famille voit le prénom de l'enseignant (présentation publique)
   const prof = useApi(
     () => (role === 'famille' && mission ? getPresentationEnseignant(mission.enseignant_id).then((p) => p.prenom).catch(() => null) : Promise.resolve(null)),
     [role, mission?.enseignant_id],
   )
-  const d = buildSheet(course, mission, role, prof.data)
-  const [busy, setBusy] = useState<'pdf' | 'share' | null>(null)
+  const cr = useApi(
+    () => (rapport !== undefined ? Promise.resolve(rapport)
+      : listComptesRendus({ mission_id: course.mission_id }).then((l) => l.find((r) => r.course_id === course.id) ?? null).catch(() => null)),
+    [course.id, course.mission_id, rapport],
+  )
+  const d = buildSheet(course, mission, role, prof.data, cr.data)
+  const [busy, setBusy] = useState<'pdf' | 'cr' | 'share' | null>(null)
   const [fallback, setFallback] = useState(false)
   const [msg, setMsg] = useState('')
   const fileName = `fiche-seance-${d.ref}.pdf`
 
-  const download = async () => {
-    setBusy('pdf')
+  const download = async (mode: 'fiche' | 'compte-rendu') => {
+    setBusy(mode === 'fiche' ? 'pdf' : 'cr')
     setMsg('')
     try {
-      const blob = await sheetPdf(d)
-      const a = document.createElement('a')
-      a.href = URL.createObjectURL(blob)
-      a.download = fileName
-      a.click()
-      window.setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+      telecharger(await sheetPdf(d, mode), mode === 'fiche' ? fileName : `compte-rendu-${d.ref}.pdf`)
     } catch {
       setMsg('Le PDF n’a pas pu être généré. Réessayez.')
     } finally {
@@ -132,11 +135,22 @@ export default function SeanceSheet({ course, mission, role, status, onClose }: 
             <p>{b.texte}</p>
           </section>
         ))}
-        {d.pedago.length === 0 && !d.contestation && (
-          <p className="ks-mu ks-sm ss-none">
-            {role === 'enseignant' ? 'Le compte rendu apparaîtra ici une fois la séance déclarée.' : 'Le compte rendu de l’enseignant apparaîtra ici après la séance.'}
-          </p>
-        )}
+
+        <section className="ss-cr" aria-labelledby="ss-cr-t">
+          <div className="ss-cr-head">
+            <h5 id="ss-cr-t"><Icon name="pen" size={15} /> Compte rendu{d.enseignant ? ` de ${d.enseignant}` : ''}</h5>
+            {d.compteRendu.length > 0 && d.dateCompteRendu && <small>Rédigé le {dateFr(d.dateCompteRendu, true)}</small>}
+          </div>
+          {d.compteRendu.length === 0 ? (
+            <p className="ks-mu ks-sm ss-none">
+              {cr.loading ? 'Chargement du compte rendu…' : role === 'enseignant' ? 'Le compte rendu apparaîtra ici une fois la séance déclarée.' : 'Le compte rendu de l’enseignant apparaîtra ici après la séance.'}
+            </p>
+          ) : (
+            <button type="button" className="ks-btn sm" disabled={busy !== null} onClick={() => download('compte-rendu')}>
+              <Icon name="download" size={14} /> {busy === 'cr' ? 'Génération…' : 'Télécharger le compte rendu (PDF)'}
+            </button>
+          )}
+        </section>
 
         <h5 className="ss-sub">Suivi</h5>
         <ol className="ss-steps">
@@ -167,8 +181,8 @@ export default function SeanceSheet({ course, mission, role, status, onClose }: 
           <button type="button" className="ks-btn" disabled={busy !== null} onClick={share}>
             <Icon name="share" size={16} /> {busy === 'share' ? 'Préparation…' : 'Partager'}
           </button>
-          <button type="button" className="ks-btn p" disabled={busy !== null} onClick={download}>
-            <Icon name="download" size={16} /> {busy === 'pdf' ? 'Génération…' : 'Télécharger le PDF'}
+          <button type="button" className="ks-btn p" disabled={busy !== null} onClick={() => download('fiche')}>
+            <Icon name="download" size={16} /> {busy === 'pdf' ? 'Génération…' : 'Fiche complète (PDF)'}
           </button>
         </div>
       </div>

@@ -1,19 +1,20 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import AppShell from '../AppShell'
 import MissionChat from '../MissionChat'
-import ContestResume from '../ContestResume'
 import SeanceSheet from '../SeanceSheet'
 import MissionRapports from '../MissionRapports'
+import MesDemandes from './MesDemandes'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
 import { initialesDe } from '../../lib/avatarEleve'
-import { Bd, Field, Loadable, Modal, Msg, type Status } from '../ui'
+import { Bd, Field, Illu, Loadable, Modal, Msg, type Status } from '../ui'
 import {
   MISSION_STATUS, SEANCE_STATUT, confirmerSeance, contesterSeance, dateFr, fcfa, getPresentationEnseignant, heuresRestantes,
-  listCourses, listMissions, type Course,
+  listComptesRendus, listCourses, listMissions, type Course,
 } from '../../lib/backend'
+import { buildSheet, sheetPdf, telecharger } from '../../lib/seanceSheet'
 import { errorMessage, useApi } from '../../lib/useApi'
 import { ApiError } from '../../lib/api'
 
@@ -48,6 +49,17 @@ export default function ClientMissions() {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState<number | null>(null)
 
+  // Compte rendu seul, en PDF, directement depuis la carte de la séance
+  const [pdf, setPdf] = useState<number | null>(null)
+  const telechargerCr = async (c: Course) => {
+    const m = data.data?.missions.find((x) => x.id === c.mission_id)
+    setPdf(c.id)
+    try {
+      const rapport = await listComptesRendus({ mission_id: c.mission_id }).then((l) => l.find((r) => r.course_id === c.id) ?? null).catch(() => null)
+      const d = buildSheet(c, m, 'famille', m ? data.data?.profs.get(m.enseignant_id)?.prenom : null, rapport)
+      telecharger(await sheetPdf(d, 'compte-rendu'), `compte-rendu-${d.ref}.pdf`)
+    } catch (x) { window.alert(errorMessage(x)) } finally { setPdf(null) }
+  }
   const confirm = async (c: Course) => {
     setBusy(c.id)
     try { await confirmerSeance(c.id); await data.reload() } catch (x) { window.alert(errorMessage(x)); if (isConflict(x)) await data.reload() } finally { setBusy(null) }
@@ -69,7 +81,17 @@ export default function ClientMissions() {
   }
 
   const missions = data.data?.missions ?? []
-  const nbConfirmer = (data.data?.courses ?? []).filter((c) => c.status === 'declaree').length
+  // Lien direct #demandes (après l'envoi d'une demande, notifications) : défilement une fois la page chargée
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash !== '#demandes' || data.loading) return
+    const t = window.setTimeout(() => document.getElementById('demandes')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
+    return () => window.clearTimeout(t)
+  }, [hash, data.loading])
+  // Séances déclarées par l'enseignant : seule action restant sur cette page (le reste est dans l'historique)
+  const aConfirmer = (data.data?.courses ?? []).filter((c) => c.status === 'declaree')
+    .sort((a, b) => a.date_heure_debut.localeCompare(b.date_heure_debut))
+  const nbConfirmer = aConfirmer.length
 
   return (
     <AppShell>
@@ -81,9 +103,56 @@ export default function ClientMissions() {
         action={<Link to="/client/historique" className="ks-btn ch-hero-cta"><Icon name="list" size={16} /> Historique des séances</Link>}
       />
 
+      {aConfirmer.length > 0 && (
+        <section className="cm-aconf" aria-labelledby="cm-aconf-t">
+          <div className="ch-head"><h2 id="cm-aconf-t">Séances à confirmer <span className="ad-count">{aConfirmer.length}</span></h2></div>
+          <p className="ks-mu ks-sm">Lisez le compte rendu puis confirmez la séance, ou contestez-la si elle ne s’est pas déroulée comme indiqué. Sans réponse, elle est validée automatiquement au bout de 72 h.</p>
+          <div className="cm-list">
+            {aConfirmer.map((c) => {
+              const m = missions.find((x) => x.id === c.mission_id)
+              const prof = m ? data.data?.profs.get(m.enseignant_id) : undefined
+              return (
+                <article key={c.id} className="ks-card cm-seance todo">
+                  <div className="cm-date">
+                    <b>{jour(c.date_heure_debut)}</b>
+                    <span>{mois(c.date_heure_debut)}</span>
+                  </div>
+                  <div className="cm-body">
+                    <div className="ks-sp">
+                      <span><b>{m?.matiere ?? 'Séance'}</b>{m?.beneficiaire ? ` · ${m.beneficiaire.prenom}` : ''} · {heure(c.date_heure_debut)} · {heuresDe(c)} h{c.sujet ? ` · ${c.sujet}` : ''}</span>
+                      <Bd s={seanceStatus(c)} />
+                    </div>
+                    {c.compte_rendu && (
+                      <div className="cm-report">
+                        <b>Compte rendu{prof ? ` de ${prof.prenom}` : ''}</b>
+                        <p>{c.compte_rendu}</p>
+                      </div>
+                    )}
+                    <div className="ks-row">
+                      <button type="button" className="ks-btn ok" disabled={busy === c.id} onClick={() => confirm(c)}>
+                        <Icon name="check" size={16} /> Confirmer la séance
+                      </button>
+                      <button type="button" className="ks-btn er" disabled={busy === c.id} onClick={() => { setContest(c); setMotif(''); setErr('') }}>Contester</button>
+                      <button type="button" className="ks-btn" onClick={() => setDetail(c)}>Fiche de la séance</button>
+                      <button type="button" className="ks-btn" disabled={pdf === c.id} onClick={() => telechargerCr(c)}>
+                        <Icon name="download" size={16} /> {pdf === c.id ? 'Génération…' : 'Compte rendu (PDF)'}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
+      <MesDemandes />
+
+      <div className="ch-head md-missions"><h2>{missions.length > 1 ? 'Missions en cours' : 'Mission en cours'}</h2></div>
       <Loadable loading={data.loading} error={data.error} onRetry={data.reload}>
         {missions.length === 0 && (
           <div className="ks-card cp-empty"> 
+            <Illu name="enseignement" />
             <b>Aucune mission pour le moment</b>
             <p className="ks-mu ks-sm">Elle apparaît dès qu’un enseignant est affecté à votre demande.</p>
             <Link to="/client/demande" className="ks-btn p">Demander un cours</Link>
@@ -140,41 +209,18 @@ export default function ClientMissions() {
                     </div>
                   </div>
                 </details>
+                <div className="cm-seances-resume">
+                  <span className="ks-sm ks-mu">
+                    {seances.length === 0 ? 'Aucune séance planifiée pour l’instant.' : (() => {
+                      const prochaine = seances.filter((c) => c.status === 'planifiee' && !c.is_past).at(-1)
+                      const faites = seances.filter((c) => c.status === 'validee').length
+                      return <>{faites} séance{faites > 1 ? 's' : ''} validée{faites > 1 ? 's' : ''} sur {seances.length}{prochaine ? <> · prochaine le <b>{dateFr(prochaine.date_heure_debut)} à {heure(prochaine.date_heure_debut)}</b></> : null}</>
+                    })()}
+                  </span>
+                  {seances.length > 0 && <Link to={`/client/historique?mission=${m.id}`} className="ks-sm cm-voir">Voir les séances et comptes rendus →</Link>}
+                </div>
               </div>
 
-              <h2>Séances</h2>
-              {seances.length === 0 && <p className="ks-mu ks-sm">Aucune séance planifiée pour l’instant.</p>}
-              <div className="cm-list">
-                {seances.map((c) => (
-                  <article key={c.id} className={`ks-card cm-seance ${c.status === 'declaree' ? 'todo' : ''}`}>
-                    <div className="cm-date">
-                      <b>{jour(c.date_heure_debut)}</b>
-                      <span>{mois(c.date_heure_debut)}</span>
-                    </div>
-                    <div className="cm-body">
-                      <div className="ks-sp">
-                        <span><b>{heure(c.date_heure_debut)}</b> · {heuresDe(c)} h{c.sujet ? ` · ${c.sujet}` : ''}</span>
-                        <Bd s={seanceStatus(c)} />
-                      </div>
-                      {c.compte_rendu && (
-                        <div className="cm-report">
-                          <b>Compte rendu{prof ? ` de ${prof.prenom}` : ''}</b>
-                          <p>{c.compte_rendu}</p>
-                        </div>
-                      )}
-                      <ContestResume c={c} role="famille" onDetail={() => setDetail(c)} />
-                      {c.status === 'declaree' && (
-                        <div className="ks-row">
-                          <button type="button" className="ks-btn ok" disabled={busy === c.id} onClick={() => confirm(c)}>
-                            <Icon name="check" size={16} /> Confirmer la séance
-                          </button>
-                          <button type="button" className="ks-btn er" disabled={busy === c.id} onClick={() => { setContest(c); setMotif(''); setErr('') }}>Contester</button>
-                        </div>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
             </section>
           )
         })}

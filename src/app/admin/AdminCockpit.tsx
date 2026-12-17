@@ -3,13 +3,14 @@ import { Link, useLocation } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import { Icon, type IconName } from '../icons'
-import { Loadable } from '../ui'
+import { Illu, Loadable } from '../ui'
 import DossierReview from './DossierReview'
 import { EleveAvatar } from '../EleveAvatar'
 import { avatarCompte, graineCompte } from '../../lib/avatarEleve'
-import { confirmerAffectation, fcfa, getSupervision, heuresRestantes, listCourses, listDemandesAdmin, listEnseignants, listPropositionsAdmin, type Enseignant } from '../../lib/backend'
-import { errorMessage } from '../../lib/useApi'
+import { fcfa, getSupervision, heuresRestantes, listCourses, listDemandesAdmin, listEnseignants, listPropositionsAdmin, type Enseignant } from '../../lib/backend'
 import { LienEnseignant, LienEleve } from './Liens'
+import AccordDecision, { type Decision } from './AccordDecision'
+import { useAnnuaire } from './annuaire'
 import { Bd } from '../ui'
 import { useApi } from '../../lib/useApi'
 import '../space.css'
@@ -48,7 +49,10 @@ export default function AdminCockpit() {
     const parId = new Map(demandes.map((d) => [d.id, d]))
     return props.map((p) => ({ p, d: parId.get(p.demande_cours_id) ?? null }))
   })
-  const [confirmant, setConfirmant] = useState<number | null>(null)
+  const annuaire = useAnnuaire()
+  // Fenêtre de décision ouverte sur un accord : confirmer ou refuser (avec motif)
+  const [decision, setDecision] = useState<{ id: number; decision: Decision } | null>(null)
+  const [retour, setRetour] = useState('')
   // Lien direct vers une section (#accords, #profs) depuis les notifications : défilement une fois chargée
   const { hash } = useLocation()
   const pret = !accords.loading && !profs.loading
@@ -56,11 +60,14 @@ export default function AdminCockpit() {
     if (!hash || !pret) return
     document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [hash, pret])
-  const confirmer = async (id: number) => {
-    if (!window.confirm('Confirmer l’affectation officielle ? La mission sera créée et les coordonnées dévoilées.')) return
-    setConfirmant(id)
-    try { await confirmerAffectation(id); await accords.reload(); void kpi.reload() } catch (x) { window.alert(errorMessage(x)) } finally { setConfirmant(null) }
+  const nomProf = (id: number) => annuaire.data?.enseignants.get(id)?.user.full_name ?? `Enseignant #${id}`
+  const decide = (d: Decision) => {
+    setDecision(null)
+    setRetour(d === 'confirmer' ? 'Affectation confirmée : la mission est créée.' : 'Accord refusé : l’enseignant est prévenu et la demande revient en traitement.')
+    void accords.reload()
+    void kpi.reload()
   }
+  const ouverte = decision ? accords.data?.find(({ p }) => p.id === decision.id) : undefined
 
   const k = kpi.data
   const activite: Kpi[] = k ? [
@@ -84,9 +91,9 @@ export default function AdminCockpit() {
 
       <Loadable loading={kpi.loading} error={kpi.error} onRetry={kpi.reload}>
         <h2 className="ad-h">Activité</h2>
-        <div className="ad-kpis ad-kpis-4">{activite.map((x) => <KpiCard key={x.label} k={x} />)}</div>
+        <div className="ad-kpis ad-kpis-4 ad-kpis-compact">{activite.map((x) => <KpiCard key={x.label} k={x} />)}</div>
         <h2 className="ad-h">Finance</h2>
-        <div className="ad-kpis">{finance.map((x) => <KpiCard key={x.label} k={x} />)}</div>
+        <div className="ad-kpis ad-kpis-5 ad-kpis-compact">{finance.map((x) => <KpiCard key={x.label} k={x} />)}</div>
       </Loadable>
 
       <Link to="/admin/statistiques" className="ch-todo cs-link">
@@ -104,11 +111,15 @@ export default function AdminCockpit() {
             <h2>Accords des enseignants à confirmer {accords.data && accords.data.length > 0 && <span className="ad-count">{accords.data.length}</span>}</h2>
             <Link to="/admin/demandes" className="ks-sm">Toutes les demandes →</Link>
           </div>
+          {retour && <p className="ks-okmsg ad-accord-ok" role="status">{retour}</p>}
           <Loadable loading={accords.loading} error={accords.error} onRetry={accords.reload}>
             {accords.data?.length === 0 ? (
-              <div className="ks-card cp-empty">
-                <b>Aucun accord en attente</b>
-                <p className="ks-mu ks-sm">Quand un enseignant accepte une proposition, elle apparaît ici pour confirmer l’affectation.</p>
+              <div className="ks-card cp-empty cp-empty-row">
+                <Illu name="termine" size="sm" />
+                <div>
+                  <b>Aucun accord en attente</b>
+                  <p className="ks-mu ks-sm">Quand un enseignant accepte une proposition, elle apparaît ici pour confirmer l’affectation.</p>
+                </div>
               </div>
             ) : (
               <div className="ks-card ad-accords">
@@ -129,8 +140,11 @@ export default function AdminCockpit() {
                       <Bd s={{ label: h == null ? 'Accord donné' : h > 0 ? `Expire dans ${h} h` : 'Délai dépassé', tone: h != null && h <= 12 ? 'warn' : 'ok' }} />
                       <span className="ad-accord-acts">
                         <Link to={`/admin/demandes?id=${p.demande_cours_id}`} className="ks-btn sm">Voir D-{p.demande_cours_id}</Link>
-                        <button type="button" className="ks-btn sm ok" disabled={confirmant === p.id} onClick={() => confirmer(p.id)}>
-                          {confirmant === p.id ? 'Confirmation…' : 'Confirmer l’affectation'}
+                        <button type="button" className="ks-btn sm er" onClick={() => { setRetour(''); setDecision({ id: p.id, decision: 'refuser' }) }}>
+                          Refuser
+                        </button>
+                        <button type="button" className="ks-btn sm ok" onClick={() => { setRetour(''); setDecision({ id: p.id, decision: 'confirmer' }) }}>
+                          Confirmer l’affectation
                         </button>
                       </span>
                     </div>
@@ -142,15 +156,23 @@ export default function AdminCockpit() {
         </>
       )}
 
+      {decision && ouverte && (
+        <AccordDecision p={ouverte.p} d={ouverte.d} prof={nomProf(ouverte.p.enseignant_id)} decision={decision.decision}
+          onClose={() => setDecision(null)} onDone={decide} />
+      )}
+
       <div className="ch-head" id="profs">
         <h2>Profs à valider</h2>
         <Link to="/admin/enseignants" className="ks-sm">Tous les enseignants →</Link>
       </div>
       <Loadable loading={profs.loading} error={profs.error} onRetry={profs.reload}>
         {profs.data?.length === 0 ? (
-          <div className="ks-card cp-empty"> 
-            <b>Aucun dossier en attente</b>
-            <p className="ks-mu ks-sm">Les nouveaux enseignants inscrits apparaîtront ici.</p>
+          <div className="ks-card cp-empty cp-empty-row">
+            <Illu name="termine" size="sm" />
+            <div>
+              <b>Aucun dossier en attente</b>
+              <p className="ks-mu ks-sm">Les nouveaux enseignants inscrits apparaîtront ici.</p>
+            </div>
           </div>
         ) : (
           <div className="ad-profs">

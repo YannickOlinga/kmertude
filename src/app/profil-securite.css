@@ -1,0 +1,23 @@
+/* Profil › Sécurité (mot de passe, double authentification) */
+.ps { margin-top: 22px; }
+.ps-titre { margin: 0 0 10px; font-size: 18px; }
+.ps-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ps-head h3 { margin: 0; }
+.ps-etat { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: var(--ks-so); color: var(--ks-mu); font-size: 12.5px; font-weight: 700; }
+.ps-etat.on { background: var(--a-accent-l, #e3f5d8); color: #1f6f2b; }
+:root[data-theme="dark"] .ps-etat.on { background: rgba(125, 214, 88, .16); color: #9fe07f; }
+.ps-secret { position: relative; display: block; }
+.ks-f .ps-secret input:not([type=checkbox]) { width: 100%; padding-right: 42px; }
+.ps-secret button { position: absolute; top: 50%; right: 6px; display: grid; place-items: center; width: 32px; height: 32px; transform: translateY(-50%); border: 0; border-radius: 8px; background: none; color: var(--ks-mu); cursor: pointer; }
+.ps-secret button:hover { background: var(--ks-so); color: var(--ks-ink); }
+.ps-force { display: flex; align-items: center; gap: 10px; margin: -4px 0 8px; }
+.ps-force > span { display: flex; flex: 1; gap: 4px; }
+.ps-force i { flex: 1; height: 4px; border-radius: 2px; background: var(--ks-ln); transition: background-color .2s ease; }
+.ps-force small { min-width: 64px; color: var(--ks-mu); font-size: 12px; text-align: right; }
+.ps-force.s1 i.on { background: #d64545; }
+.ps-force.s2 i.on { background: #e0a020; }
+.ps-force.s3 i.on, .ps-force.s4 i.on { background: var(--a-trait, #6cc847); }
+.ps-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ks-f input.ps-code { max-width: 200px; font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: .4em; text-align: center; }
+.ps-note { display: flex; align-items: flex-start; gap: 6px; margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--ks-so); color: var(--ks-mu); font-size: 13.5px; }
+.ps-note .ks-ico { flex: none; margin-top: 2px; }

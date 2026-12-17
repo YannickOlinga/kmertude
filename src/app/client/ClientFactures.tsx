@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
-import { Icon } from '../icons'
-import { Bd, Field, Loadable, Modal, Msg, type Status } from '../ui'
+import { Bd, Field, Illu, Loadable, Modal, Msg, type Status } from '../ui'
 import {
   FACTURE_STATUT, dateFr, fcfa, getEncours, initierMomo, listFactures, type Facture,
 } from '../../lib/backend'
@@ -92,6 +91,7 @@ export default function ClientFactures() {
         <h2>Historique</h2>
         {factures.length === 0 ? (
           <div className="ks-card cp-empty"> 
+            <Illu name="factures" />
             <b>Aucune facture pour le moment</b>
             <p className="ks-mu ks-sm">Elles sont émises chaque mois à partir des séances validées.</p>
           </div>
@@ -121,7 +121,7 @@ export default function ClientFactures() {
         <Modal title="Payer par Mobile Money" onClose={close}>
           {sent ? (
             <div className="cf-sent">
-              <span className="cp-empty-ico"><Icon name="receipt" size={24} /></span>
+              <Illu name="envoye" />
               <b>Demande envoyée</b>
               <p className="ks-mu ks-sm">Validez le paiement sur votre téléphone avec votre code secret. La facture sera mise à jour automatiquement.</p>
               <button type="button" className="ks-btn p w" onClick={close}>Fermer</button>

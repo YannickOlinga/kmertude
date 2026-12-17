@@ -6,6 +6,7 @@ import {
   isValidEmail, isValidPhone, saveRequest, type StoredRequest, type TeacherRequest,
 } from '../lib/teacherRequests'
 import './RequestFlow.css'
+import { Illu } from './Illu'
 
 const STEPS = ['Profil', 'Lieu', 'Classe', 'Matières', 'Coordonnées'] as const
 const PHONE = '+237 622 244 994'
@@ -248,7 +249,7 @@ function Confirmation({ request }: { request: StoredRequest }) {
   const when = request.callbackSlot === CALLBACK_SLOTS[0] ? 'très rapidement' : `sur le créneau « ${request.callbackSlot} »`
   return (
     <div className="rf rf-done" role="status">
-      <div className="rf-done-icon" aria-hidden="true">✓</div>
+      <Illu name="envoye" />
       <h2>Merci {request.firstName}, votre demande est bien enregistrée !</h2>
       <p className="rf-done-lead">
         Un conseiller pédagogique vous rappelle {when} au <strong>{request.phone}</strong>. Référence : <strong>{request.reference}</strong>

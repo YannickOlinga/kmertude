@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import AppShell from './AppShell'
 import PageHero from './PageHero'
 import { Icon } from './icons'
-import { Bd, Loadable, type Status } from './ui'
+import { Bd, Illu, Loadable, type Status } from './ui'
 import SeanceSheet from './SeanceSheet'
 import { SEANCE_STATUT, fcfa, heuresRestantes, listComptesRendus, listCourses, listMissions, type CompteRendu, type Course, type Mission } from '../lib/backend'
 import { useSession } from '../lib/session'
@@ -22,6 +22,10 @@ const heure = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour:
 const moisCle = (iso: string) => iso.slice(0, 7)
 const moisLabel = (cle: string) => new Date(`${cle}-01T12:00:00`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 const ABSENCES = ['absence_eleve', 'absence_enseignant', 'annulee']
+const FILTRES_VALIDES: Filtre[] = ['toutes', 'a_venir', 'a_traiter', 'validee', 'contestee', 'absences']
+
+// Élève d'une séance : celui de la séance, sinon celui de sa mission
+const eleveDe = (c: Course, m?: Mission) => c.beneficiaire_id ?? m?.beneficiaire_id ?? null
 
 // « À traiter » dépend du rôle : déclarer pour l'enseignant, confirmer pour la famille
 const aTraiter = (c: Course, role: Role) => (role === 'enseignant' ? c.status === 'planifiee' && c.is_past : c.status === 'declaree')
@@ -73,12 +77,15 @@ export default function SeancesHistory() {
     const parSeance = new Map(rapports.filter((r) => r.course_id != null).map((r) => [r.course_id!, r]))
     return { courses, missions: new Map(missions.map((m) => [m.id, m])), rapports: parSeance }
   })
-  const [filtre, setFiltre] = useState<Filtre>('toutes')
-  const [mission, setMission] = useState<number | 'all'>('all')
+  // ?seance=ID : fiche ouverte (lien direct, retour arrière du navigateur pour fermer)
+  // ?filtre=a_venir, ?eleve=ID et ?mission=ID : filtres pré-sélectionnés depuis un lien
+  const [params, setParams] = useSearchParams()
+  const filtreUrl = params.get('filtre')
+  const [filtre, setFiltre] = useState<Filtre>(FILTRES_VALIDES.includes(filtreUrl as Filtre) ? filtreUrl as Filtre : 'toutes')
+  const [eleve, setEleve] = useState<number | 'all'>(Number(params.get('eleve')) || 'all')
+  const [mission, setMission] = useState<number | 'all'>(Number(params.get('mission')) || 'all')
   const [mois, setMois] = useState<string>('all')
   const [q, setQ] = useState('')
-  // ?seance=ID : fiche ouverte (lien direct, retour arrière du navigateur pour fermer)
-  const [params, setParams] = useSearchParams()
   const openId = Number(params.get('seance')) || null
   const openSheet = (id: number) => setParams((p) => { const n = new URLSearchParams(p); n.set('seance', String(id)); return n })
   const closeSheet = () => setParams((p) => { const n = new URLSearchParams(p); n.delete('seance'); return n })
@@ -86,6 +93,20 @@ export default function SeancesHistory() {
   const all = useMemo(() => [...(data.data?.courses ?? [])].sort((a, b) => b.date_heure_debut.localeCompare(a.date_heure_debut)), [data.data])
   const missions = data.data?.missions ?? new Map<number, Mission>()
   const moisDispo = [...new Set(all.map((c) => moisCle(c.date_heure_debut)))]
+  // Élèves présents dans les missions (prénom + nom), triés par prénom
+  const eleves = useMemo(() => {
+    const out = new Map<number, string>()
+    for (const m of data.data?.missions.values() ?? []) {
+      if (m.beneficiaire_id != null && m.beneficiaire) out.set(m.beneficiaire_id, `${m.beneficiaire.prenom} ${m.beneficiaire.nom}`.trim())
+    }
+    return [...out.entries()].sort((a, b) => a[1].localeCompare(b[1], 'fr'))
+  }, [data.data])
+  // Missions proposées dans le filtre : seulement celles de l'élève choisi
+  const missionsDispo = [...missions.values()].filter((m) => eleve === 'all' || m.beneficiaire_id === eleve)
+  const choisirEleve = (v: number | 'all') => {
+    setEleve(v)
+    if (v !== 'all' && mission !== 'all' && missions.get(mission)?.beneficiaire_id !== v) setMission('all')
+  }
 
   const match = (c: Course, f: Filtre) =>
     f === 'toutes' ? true
@@ -94,6 +115,7 @@ export default function SeancesHistory() {
           : f === 'absences' ? ABSENCES.includes(c.status)
             : c.status === f
   const base = all
+    .filter((c) => eleve === 'all' || eleveDe(c, missions.get(c.mission_id)) === eleve)
     .filter((c) => mission === 'all' || c.mission_id === mission)
     .filter((c) => mois === 'all' || moisCle(c.date_heure_debut) === mois)
     .filter((c) => {
@@ -127,8 +149,8 @@ export default function SeancesHistory() {
     ['toutes', 'Toutes', ''], ['a_venir', 'À venir', 'blue'], ['a_traiter', role === 'enseignant' ? 'À déclarer' : 'À confirmer', 'amber'],
     ['validee', 'Validées', 'green'], ['contestee', 'Contestées', 'red'], ['absences', 'Absences & annulées', 'gray'],
   ]
-  const nbFiltres = [mission !== 'all', mois !== 'all', q.trim() !== ''].filter(Boolean).length
-  const reset = () => { setMission('all'); setMois('all'); setQ('') }
+  const nbFiltres = [eleve !== 'all', mission !== 'all', mois !== 'all', q.trim() !== ''].filter(Boolean).length
+  const reset = () => { setEleve('all'); setMission('all'); setMois('all'); setQ('') }
   const back = role === 'enseignant' ? '/enseignant/seance' : '/client/missions'
 
   return (
@@ -169,10 +191,16 @@ export default function SeancesHistory() {
               <Icon name="search" size={16} />
               <input type="search" placeholder="Rechercher un sujet, une notion, un élève…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher" />
             </label>
-            {missions.size > 0 && (
+            {eleves.length > 1 && (
+              <select className="ks-input sh-select" value={eleve} onChange={(e) => choisirEleve(e.target.value === 'all' ? 'all' : Number(e.target.value))} aria-label="Élève">
+                <option value="all">Tous les élèves</option>
+                {eleves.map(([id, nom]) => <option key={id} value={id}>{nom}</option>)}
+              </select>
+            )}
+            {missionsDispo.length > 0 && (
               <select className="ks-input sh-select" value={mission} onChange={(e) => setMission(e.target.value === 'all' ? 'all' : Number(e.target.value))} aria-label="Mission">
-                <option value="all">Mission globale (toutes)</option>
-                {[...missions.values()].map((m) => <option key={m.id} value={m.id}>{m.matiere}{m.beneficiaire ? ` · ${m.beneficiaire.prenom}` : ''}</option>)}
+                <option value="all">{eleve === 'all' ? 'Mission globale (toutes)' : 'Toutes ses missions'}</option>
+                {missionsDispo.map((m) => <option key={m.id} value={m.id}>{m.matiere}{m.beneficiaire ? ` · ${m.beneficiaire.prenom}` : ''}</option>)}
               </select>
             )}
             <select className="ks-input sh-select" value={mois} onChange={(e) => setMois(e.target.value)} aria-label="Mois">
@@ -188,6 +216,7 @@ export default function SeancesHistory() {
 
         {shown.length === 0 ? (
           <div className="ks-card cp-empty">
+            <Illu name="calendrier" />
             <b>Aucune séance</b>
             <p className="ks-mu ks-sm">{all.length === 0 ? 'Les séances apparaîtront ici dès la première planification.' : 'Aucune séance ne correspond à ces filtres.'}</p>
           </div>
@@ -243,7 +272,7 @@ export default function SeancesHistory() {
 
       {(() => {
         const c = openId ? all.find((x) => x.id === openId) : undefined
-        return c ? <SeanceSheet course={c} mission={missions.get(c.mission_id)} role={role} status={statut(c, role)} onClose={closeSheet} /> : null
+        return c ? <SeanceSheet course={c} mission={missions.get(c.mission_id)} role={role} status={statut(c, role)} onClose={closeSheet} rapport={data.data?.rapports.get(c.id) ?? null} /> : null
       })()}
     </AppShell>
   )

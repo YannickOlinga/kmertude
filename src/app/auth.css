@@ -242,3 +242,11 @@
 @media (max-width: 420px) { .au-roles { grid-template-columns: 1fr; } }
 @media (max-width: 360px) { .au-row { grid-template-columns: 1fr; } }
 .au-caps { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; color: #b7791f; font-size: 12.5px; font-weight: 600; }
+
+/* Connexion en deux étapes (code reçu par e-mail) */
+.au-2fa-ico { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 12px; border-radius: 12px; background: var(--a-accent-l, #e3f5d8); color: #1f6f2b; }
+:root[data-theme="dark"] .au-2fa-ico { background: rgba(125, 214, 88, .16); color: #9fe07f; }
+.au-input input.au-code { font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: .45em; }
+.au-2fa-alt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.ks.ks-v .au-2fa-alt .au-link { padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; }
+.ks.ks-v .au-2fa-alt .au-link:disabled { color: var(--au-mu); text-decoration: none; cursor: default; }

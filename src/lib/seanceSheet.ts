@@ -1,5 +1,5 @@
 // Fiche de séance : données communes à l'affichage, au partage (texte) et au PDF.
-import { SEANCE_STATUT, dateFr, fcfa, type Course, type Mission } from './backend'
+import { SEANCE_STATUT, dateFr, fcfa, type CompteRendu, type Course, type Mission } from './backend'
 
 export type SheetRole = 'enseignant' | 'famille'
 export type SheetData = {
@@ -17,7 +17,25 @@ export type SheetData = {
   pedago: { titre: string; texte: string }[]
   contestation: { motif: string | null; decision: string | null; part: string | null; partielle: boolean } | null
   etapes: { label: string; date: string | null; fait: boolean; ton?: 'ok' | 'er' | 'wn' }[]
+  // Compte rendu de l'enseignant (texte + rubriques détaillées), affiché et téléchargeable seul
+  compteRendu: { titre: string; texte: string; ton?: 'ok' | 'wn' }[]
+  dateCompteRendu: string | null
 }
+
+// Rubriques du compte rendu détaillé (/reports), dans l'ordre de lecture
+const RUBRIQUES: [keyof CompteRendu, string, ('ok' | 'wn')?][] = [
+  ['notions_abordees', 'Notions abordées'],
+  ['niveau_assimilation', 'Niveau d’assimilation'],
+  ['attitude_concentration', 'Attitude et concentration'],
+  ['progres_eleve', 'Progrès de l’élève', 'ok'],
+  ['points_forts', 'Points forts', 'ok'],
+  ['points_blocage', 'Points de blocage', 'wn'],
+  ['points_amelioration', 'À améliorer', 'wn'],
+  ['exercices_recommandes', 'Exercices recommandés'],
+  ['recommandations', 'Recommandations'],
+  ['remarques_parents', 'Message aux parents', 'ok'],
+]
+const meme = (a?: string | null, b?: string | null) => Boolean(a && b && a.trim() === b.trim())
 
 const MODE: Record<string, string> = { presentiel: 'Présentiel (à domicile)', en_ligne: 'En ligne', hybride: 'Hybride' }
 const minutes = (c: Course) => c.heures_declarees ?? c.duree_minutes
@@ -37,7 +55,7 @@ export function statutLabel(c: Course, role: SheetRole) {
   return SEANCE_STATUT[c.status].label
 }
 
-export function buildSheet(c: Course, m: Mission | undefined, role: SheetRole, enseignant?: string | null): SheetData {
+export function buildSheet(c: Course, m: Mission | undefined, role: SheetRole, enseignant?: string | null, rapport?: CompteRendu | null): SheetData {
   const prevue = c.duree_minutes
   const reelle = minutes(c)
   const pct = c.pourcentage_facturation != null && c.pourcentage_facturation < 100 ? c.pourcentage_facturation : null
@@ -65,11 +83,20 @@ export function buildSheet(c: Course, m: Mission | undefined, role: SheetRole, e
   }
   if (c.est_tardive) infos.push(['Déclaration', 'Tardive (plus de 48 h après le cours)'])
 
+  // Compte rendu : texte de la séance + rubriques du rapport détaillé, sans doublons
+  const compteRendu: SheetData['compteRendu'] = []
+  const resume = c.compte_rendu || rapport?.contenu || null
+  if (resume) compteRendu.push({ titre: 'Compte rendu de l’enseignant', texte: resume })
+  if (rapport?.contenu && c.compte_rendu && !meme(rapport.contenu, c.compte_rendu)) compteRendu.push({ titre: 'Détail', texte: rapport.contenu })
+  for (const [k, titre, ton] of RUBRIQUES) {
+    const v = rapport?.[k] ?? (k === 'progres_eleve' ? c.progres_eleve : null)
+    if (typeof v === 'string' && v.trim() && !compteRendu.some((b) => meme(b.texte, v))) compteRendu.push({ titre, texte: v, ton })
+  }
+  if (c.devoirs_donnes && !compteRendu.some((b) => meme(b.texte, c.devoirs_donnes))) compteRendu.push({ titre: 'Devoirs', texte: c.devoirs_donnes })
+
   const blocs: SheetData['blocs'] = []
   if (c.objectifs_seance) blocs.push({ titre: 'Objectifs de la séance', texte: c.objectifs_seance })
-  if (c.compte_rendu) blocs.push({ titre: 'Compte rendu de l’enseignant', texte: c.compte_rendu })
-  if (c.progres_eleve) blocs.push({ titre: 'Progrès de l’élève', texte: c.progres_eleve })
-  if (c.devoirs_donnes) blocs.push({ titre: 'Devoirs', texte: c.devoirs_donnes })
+  for (const b of compteRendu) blocs.push({ titre: b.titre, texte: b.texte })
   if (c.motif_contestation) blocs.push({ titre: role === 'famille' ? 'Votre contestation' : 'Contestation de la famille', texte: c.motif_contestation, ton: 'er' })
   if (c.resolution_admin) blocs.push({ titre: `Décision de l’équipe Kmertude${part ? ` · ${part}` : ''}`, texte: c.resolution_admin, ton: 'ok' })
 
@@ -103,7 +130,8 @@ export function buildSheet(c: Course, m: Mission | undefined, role: SheetRole, e
   if (niveau) details.push(['Niveau', niveau])
   if (c.mode_cours) details.push(['Modalité', MODE[c.mode_cours] ?? c.mode_cours])
   if (c.est_tardive) details.push(['Déclaration', 'Tardive (plus de 48 h après le cours)'])
-  const pedago = blocs.filter((b) => !b.ton).map(({ titre, texte }) => ({ titre, texte }))
+  // Hors compte rendu (affiché à part) : objectifs fixés avant la séance
+  const pedago = c.objectifs_seance ? [{ titre: 'Objectifs de la séance', texte: c.objectifs_seance }] : []
   const contestation = c.motif_contestation || c.resolution_admin
     ? { motif: c.motif_contestation ?? null, decision: c.resolution_admin ?? null, part, partielle: pct != null }
     : null
@@ -117,6 +145,8 @@ export function buildSheet(c: Course, m: Mission | undefined, role: SheetRole, e
     infos,
     blocs,
     etapes,
+    compteRendu,
+    dateCompteRendu: rapport?.date_soumission ?? c.date_declaration ?? null,
   }
 }
 
@@ -125,6 +155,25 @@ export function sheetText(d: SheetData) {
   const lines = [`Fiche de séance ${d.ref} — Kmertude`, d.titre, '', ...d.infos.map(([k, v]) => `• ${k} : ${v}`)]
   for (const b of d.blocs) lines.push('', `${b.titre} :`, b.texte)
   return lines.join('\n')
+}
+
+// Compte rendu seul, en texte (copie / partage / fichier .txt)
+export function compteRenduText(d: SheetData) {
+  const lines = [`Compte rendu de séance ${d.ref} — Kmertude`, d.titre, d.sousTitre]
+  if (d.eleve) lines.push(`Élève : ${d.eleve}`)
+  if (d.enseignant) lines.push(`Enseignant : ${d.enseignant}`)
+  if (d.dateCompteRendu) lines.push(`Rédigé le ${dateFr(d.dateCompteRendu, true)}`)
+  for (const b of d.compteRendu) lines.push('', `${b.titre} :`, b.texte)
+  return lines.join('\n')
+}
+
+// Déclenche le téléchargement d'un fichier généré dans le navigateur
+export function telecharger(blob: Blob, nom: string) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = nom
+  a.click()
+  window.setTimeout(() => URL.revokeObjectURL(a.href), 2000)
 }
 
 /* ---------- PDF (jsPDF chargé à la demande) ---------- */
@@ -137,7 +186,10 @@ const pdfSafe = (s: string) => s
   .replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/•/g, '-')
   .replace(NON_LATIN1, '')
 
-export async function sheetPdf(d: SheetData): Promise<Blob> {
+// mode 'fiche' : toute la séance (infos, compte rendu, contestation, suivi)
+// mode 'compte-rendu' : uniquement le compte rendu, avec l'en-tête d'identification
+export async function sheetPdf(d: SheetData, mode: 'fiche' | 'compte-rendu' = 'fiche'): Promise<Blob> {
+  const seul = mode === 'compte-rendu'
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const W = 210
@@ -156,7 +208,7 @@ export async function sheetPdf(d: SheetData): Promise<Blob> {
   doc.setFillColor(34, 197, 94).circle(M + 1.8, y + 4.4, 1.8, 'F')
   doc.setFillColor(255, 255, 255).circle(M + 1.8, y + 4.4, 1.08, 'F')
   doc.setFont('helvetica', 'normal').setFontSize(8.5).setTextColor(...mu).text('soutien scolaire', M + 5, y + 5.4)
-  doc.setFontSize(9).text(pdfSafe(`Fiche de séance  ${d.ref}`), W - M, y, { align: 'right' })
+  doc.setFontSize(9).text(pdfSafe(`${seul ? 'Compte rendu de séance' : 'Fiche de séance'}  ${d.ref}`), W - M, y, { align: 'right' })
   y += 10
   doc.setDrawColor(...line).setLineWidth(.3).line(M, y, W - M, y)
   y += 12
@@ -174,9 +226,15 @@ export async function sheetPdf(d: SheetData): Promise<Blob> {
   doc.setTextColor(...ink).text(pdfSafe(d.statut), M + 4, y + 4.5)
   y += 14
 
-  // Informations (tableau clé / valeur)
+  // Informations (tableau clé / valeur) ; compte rendu seul : identification uniquement
   doc.setDrawColor(...line).setLineWidth(.2)
-  for (const [k, v] of d.infos) {
+  const infos: [string, string][] = seul
+    ? [
+      ...d.infos.filter(([k]) => ['Date', 'Horaire', 'Matière', 'Élève', 'Enseignant'].includes(k)),
+      ...(d.dateCompteRendu ? [['Rédigé le', dateFr(d.dateCompteRendu, true)] as [string, string]] : []),
+    ]
+    : d.infos
+  for (const [k, v] of infos) {
     const val = doc.splitTextToSize(pdfSafe(v), CW - 52)
     const h = Math.max(1, val.length) * 5 + 4
     need(h)
@@ -188,7 +246,9 @@ export async function sheetPdf(d: SheetData): Promise<Blob> {
   y += 8
 
   // Blocs de texte
-  for (const b of d.blocs) {
+  const blocs = seul ? d.compteRendu.map((b) => ({ titre: b.titre, texte: b.texte, ton: b.ton === 'ok' ? 'ok' as const : undefined })) : d.blocs
+  if (seul && blocs.length === 0) blocs.push({ titre: 'Compte rendu', texte: 'Le compte rendu n’a pas encore été rédigé.', ton: undefined })
+  for (const b of blocs) {
     const body = doc.splitTextToSize(pdfSafe(b.texte), CW - 8)
     const h = body.length * 5 + 14
     need(Math.min(h, 60))
@@ -201,7 +261,8 @@ export async function sheetPdf(d: SheetData): Promise<Blob> {
     y += h + 5
   }
 
-  // Suivi
+  // Suivi (fiche complète uniquement)
+  if (!seul) {
   need(12 + d.etapes.length * 7)
   y += 2
   doc.setFont('helvetica', 'bold').setFontSize(11).setTextColor(...ink).text('Suivi', M, y)
@@ -213,6 +274,7 @@ export async function sheetPdf(d: SheetData): Promise<Blob> {
     doc.setFont('helvetica', e.fait ? 'normal' : 'italic').setFontSize(9.5).setTextColor(...(e.fait ? ink : mu)).text(pdfSafe(e.label), M + 6, y)
     if (e.date) doc.setTextColor(...mu).text(pdfSafe(dateFr(e.date, true)), W - M, y, { align: 'right' })
     y += 7
+  }
   }
 
   // Pied de page sur chaque page

@@ -5,7 +5,7 @@ import PageHero from './PageHero'
 import { Icon } from './icons'
 import { EleveAvatar } from './EleveAvatar'
 import { avatarDe, graineDe } from '../lib/avatarEleve'
-import { Loadable } from './ui'
+import { Illu, Loadable } from './ui'
 import { ChartCard, LineChart, RankedBars, type Serie } from './charts/Charts'
 import { listBeneficiaires, type Mission } from '../lib/backend'
 import { ASSIMILATION, ATTITUDE, libelle, loadProgression, type Evaluation } from '../lib/progression'
@@ -224,7 +224,7 @@ export default function SuiviEleve() {
           <>
             {r.nbSeances === 0 ? (
               <div className="ks-card cp-empty">
-                <span className="cp-empty-ico"><Icon name="trend" size={24} /></span>
+                <Illu name="lecture" />
                 <b>Pas encore de séance évaluée</b>
                 <p className="ks-mu ks-sm">La progression apparaît ici après les premières séances, dès que l’enseignant envoie son compte rendu.</p>
               </div>

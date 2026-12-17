@@ -203,7 +203,6 @@
 .ms-mention { padding: 0 3px; border-radius: 4px; background: color-mix(in srgb, var(--a-trait, #6cc847) 22%, transparent); color: inherit; font-weight: 600; text-decoration: none; }
 a.ms-mention:hover { text-decoration: underline; }
 .ms-team-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; background: var(--a-accent-l, #e3f5d8); color: #1f6f2b; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
-.ms-team-badge .kc { color: #25d366; }
 .ms-msg.mine .ms-author { align-self: flex-end; margin: 0 4px 3px 0; }
 .ms-cible { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; font-size: 12px; color: var(--ks-mu); }
 .ms-cible button { padding: 4px 10px; border: 1px solid var(--ks-ln); border-radius: 99px; background: var(--ks-card); color: var(--ks-ink); font: inherit; font-size: 12px; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
@@ -213,3 +212,9 @@ a.ms-mention:hover { text-decoration: underline; }
 .ms-suggest li[aria-selected="true"] button, .ms-suggest button:hover { background: var(--a-accent-l, #e3f5d8); }
 .ms-suggest small { color: var(--ks-mu); }
 :root[data-theme="dark"] .ms-team-badge { background: color-mix(in srgb, #6cc847 20%, transparent); color: #a6e39a; }
+
+/* Pastille de l'équipe : initiale K + badge bleu en médaillon */
+.ms-av-team { position: relative; overflow: visible; }
+.ms-av-team .ms-av-badge { position: absolute; right: -3px; bottom: -3px; margin: 0; border-radius: 50%; background: var(--ks-card, #fff); box-shadow: 0 0 0 1.5px var(--ks-card, #fff); }
+.ms-av-team .ms-av-badge::after, .ms-av-team .ms-av-badge::before { display: none; }
+.ms-team-badge .kc { margin-left: 0; }

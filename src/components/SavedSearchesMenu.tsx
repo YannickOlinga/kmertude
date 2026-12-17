@@ -10,6 +10,7 @@ import {
   type SavedSearch,
 } from '../lib/savedSearches'
 import './SavedSearchesMenu.css'
+import { Illu } from './Illu'
 
 export default function SavedSearchesMenu() {
   const searches = useSavedSearches()
@@ -59,6 +60,7 @@ export default function SavedSearchesMenu() {
 
           {searches.length === 0 ? (
             <p className="ssm-empty">
+              <Illu name="recherche" size="sm" />
               Aucune recherche enregistrée. Lancez une recherche depuis l’accueil, elle apparaîtra ici avec ses filtres.
             </p>
           ) : (

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import AppShell from './AppShell'
 import { Icon } from './icons'
 import { EleveAvatar } from './EleveAvatar'
-import { Loadable } from './ui'
+import { Illu, Loadable } from './ui'
 import { BadgeCertifie } from './Certifie'
 import {
   getFamille, getPresentationEnseignant, listConversations, listEnseignants, listMessages, listMissions, listMissionsAdmin,
@@ -38,7 +38,13 @@ type MessageFil = Message & { eleve?: EleveFil }
 
 // Pastille d'une personne, ou de l'équipe Kmertude
 function Pastille({ p, size = 40, className = '' }: { p: Personne | 'equipe'; size?: number; className?: string }) {
-  if (p === 'equipe') return <span className={`ms-av ms-av-team ${className}`} style={{ width: size, height: size, fontSize: Math.round(size * 0.4) }} aria-hidden="true">K</span>
+  if (p === 'equipe') {
+    return (
+      <span className={`ms-av ms-av-team ${className}`} style={{ width: size, height: size, fontSize: Math.round(size * 0.4) }} aria-hidden="true">
+        K<BadgeCertifie equipe size={Math.max(11, Math.round(size * 0.45))} className="ms-av-badge" />
+      </span>
+    )
+  }
   return <EleveAvatar avatar={p.avatar} graine={p.graine} texte={initialesDe(p.nom)} size={size} className={`ms-av-img ${className}`} />
 }
 // En-tête et liste : l'interlocuteur ; pour l'admin, la famille avec l'enseignant en médaillon
@@ -150,7 +156,7 @@ function Contenu({ texte, eleves, role }: { texte: string; eleves: EleveFil[]; r
 }
 
 // Badge de l'équipe sur ses messages
-const BadgeEquipe = () => <span className="ms-team-badge"><BadgeCertifie size={12} /> Équipe Kmertude</span>
+const BadgeEquipe = () => <span className="ms-team-badge">Équipe Kmertude<BadgeCertifie equipe size={13} /></span>
 
 function ThreadView({ thread, me, role, onBack, onActivity }: {
   thread: Thread
@@ -281,7 +287,7 @@ function ThreadView({ thread, me, role, onBack, onActivity }: {
         <Loadable loading={msgs.loading && !msgs.data} error={msgs.error} onRetry={reload}>
           {count === 0 ? (
             <div className="ms-empty">
-              <span className="ms-empty-ico" aria-hidden="true"><Icon name="chat" size={26} /></span>
+              <Illu name="envoye" />
               <b>Démarrez la conversation</b>
               <p>{role === 'enseignant' ? 'Présentez-vous et proposez un créneau pour la première séance.' : role === 'famille' ? 'Posez vos questions à l’enseignant ou convenez d’un horaire.' : 'Les messages de cette mission apparaîtront ici.'}</p>
             </div>
@@ -411,7 +417,7 @@ export default function MessagesPage() {
             <input className="ks-input" type="search" placeholder="Rechercher…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher une conversation" />
           </label>
           <Loadable loading={threads.loading && !threads.data} error={threads.error} onRetry={reloadThreads}
-            empty={shown.length === 0}
+            empty={shown.length === 0} illu={needle ? 'recherche' : 'messages'}
             emptyText={needle ? 'Aucune conversation trouvée.' : role === 'administrateur' ? 'Aucune conversation pour le moment.' : 'Une conversation s’ouvre automatiquement dès qu’une mission démarre.'}>
             <ul>
               {shown.map((t) => (
@@ -438,7 +444,7 @@ export default function MessagesPage() {
         ) : (
           <section className="ms-thread ms-placeholder">
             <div className="ms-empty">
-              <span className="ms-empty-ico" aria-hidden="true"><Icon name="mail" size={26} /></span>
+              <Illu name="messages" />
               <b>Sélectionnez une conversation</b>
               <p>{role === 'enseignant'
                 ? 'Un seul fil par famille, pour tous les élèves que vous suivez. Tapez @ pour citer un élève.'

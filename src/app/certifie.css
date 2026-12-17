@@ -3,6 +3,11 @@
 .kc svg { display: block; }
 :root[data-theme="dark"] .kc { color: #21c063; }
 
+/* Comptes de l'équipe Kmertude : même rosette, en bleu */
+.kc.kc-equipe { color: #0a7cff; }
+:root[data-theme="dark"] .kc.kc-equipe { color: #3d9bff; }
+.kc.kc-equipe:focus-visible { outline-color: #0a7cff; }
+
 /* Version des titres et fiches : même rosette, juste un peu d'air, sans pastille autour */
 .kc.kc-lab { margin-left: .4em; vertical-align: middle; cursor: help; }
 

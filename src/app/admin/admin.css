@@ -423,3 +423,30 @@ a.ad-tcell-id:focus-visible { outline: none; border-radius: 6px; box-shadow: 0 0
   .ad-accord { grid-template-columns: 1fr auto; }
   .ad-accord-acts { grid-column: 1 / -1; justify-content: flex-start; }
 }
+
+/* Cockpit › décision sur un accord (confirmer / refuser) */
+.ad-decision { display: grid; gap: 10px; }
+.ad-decision-recap { display: grid; gap: 6px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--ks-so); }
+.ad-decision-recap > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px; font-size: 14px; }
+.ad-decision-recap dt { color: var(--ks-mu); }
+.ad-decision-recap dd { margin: 0; font-weight: 600; }
+.ad-dmotifs { display: grid; gap: 8px; }
+.ad-dmotif { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--ks-ln); border-radius: 10px; cursor: pointer; font-size: 14px; transition: border-color .15s ease, background-color .15s ease; }
+.ad-dmotif:hover { border-color: var(--ks-mu); }
+.ad-dmotif.on { border-color: var(--ks-er); background: var(--ks-erb); }
+.ad-dmotif input { margin-top: 3px; accent-color: var(--ks-er); }
+.ad-decision-acts { justify-content: flex-end; }
+.ad-accord-ok { margin: 0 0 10px; }
+@media (max-width: 480px) { .ad-decision-recap > div { grid-template-columns: 1fr; gap: 0; } }
+
+/* Cockpit : tuiles d'indicateurs compactes, 4 puis 5 par ligne */
+.ad-kpis-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ks.ks-v .ad-kpis-compact { gap: 10px; }
+.ks.ks-v .ad-kpis-compact .ad-kpi { gap: 6px 10px; padding: 14px 16px; }
+.ks.ks-v .ad-kpis-compact .ad-kpi-ico { width: 30px; height: 30px; }
+.ks.ks-v .ad-kpis-compact .ad-kpi-label { font-size: 12.5px; line-height: 1.25; }
+.ks.ks-v .ad-kpis-compact .ad-kpi-value b { font-size: 24px; }
+.ks.ks-v .ad-kpis-compact .ad-kpi-go { top: 12px; right: 12px; }
+.ks.ks-v .ad-kpis-compact + .ad-h, .ks.ks-v .ad-kpis-compact ~ .ad-h { margin-top: 20px !important; }
+@media (max-width: 1100px) { .ad-kpis-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .ad-kpis-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

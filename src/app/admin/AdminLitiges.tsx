@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
-import { Bd, Field, Loadable, Modal, Msg } from '../ui'
+import { Bd, Field, Illu, Loadable, Modal, Msg } from '../ui'
 import {
   SEANCE_STATUT, arbitrerSeance, dateFr, fcfa, listCourses, listMissions, type Course, type DecisionArbitrage, type Mission,
 } from '../../lib/backend'
@@ -89,6 +89,7 @@ export default function AdminLitiges() {
       <Loadable loading={data.loading} error={data.error} onRetry={data.reload}>
         {list.length === 0 ? (
           <div className="ks-card cp-empty">
+            <Illu name="termine" />
             <b>Aucun litige en cours</b>
             <p className="ks-mu ks-sm">Les séances contestées par une famille apparaîtront ici.</p>
           </div>

@@ -4,6 +4,7 @@ import './navbar.css'
 import Button from './Button.tsx'
 import Logo from './Logo'
 import LangToggle from '../app/LangToggle'
+import { BadgeCertifie } from '../app/Certifie'
 import { HOME_BY_ROLE, displayName, logout, useSession } from '../lib/session'
 import { EleveAvatar } from '../app/EleveAvatar'
 import { avatarCompte, graineCompte, initialesDe } from '../lib/avatarEleve'
@@ -107,7 +108,7 @@ export default function Navbar() {
         <>
           <Link to={accountHref} className="navbar-item navbar-account navbar-user" title="Mon espace">
             <EleveAvatar avatar={avatarCompte(session.user)} graine={graineCompte(session.user)} texte={initialesDe(nom)} size={26} />
-            <span className="navbar-user-name">{nom}</span>
+            <span className="navbar-user-name">{nom}</span>{session.user.user_type === 'administrateur' && <BadgeCertifie equipe size={13} className="navbar-user-badge" />}
           </Link>
           <button type="button" className="navbar-item navbar-logout" title="Déconnexion" aria-label="Déconnexion" onClick={seDeconnecter}>
             <LogoutIcon />

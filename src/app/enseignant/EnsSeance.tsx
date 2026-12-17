@@ -7,7 +7,7 @@ import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
 import { avatarCompte, graineCompte, graineDe, initialesDe } from '../../lib/avatarEleve'
-import { Bd, Field, Loadable, Msg, Req, type Status } from '../ui'
+import { Bd, Field, Illu, Loadable, Msg, Req, type Status } from '../ui'
 import {
   MISSION_STATUS, MODALITE_LABEL, SEANCE_STATUT, createCourse, dateFr, declarerSeance, fcfa, getDemande, getFamille, listCourses, listMissions,
   type Course, type Mission,
@@ -294,12 +294,14 @@ export default function EnsSeance() {
         )}
         {toutes.length > 0 && missions.length === 0 && (
           <div className="ks-card cp-empty">
+            <Illu name="enseignement" />
             <b>{vue === 'terminees' ? 'Aucune mission terminée' : 'Aucune mission en cours'}</b>
             <p className="ks-mu ks-sm">Changez d’onglet pour voir vos autres missions.</p>
           </div>
         )}
         {toutes.length === 0 && (
           <div className="ks-card cp-empty">
+            <Illu name="enseignement" />
              <b>Aucune mission active</b>
             <p className="ks-mu ks-sm">Acceptez une proposition pour commencer vos cours.</p>
           </div>

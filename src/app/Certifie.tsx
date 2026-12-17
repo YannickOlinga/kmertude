@@ -6,10 +6,11 @@ import './certifie.css'
 // Rosette à 12 festons (24 sommets alternés), adoucie par un trait arrondi de la même couleur
 const ROSETTE = 'M12 1L14.41 3.02L17.5 2.47L18.58 5.42L21.53 6.5L20.98 9.59L23 12L20.98 14.41L21.53 17.5L18.58 18.58L17.5 21.53L14.41 20.98L12 23L9.59 20.98L6.5 21.53L5.42 18.58L2.47 17.5L3.02 14.41L1 12L3.02 9.59L2.47 6.5L5.42 5.42L6.5 2.47L9.59 3.02Z'
 
-export function BadgeCertifie({ size = 16, className = '', label = false }: { size?: number; className?: string; label?: boolean }) {
-  const texte = label ? 'Compte vérifié par l’équipe Kmertude' : 'Compte certifié par Kmertude'
+// `equipe` : badge bleu des comptes officiels de l'équipe Kmertude (administrateurs)
+export function BadgeCertifie({ size = 16, className = '', label = false, equipe = false }: { size?: number; className?: string; label?: boolean; equipe?: boolean }) {
+  const texte = equipe ? 'Compte officiel de l’équipe Kmertude' : label ? 'Compte vérifié par l’équipe Kmertude' : 'Compte certifié par Kmertude'
   return (
-    <span className={`kc ${label ? 'kc-lab' : ''} ${className}`} role="img" aria-label={texte} data-tip={texte} tabIndex={label ? 0 : undefined}
+    <span className={`kc ${label ? 'kc-lab' : ''} ${equipe ? 'kc-equipe' : ''} ${className}`} role="img" aria-label={texte} data-tip={texte} tabIndex={label ? 0 : undefined}
       style={label ? undefined : { width: size, height: size }}>
       <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false">
         <path d={ROSETTE} fill="currentColor" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />

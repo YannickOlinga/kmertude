@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { displayName, logout, useSession, type UserType } from '../lib/session'
 import { listConversations } from '../lib/backend'
+import { BadgeCertifie } from './Certifie'
 import { Icon, type IconName } from './icons'
 import Tour from './Tour'
 import Logo from '../components/Logo'
@@ -56,25 +57,55 @@ function useUnread(enabled: boolean) {
   return n
 }
 
-function UserBox() {
+function UserBox({ side = false }: { side?: boolean }) {
   const session = useSession()
   const navigate = useNavigate()
   if (!session) return null
   const name = displayName(session.user)
-  return (
-    <div className="ks-user">
+  const admin = session.user.user_type === 'administrateur'
+  const outils = (
+    <>
       <NotificationBell />
       <LangToggle />
       <ThemeToggle />
       <button type="button" className="ks-help" title="Revoir le tutoriel" aria-label="Revoir le tutoriel" onClick={restartTour}>?</button>
+    </>
+  )
+  const deconnexion = (
+    <button type="button" className="ks-logout" title="Déconnexion" aria-label="Déconnexion"
+      onClick={async () => { await logout(); navigate('/login', { replace: true }) }}>
+      <Icon name="logout" />
+    </button>
+  )
+  const avatar = <EleveAvatar avatar={avatarCompte(session.user)} graine={graineCompte(session.user)} texte={initials(name)} size={side ? 34 : 32} className="ks-uav" />
+
+  // Barre latérale (back-office) : outils sur une rangée, carte du compte en dessous
+  if (side) {
+    return (
+      <div className="ks-user ks-user-side">
+        <div className="ks-side-tools">{outils}</div>
+        <div className="ks-side-me">
+          <Link to="/profil" className="ks-side-me-link" title="Mon profil" data-tour="profil">
+            {avatar}
+            <span className="ks-side-me-txt">
+              <span className="ks-uname"><span className="ks-uname-t">{name}</span>{admin && <BadgeCertifie equipe size={14} />}</span>
+              <small>{admin ? 'Administrateur' : 'Mon profil'}</small>
+            </span>
+          </Link>
+          {deconnexion}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="ks-user">
+      {outils}
       <Link to="/profil" title="Mon profil" data-tour="profil">
-        <EleveAvatar avatar={avatarCompte(session.user)} graine={graineCompte(session.user)} texte={initials(name)} size={32} className="ks-uav" />
-        <span className="ks-uname">{name}</span>
+        {avatar}
+        <span className="ks-uname"><span className="ks-uname-t">{name}</span>{admin && <BadgeCertifie equipe size={14} />}</span>
       </Link>
-      <button type="button" className="ks-logout" title="Déconnexion" aria-label="Déconnexion"
-        onClick={async () => { await logout(); navigate('/login', { replace: true }) }}>
-        <Icon name="logout" />
-      </button>
+      {deconnexion}
     </div>
   )
 }
@@ -104,8 +135,8 @@ export default function AppShell({ children, wide }: { children: ReactNode; wide
         <aside className="ks-side" aria-label="Back-office">
           {brand}
           <span className="ks-side-tag">Back-office</span>
-          {links}
-          <UserBox />
+          <nav className="ks-side-nav" aria-label="Menu du back-office">{links}</nav>
+          <UserBox side />
         </aside>
         <div className="ks-content"><main className="ks-main wide">{children}</main></div>
         {tour}

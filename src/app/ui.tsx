@@ -1,7 +1,10 @@
 // Petits composants partagés par les espaces client / enseignant / admin
 import { useEffect, useState, type ReactNode } from 'react'
 import { Icon } from './icons'
+import { Illu, type IlluName } from '../components/Illu'
 import './req.css'
+
+export { Illu, type IlluName }
 
 export type Tone = 'ok' | 'wn' | 'er' | undefined
 export type Status = { label: string; tone?: 'ok' | 'warn' | 'wn' | 'er' }
@@ -23,23 +26,30 @@ export function Alert({ tone, children }: { tone: 'ok' | 'wn' | 'er'; children: 
   return <div className={`ks-al ${tone}`} role={tone === 'er' ? 'alert' : 'status'}>{children}</div>
 }
 
-export function Loadable({ loading, error, empty, emptyText, onRetry, children }: {
+export function Loadable({ loading, error, empty, emptyText, onRetry, children, illu }: {
   loading: boolean
   error: string
   empty?: boolean
   emptyText?: string
   onRetry?: () => void
   children: ReactNode
+  illu?: IlluName | false
 }) {
   if (loading) return <p className="ks-state" role="status">Chargement…</p>
   if (error) {
     return (
-      <p className="ks-state err" role="alert">
-        {error} {onRetry && <button type="button" className="ks-btn sm" onClick={onRetry}>Réessayer</button>}
-      </p>
+      <div className="ks-state-illu err" role="alert">
+        <Illu name="erreur" size="sm" />
+        <p className="ks-state err">
+          {error} {onRetry && <button type="button" className="ks-btn sm" onClick={onRetry}>Réessayer</button>}
+        </p>
+      </div>
     )
   }
-  if (empty) return <p className="ks-state">{emptyText ?? 'Rien à afficher pour le moment.'}</p>
+  if (empty) {
+    const text = <p className="ks-state">{emptyText ?? 'Rien à afficher pour le moment.'}</p>
+    return illu === false ? text : <div className="ks-state-illu"><Illu name={illu ?? 'vide'} size="sm" />{text}</div>
+  }
   return <>{children}</>
 }
 

@@ -10,6 +10,7 @@ import './App.css'
 
 // Chargement à la demande : chaque page devient un chunk séparé pour
 // alléger le bundle initial (seule la page d'accueil est en eager).
+const PageIntrouvable = lazy(() => import('./pages/PageIntrouvable.tsx'))
 const DemandePage = lazy(() => import('./pages/DemandePage.tsx'))
 const DevenirEnseignantPage = lazy(() => import('./pages/DevenirEnseignantPage.tsx'))
 const UserCourses = lazy(() => import('./pages/UserCourses.tsx'))
@@ -139,6 +140,7 @@ function App() {
           {['mentions-legales', 'conditions-generales', 'donnees-personnelles', 'cookies'].map((slug) => (
             <Route key={slug} path={`/${slug}`} element={<LegalPage slug={slug} />} />
           ))}
+          <Route path="*" element={<PageIntrouvable />} />
         </Routes>
       </Suspense>
     </Router>

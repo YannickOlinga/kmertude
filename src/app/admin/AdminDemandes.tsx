@@ -6,7 +6,7 @@ import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
 import { BadgeCertifie } from '../Certifie'
 import { avatarCompte, graineCompte, initialesDe } from '../../lib/avatarEleve'
-import { Bd, Field, Loadable, Msg } from '../ui'
+import { Bd, Field, Illu, Loadable, Msg } from '../ui'
 import {
   DEMANDE_STATUT, MODALITE_LABEL, PROPOSITION_STATUT, confirmerAffectation, createProposition, dateFr, fcfa, getBeneficiaire,
   getFamille, getProposition, heuresRestantes, listDemandes, listPropositionsAdmin, updateDemande, type DemandeAdmin,
@@ -332,7 +332,7 @@ export default function AdminDemandes() {
       <Loadable loading={demandes.loading} error={demandes.error} onRetry={demandes.reload}>
         {list.length === 0 ? (
           <div className="ks-card cp-empty">
-            <span className="cp-empty-ico"><Icon name="inbox" size={24} /></span>
+            <Illu name="recherche" />
             <b>{filtresActifs ? 'Aucune demande ne correspond à la recherche' : 'Aucune demande dans cette catégorie'}</b>
             <p className="ks-mu ks-sm">{filtresActifs ? 'Modifiez ou effacez les filtres.' : 'Les nouvelles demandes des familles arrivent ici.'}</p>
           </div>

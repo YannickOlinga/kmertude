@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -17,10 +17,14 @@ export type PointCarte = {
 }
 
 // Pastilles : forme ET couleur différentes (losange orange = proposition, rond bleu = élève)
-const ICONES = {
-  proposition: L.divIcon({ className: 'ec-pin-wrap', html: '<span class="ec-pin prop"></span>', iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -12] }),
-  eleve: L.divIcon({ className: 'ec-pin-wrap', html: '<span class="ec-pin eleve"></span>', iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -12] }),
-}
+const icone = (type: PointCarte['type'], nouveau: boolean) => L.divIcon({
+  className: 'ec-pin-wrap', html: `<span class="ec-pin ${type === 'proposition' ? 'prop' : 'eleve'}${nouveau ? ' ec-new' : ''}"></span>`,
+  iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -12],
+})
+const ICONES = { proposition: icone('proposition', false), eleve: icone('eleve', false) }
+const ICONES_NOUVEAUX = { proposition: icone('proposition', true), eleve: icone('eleve', true) }
+// Empreinte des points : la carte n'est redessinée que si la base a réellement changé
+const empreinte = (ps: PointCarte[]) => JSON.stringify(ps.map((p) => [p.cle, p.type, p.titre, p.detail, p.etiquette ?? '', p.lieu.ville, p.lieu.arrondissement ?? '', p.lieu.quartier ?? '']))
 // Fond OpenStreetMap ; désaturé (et inversé en mode sombre) en CSS pour rester sobre
 const TUILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -72,6 +76,12 @@ export default function EnsCarte({ points, label = 'Carte des propositions en at
   const [introuvables, setIntrouvables] = useState(0)
   const [aide, setAide] = useState<string | null>(null)
   const bornesRef = useRef<L.LatLngExpression[]>([])
+  // Mise à jour en direct : mêmes données → rien ne bouge ; nouveaux points → mis en évidence
+  const sig = useMemo(() => empreinte(points), [points])
+  const pointsRef = useRef(points)
+  pointsRef.current = points
+  const clesVues = useRef<Set<string> | null>(null)
+  const clesCadrees = useRef('')
 
   // Carte et fond
   useEffect(() => {
@@ -138,7 +148,14 @@ export default function EnsCarte({ points, label = 'Carte des propositions en at
     const m = carte.current
     const g = couche.current
     if (!m || !g) return
-    g.clearLayers()
+    const points = pointsRef.current
+    const precedents = clesVues.current
+    const nouveaux = new Set(precedents ? points.map((p) => p.cle).filter((k) => !precedents.has(k)) : [])
+    // Recadrage seulement quand l'ensemble des points change (pas quand un détail est mis à jour)
+    const cles = points.map((p) => p.cle).sort().join(',')
+    const recadrer = cles !== clesCadrees.current
+    const ouverte = (m as L.Map & { _popup?: L.Popup })._popup
+    const cleOuverte = ouverte && m.hasLayer(ouverte) ? (ouverte.options as { cle?: string }).cle : undefined
     ;(async () => {
       const coords: ((Coord & { precis: boolean }) | null)[] = []
       let manquants = 0
@@ -149,25 +166,33 @@ export default function EnsCarte({ points, label = 'Carte des propositions en at
         if (!c) manquants++
         setRestants(points.length - i - 1)
         setIntrouvables(manquants)
+        // Premier affichage : progressif ; mise à jour : on remplace une fois tout géocodé (pas de clignotement)
+        if (precedents && i < points.length - 1) continue
         g.clearLayers()
         const places = etaler(coords)
         const bornes: L.LatLngExpression[] = []
         places.forEach((pos, j) => {
           if (!pos) return
           const p = points[j]!
-          L.marker([pos.lat, pos.lng], { icon: ICONES[p.type], title: `${p.type === 'proposition' ? 'Proposition' : 'Élève'} : ${p.titre}`, keyboard: true, riseOnHover: true })
-            .bindPopup(bulle(p, !coords[j]!.precis, navigate), { closeButton: true, maxWidth: 260 })
+          const mk = L.marker([pos.lat, pos.lng], { icon: (nouveaux.has(p.cle) ? ICONES_NOUVEAUX : ICONES)[p.type], title: `${p.type === 'proposition' ? 'Proposition' : 'Élève'} : ${p.titre}`, keyboard: true, riseOnHover: true })
+            .bindPopup(bulle(p, !coords[j]!.precis, navigate), { closeButton: true, maxWidth: 260, cle: p.cle } as L.PopupOptions)
             .addTo(g)
+          // La bulle ouverte avant la mise à jour reste ouverte
+          if (i === points.length - 1 && p.cle === cleOuverte) mk.openPopup()
           bornes.push([pos.lat, pos.lng])
         })
         bornesRef.current = bornes
+        if (!recadrer) continue
         // Sans animation : Leaflet ignore un recadrage demandé pendant un zoom animé
         if (bornes.length === 1) m.setView(bornes[0]!, 13, { animate: false })
         else if (bornes.length > 1) m.fitBounds(L.latLngBounds(bornes), { padding: [36, 36], maxZoom: 14, animate: false })
       }
+      if (points.length === 0) { g.clearLayers(); bornesRef.current = []; setRestants(0); setIntrouvables(0) }
+      // Mémorisé seulement une fois le dessin terminé (un dessin interrompu sera refait en entier)
+      if (vivant) { clesVues.current = new Set(points.map((p) => p.cle)); clesCadrees.current = cles }
     })()
     return () => { vivant = false }
-  }, [points, navigate])
+  }, [sig, navigate])
 
   return (
     <div className="ec">

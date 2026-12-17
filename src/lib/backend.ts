@@ -56,6 +56,14 @@ export const getReferentiels = () => {
 
 export type UserUpdate = Partial<Pick<User, 'username' | 'email' | 'phone' | 'first_name' | 'last_name' | 'is_active' | 'avatar'>>
 export const updateUser = (id: number, data: UserUpdate) => send<User>('PUT', `/users/${id}`, data)
+// Sécurité du compte : mot de passe et double authentification par e-mail
+export const changerMotDePasse = (current_password: string, new_password: string) =>
+  send<{ message: string }>('POST', '/auth/change-password', { current_password, new_password })
+export type Statut2FA = { enabled: boolean; email_masque: string; disponible: boolean }
+export const statut2FA = () => get<Statut2FA>('/auth/2fa')
+export const demarrer2FA = (password: string) => send<{ email_masque: string }>('POST', '/auth/2fa/email/start', { password })
+export const activer2FA = (code: string) => send<Statut2FA>('POST', '/auth/2fa/email/enable', { code })
+export const desactiver2FA = (password: string) => send<Statut2FA>('POST', '/auth/2fa/email/disable', { password })
 // Admin : liste des comptes (filtrable par type), inclut les comptes désactivés sauf active_only
 export const listUsers = (query?: { user_type?: User['user_type']; active_only?: boolean }) =>
   getAll<User>('/users', { active_only: false, ...query })
@@ -594,6 +602,9 @@ export const createProposition = (data: { demande_cours_id: number; enseignant_i
 export const getProposition = (id: number) => get<PropositionAdmin>(`/propositions-missions/${id}`)
 export const confirmerAffectation = (id: number, notes_admin?: string) =>
   send<PropositionAdmin>('POST', `/propositions-missions/${id}/confirmer-affectation`, { notes_admin: notes_admin || null })
+// Refus par l'admin de l'accord donné par l'enseignant (motif transmis à l'enseignant)
+export const refuserAffectation = (id: number, motif: string) =>
+  send<PropositionAdmin>('POST', `/propositions-missions/${id}/refuser-affectation`, { motif })
 
 export const listFacturesAdmin = (query?: { famille_id?: number; statut?: FactureStatut }) => getAll<Facture>('/factures', query)
 export const rapprochementManuel = (data: {

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import AppShell from './AppShell'
+import { BadgeCertifie } from './Certifie'
 import { Field, Loadable, Msg } from './ui'
 import { useEnseignant } from './enseignant/useEnseignant'
 import { updateEnseignant, updateUser, type Enseignant } from '../lib/backend'
@@ -10,6 +11,7 @@ import { errorMessage } from '../lib/useApi'
 import { AvatarPicker } from './EleveAvatar'
 import { avatarCompte, graineCompte, initialesDe, memoriserAvatarCompte } from '../lib/avatarEleve'
 import DispoPicker from './DispoPicker'
+import ProfilSecurite from './ProfilSecurite'
 
 function useForm(action: () => Promise<string>) {
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({})
@@ -118,10 +120,11 @@ export default function ProfilPage() {
   if (!session) return null
   return (
     <AppShell>
-      <h1>Mon profil</h1>
+      <h1>Mon profil{session.user.user_type === 'administrateur' && <BadgeCertifie equipe label size={22} />}</h1>
       <PhotoCompte key={`p${session.user.updated_at}`} user={session.user} />
       <Infos key={session.user.updated_at} user={session.user} />
       {session.user.user_type === 'enseignant' && <TeacherSection />}
+      <ProfilSecurite />
     </AppShell>
   )
 }

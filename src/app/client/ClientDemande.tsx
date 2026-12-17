@@ -5,22 +5,14 @@ import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
 import { avatarDe, graineDe } from '../../lib/avatarEleve'
-import { Bd, Field, Loadable, Msg, Req, Seg, SelectOther } from '../ui'
+import { Field, Illu, Loadable, Msg, Req, Seg, SelectOther } from '../ui'
 import { AdresseFields } from '../fields'
 import { EMPTY_ADRESSE, useReferentiels, type Adresse } from '../referentiels'
-import {
-  DEMANDE_STATUT, MODALITE_LABEL, annulerDemande, createDemande, dateFr, fcfa, getEncours, listBeneficiaires, listDemandes,
-  type DemandeStatut, type Modalite,
-} from '../../lib/backend'
+import { createDemande, fcfa, getEncours, listBeneficiaires, listDemandes, type Modalite } from '../../lib/backend'
 import { ApiError } from '../../lib/api'
 import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
 import DispoPicker from '../DispoPicker'
-import DemandeDetail from './DemandeDetail'
-import { demandeModifiable, type DemandeCours } from '../../lib/backend'
-
-const PROGRESS: DemandeStatut[] = ['soumise', 'en_cours_traitement', 'proposee', 'affectee']
-const PROGRESS_LABEL = ['Envoyée', 'Qualifiée', 'Enseignant proposé', 'Affectée']
 
 function Block({ n, title, children, required }: { n: number; title: string; children: ReactNode; required?: boolean }) {
   return (
@@ -62,7 +54,6 @@ export default function ClientDemande() {
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({})
   const [busy, setBusy] = useState(false)
   const [blocked402, setBlocked402] = useState('')
-  const [ouverte, setOuverte] = useState<DemandeCours | null>(null)
   const [errEleve, setErrEleve] = useState(false)
 
   const enc = data.data?.encours
@@ -71,7 +62,6 @@ export default function ClientDemande() {
   // Élève choisi : clic, sinon ?beneficiaire= de l'URL, sinon l'unique élève du compte
   const chosen = benefs.find((b) => String(b.id) === benef) ?? (benefs.length === 1 ? benefs[0] : undefined)
   const choisir = (id: number) => { setBenef(String(id)); setErrEleve(false); setMsg({}) }
-  const demandes = data.data?.demandes ?? []
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -113,10 +103,6 @@ export default function ClientDemande() {
     }
   }
 
-  const cancel = async (id: number) => {
-    if (!window.confirm('Annuler cette demande ?')) return
-    try { await annulerDemande(id); await data.reload() } catch (err) { window.alert(errorMessage(err)) }
-  }
 
   return (
     <AppShell wide>
@@ -136,10 +122,10 @@ export default function ClientDemande() {
           </div>
         )}
 
-        <div className="cd-layout">
+        <div className="cd-layout cd-solo">
           {benefs.length === 0 ? (
             <div className="ks-card cp-empty">
-              <span className="cp-empty-ico"><Icon name="users" size={24} /></span>
+              <Illu name="enseignement" />
               <b>Ajoutez d’abord l’élève qui suivra les cours</b>
               <p className="ks-mu ks-sm">Sa classe et ses besoins nous aident à choisir le bon enseignant.</p>
               <Link to="/client" className="ks-btn p">Ajouter un élève</Link>
@@ -192,52 +178,19 @@ export default function ClientDemande() {
               <div className="cd-foot">
                 <p className="ks-mu ks-sm">Le tarif est fixé par notre équipe après un appel de qualification, avant tout engagement.</p>
                 <Msg {...msg} />
+                {msg.ok && (
+                  <div className="cd-envoyee">
+                    <Illu name="envoye" size="sm" />
+                    <p className="ks-sm cd-suivi"><Link to="/client/missions#demandes">Suivre mes demandes →</Link></p>
+                  </div>
+                )}
                 <button type="submit" className="ks-btn p w" disabled={busy || blocked}>{busy ? 'Envoi…' : 'Envoyer ma demande'}</button>
               </div>
             </form>
           )}
 
-          <aside className="cd-side">
-            <h2>Mes demandes</h2>
-            {demandes.length === 0 && <p className="ks-mu ks-sm">Vos demandes apparaîtront ici avec leur avancement.</p>}
-            {demandes.map((d) => {
-              const step = PROGRESS.indexOf(d.statut)
-              return (
-                <article key={d.id} className="ks-card cd-dem">
-                  <div className="ks-sp">
-                    <b>{d.matiere}</b>
-                    <Bd s={DEMANDE_STATUT[d.statut]} />
-                  </div>
-                  <div className="ks-mu ks-sm">
-                    {(() => { const e = benefs.find((b) => b.id === d.beneficiaire_id); return e ? `${e.user_id != null ? 'Moi-même' : e.prenom} · ` : '' })()}{d.niveau} · {MODALITE_LABEL[d.modalite]} · {d.localisation_quartier}, {d.localisation_ville}
-                  </div>
-                  {step >= 0 && (
-                    <ol className="cd-progress" aria-label="Avancement">
-                      {PROGRESS_LABEL.map((l, i) => <li key={l} className={i <= step ? 'on' : ''} title={l} />)}
-                    </ol>
-                  )}
-                  <div className="ks-sp ks-sm">
-                    <span className="ks-mu">Envoyée le {dateFr(d.date_soumission)}</span>
-                    {d.tarif_horaire_client ? <b>{fcfa(d.tarif_horaire_client)}/h</b> : null}
-                  </div>
-                  <div className="cd-dem-acts">
-                    <button type="button" className="cd-link" onClick={() => setOuverte(d)}>
-                      <Icon name="eye" size={14} /> {demandeModifiable(d) ? 'Voir / modifier' : 'Voir le détail'}
-                    </button>
-                    {['soumise', 'en_cours_traitement'].includes(d.statut) && (
-                      <button type="button" className="cd-cancel" onClick={() => cancel(d.id)}><Icon name="x" size={14} /> Annuler</button>
-                    )}
-                  </div>
-                </article>
-              )
-            })}
-          </aside>
         </div>
       </Loadable>
-      {ouverte && (
-        <DemandeDetail demande={ouverte} eleve={data.data?.benefs.find((b) => b.id === ouverte.beneficiaire_id)}
-          onClose={() => setOuverte(null)} onSaved={() => { void data.reload() }} />
-      )}
     </AppShell>
   )
 }

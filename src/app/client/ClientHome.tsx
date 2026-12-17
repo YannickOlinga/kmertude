@@ -3,15 +3,15 @@ import { Link } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import '../space.css'
-import { Field, Loadable, Msg, SelectOther } from '../ui'
+import { Field, Illu, Loadable, Msg, SelectOther } from '../ui'
 import { Icon } from '../icons'
 import { AvatarPicker, EleveAvatar } from '../EleveAvatar'
 import { EleveMenu, ElevesRetires, RetirerEleve, RetraitToast } from './GestionEleves'
 import { avatarDe, graineDe, memoriserAvatar } from '../../lib/avatarEleve'
 import { useReferentiels } from '../referentiels'
 import {
-  createAutoBeneficiaire, createBeneficiaire, fcfa, reactiverBeneficiaire, getEncours, listBeneficiaires, resolveFamilleId, listCourses, listDemandes, listMissions, updateBeneficiaire,
-  type Beneficiaire,
+  createAutoBeneficiaire, createBeneficiaire, fcfa, getPresentationEnseignant, reactiverBeneficiaire, getEncours, listBeneficiaires, resolveFamilleId, listCourses, listDemandes, listMissions, updateBeneficiaire,
+  type Beneficiaire, type Course, type Mission,
 } from '../../lib/backend'
 import { useSession } from '../../lib/session'
 import { errorMessage, useApi } from '../../lib/useApi'
@@ -116,6 +116,84 @@ function Stat({ to, value, label, tone }: { to: string; value: number | string; 
   )
 }
 
+// Prochains cours planifiés (toute la famille), du plus proche au plus lointain
+const jourCle = (d: Date) => d.toDateString()
+function quandTxt(iso: string) {
+  const d = new Date(iso)
+  const auj = new Date()
+  const dem = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + 1)
+  if (jourCle(d) === jourCle(auj)) return 'Aujourd’hui'
+  if (jourCle(d) === jourCle(dem)) return 'Demain'
+  const t = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}
+const hm = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+const MAX_A_VENIR = 5
+
+function CoursAVenir({ missions }: { missions: Mission[] }) {
+  const data = useApi(async () => {
+    const cours = (await listCourses({ status: 'planifiee' }).catch(() => [] as Course[]))
+      .filter((c) => !c.is_past)
+      .sort((a, b) => a.date_heure_debut.localeCompare(b.date_heure_debut))
+    const ids = [...new Set(cours.slice(0, MAX_A_VENIR).map((c) => c.enseignant_id))]
+    const profs = new Map(await Promise.all(ids.map(async (id) => [id, await getPresentationEnseignant(id).catch(() => null)] as const)))
+    return { cours, profs }
+  })
+  const parMission = new Map(missions.map((m) => [m.id, m]))
+  const cours = data.data?.cours ?? []
+  if (data.loading || cours.length === 0) {
+    // Rien de planifié : on le dit seulement si des cours sont en route
+    if (data.loading || !missions.some((m) => m.status === 'active')) return null
+    return (
+      <>
+        <div className="ch-head"><h2>Cours à venir</h2></div>
+        <div className="ks-card cp-empty ch-next-empty">
+          <Illu name="calendrier" />
+          <b>Aucun cours planifié pour le moment</b>
+          <p className="ks-mu ks-sm">L’enseignant planifie les séances : elles apparaîtront ici avec la date et l’heure.</p>
+        </div>
+      </>
+    )
+  }
+  return (
+    <>
+      <div className="ch-head">
+        <h2>Cours à venir</h2>
+        <Link to="/client/historique?filtre=a_venir" className="ks-sm">{cours.length > MAX_A_VENIR ? `Voir les ${cours.length} cours →` : 'Tout l’historique →'}</Link>
+      </div>
+      <ol className="ch-next">
+        {cours.slice(0, MAX_A_VENIR).map((c) => {
+          const m = parMission.get(c.mission_id)
+          const prof = data.data?.profs.get(c.enseignant_id)
+          const d = new Date(c.date_heure_debut)
+          const enLigne = c.mode_cours === 'en_ligne' || c.mode_cours === 'visio' || Boolean(c.lien_visio)
+          return (
+            <li key={c.id} className="ch-next-item">
+              <span className="ch-next-date" aria-hidden="true">
+                <b>{d.toLocaleDateString('fr-FR', { day: '2-digit' })}</b>
+                <span>{d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '')}</span>
+              </span>
+              <span className="ch-next-main">
+                <b>{c.sujet || m?.matiere || 'Cours'}{m?.beneficiaire ? <span className="ks-mu"> · {m.beneficiaire.prenom}</span> : null}</b>
+                <small>
+                  <span className="ch-next-when">{quandTxt(c.date_heure_debut)}</span> · {hm(c.date_heure_debut)} – {hm(c.date_heure_fin)}
+                  {prof?.prenom ? ` · avec ${prof.prenom}` : ''}
+                </small>
+              </span>
+              <span className={`ch-next-mode ${enLigne ? 'ligne' : ''}`}>
+                <Icon name={enLigne ? 'link' : 'home'} size={14} /> {enLigne ? 'En ligne' : 'À domicile'}
+              </span>
+              {enLigne && c.lien_visio && /^https:\/\//.test(c.lien_visio) && (
+                <a href={c.lien_visio} target="_blank" rel="noopener noreferrer" className="ks-btn sm ch-next-visio">Rejoindre</a>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </>
+  )
+}
+
 // 2A — Onboarding & bénéficiaires
 export default function ClientHome() {
   const session = useSession()
@@ -208,9 +286,11 @@ export default function ClientHome() {
           <>
             <div className="ch-stats">
               <Stat to="/client/missions" value={nbMissions} label="Cours en cours" />
-              <Stat to="/client/demande" value={nbDemandes} label="Demandes en traitement" />
+              <Stat to="/client/missions#demandes" value={nbDemandes} label="Demandes en traitement" />
               <Stat to="/client/missions" value={nbConfirmer} label="Séances à confirmer" tone={nbConfirmer > 0 ? 'wn' : undefined} />
             </div>
+
+            <CoursAVenir missions={missions.data ?? []} />
 
             <div className="ch-head">
               <h2>Mes bénéficiaires</h2>

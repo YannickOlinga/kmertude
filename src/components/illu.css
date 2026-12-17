@@ -1,0 +1,31 @@
+/* Illustrations unDraw : tailles fixes pour éviter les sauts de mise en page */
+.ks-illu { display: block; width: auto; max-width: 100%; height: 150px; margin: 0 auto 6px; object-fit: contain; user-select: none; pointer-events: none; }
+.ks-illu.sm { height: 96px; }
+.ks-illu.lg { height: clamp(180px, 32vw, 260px); }
+/* Mode sombre : léger halo clair pour que les traits foncés restent lisibles */
+:root[data-theme="dark"] .ks-illu { padding: 10px 14px; border-radius: 18px; background: rgba(255, 255, 255, .9); box-sizing: content-box; }
+
+/* État vide / erreur de Loadable */
+.ks-state-illu { display: flex; flex-direction: column; align-items: center; padding: 14px 8px; text-align: center; }
+.ks-state-illu .ks-state { padding: 4px 2px 0; }
+
+/* Emplacements particuliers */
+.cd-envoyee { display: flex; align-items: center; gap: 12px; }
+.cd-envoyee .ks-illu { margin: 0; height: 64px; }
+.au-2fa-illu.ks-illu { margin: 0 0 12px; height: 84px; }
+.ps-entete { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+.ps-entete .ps-titre { margin-bottom: 4px; }
+.ps-entete p { margin: 0; }
+.ps-entete .ks-illu { margin: 0; height: 84px; flex: none; }
+@media (max-width: 520px) { .ps-entete .ks-illu { display: none; } }
+.cf-sent .ks-illu, .ms-empty .ks-illu { height: 120px; }
+
+/* Cartes vides : illustration contenue */
+.cp-empty .ks-illu { height: 120px; }
+/* Variante compacte horizontale (tableaux de bord) */
+.cp-empty.cp-empty-row { flex-direction: row; align-items: center; justify-content: flex-start; gap: 16px; padding: 14px 18px; text-align: left; }
+.cp-empty.cp-empty-row .ks-illu { height: 56px; margin: 0; flex: none; }
+.cp-empty.cp-empty-row b { display: block; font-size: 14px; }
+.cp-empty.cp-empty-row p { margin: 2px 0 0; }
+:root[data-theme="dark"] .cp-empty.cp-empty-row .ks-illu { padding: 6px 8px; border-radius: 12px; }
+@media (max-width: 480px) { .cp-empty.cp-empty-row .ks-illu { height: 44px; } }

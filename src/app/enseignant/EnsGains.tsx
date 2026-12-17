@@ -1,7 +1,7 @@
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import { Icon, type IconName } from '../icons'
-import { Bd, Loadable } from '../ui'
+import { Bd, Illu, Loadable } from '../ui'
 import { useEnseignant } from './useEnseignant'
 import { BORDEREAU_STATUT, dateFr, fcfa, listBordereaux, listSeancesEligibles } from '../../lib/backend'
 import { useApi } from '../../lib/useApi'
@@ -61,6 +61,7 @@ export default function EnsGains() {
         <h2>Bordereaux</h2>
         {bordereaux.length === 0 ? (
           <div className="ks-card cp-empty">
+            <Illu name="factures" />
              <b>Aucun bordereau pour le moment</b>
             <p className="ks-mu ks-sm">Un bordereau regroupe les séances débloquées d’une période et sert au virement.</p>
           </div>

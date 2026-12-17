@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
-import { Bd, Field, Loadable, Modal, Msg, type Status } from '../ui'
+import { Bd, Field, Illu, Loadable, Modal, Msg, type Status } from '../ui'
 import { useEnseignant } from './useEnseignant'
 import {
   MODALITE_LABEL, PROPOSITION_STATUT, fcfa, heuresRestantes, listMesPropositions, repondreProposition, type Proposition,
@@ -15,6 +15,7 @@ import './ens-carte.css'
 import type { PointCarte } from './EnsCarte'
 
 const EnsCarte = lazy(() => import('./EnsCarte'))
+import { TYPES_CARTE_ENSEIGNANT, useDirect } from '../../lib/direct'
 
 const status = (p: Proposition): Status => {
   if (p.statut === 'en_attente') {
@@ -37,6 +38,8 @@ type MotifRefus = (typeof MOTIFS_REFUS)[number][0]
 export default function EnsPropositions() {
   const ens = useEnseignant()
   const props = useApi(listMesPropositions)
+  // Liste et carte synchronisées avec la base (nouvelle proposition, accord confirmé ou refusé, expiration)
+  const maj = useDirect(props.refresh, { types: TYPES_CARTE_ENSEIGNANT })
   const [busy, setBusy] = useState<number | null>(null)
   const [refus, setRefus] = useState<Proposition | null>(null)
   const [motif, setMotif] = useState('')
@@ -97,6 +100,7 @@ export default function EnsPropositions() {
       <Loadable loading={props.loading} error={props.error} onRetry={props.reload}>
         {list.length === 0 && (
           <div className="ks-card cp-empty">
+            <Illu name="recherche" />
              <b>Aucune proposition pour le moment</b>
             <p className="ks-mu ks-sm">Complétez vos zones et vos matières pour recevoir des missions proches de chez vous.</p>
           </div>
@@ -106,7 +110,10 @@ export default function EnsPropositions() {
           <section className="ks-card ep-carte" aria-labelledby="ep-carte-t">
             <div className="ks-sp">
               <h2 id="ep-carte-t" className="eh-h">Où se trouvent ces propositions</h2>
-              <span className="ks-sm ks-mu">{points.length} sur la carte{enLigne > 0 ? ` · ${enLigne} en ligne` : ''}</span>
+              <span className="ks-sm ks-mu ep-carte-meta">
+                {points.length} sur la carte{enLigne > 0 ? ` · ${enLigne} en ligne` : ''}
+                <span className="ec-direct" title={maj ? `Mis à jour à ${maj.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Synchronisée avec vos propositions'}><i aria-hidden="true" /> En direct</span>
+              </span>
             </div>
             <Suspense fallback={<div className="ec-map" aria-busy="true" />}>
               <EnsCarte points={points} label="Carte des propositions de mission" />

@@ -20,6 +20,8 @@ export type User = {
   full_name: string
   // Photo (data URL) ou « avatar:<id> » ; null = couleur par défaut. Absent tant que l'API n'est pas à jour.
   avatar?: string | null
+  // Double authentification par e-mail (absent tant que l'API n'est pas à jour)
+  two_factor_email?: boolean
 }
 
 type Session = { accessToken: string; refreshToken: string; user: User }
@@ -85,26 +87,60 @@ async function openSession(res: AuthResponse) {
   return me
 }
 
-// Identifiant saisi : sans espaces (début, fin et milieu) ; email en minuscules
-export const normaliserIdentifiant = (v: string) => {
-  const id = v.replace(/\s+/g, '')
-  return id.includes('@') ? id.toLowerCase() : id
+// Double authentification : le mot de passe est correct, un code a été envoyé par e-mail.
+// Levée par login() ; l'écran de connexion demande alors le code puis appelle loginDeuxFacteurs().
+type DefiReponse = { two_factor_required: true; challenge_token: string; email_masque: string }
+export class DeuxFacteursRequis extends Error {
+  challenge: string
+  email: string
+  constructor(challenge: string, email: string) {
+    super('Code de vérification requis.')
+    this.challenge = challenge
+    this.email = email
+  }
 }
 
-// Connexion tolérante aux erreurs de saisie courantes : majuscules dans l'identifiant,
-// espaces collés en début / fin du mot de passe (copier-coller). Une seule seconde tentative
-// au plus, après un refus 401 et seulement si la variante corrigée diffère (pas de rafale d'essais).
+export async function loginDeuxFacteurs(challenge: string, code: string) {
+  const res = await api<AuthResponse>('/auth/login/2fa', { method: 'POST', body: JSON.stringify({ challenge_token: challenge, code }) })
+  return openSession(res)
+}
+
+export const renvoyerCodeConnexion = (challenge: string) =>
+  api('/auth/login/2fa/resend', { method: 'POST', body: JSON.stringify({ challenge_token: challenge }) })
+
+// Identifiant saisi : seulement les espaces de début et de fin retirés (la casse est conservée)
+export const normaliserIdentifiant = (v: string) => v.trim()
+
+// Connexion : on essaie TOUJOURS d'abord exactement ce qui a été saisi (identifiant sans espaces autour,
+// mot de passe intact). Seulement si le serveur refuse (401), on tente des variantes corrigées des erreurs
+// de saisie courantes : espaces au milieu de l'identifiant, majuscules, espaces collés au mot de passe.
 export async function login(usernameOrEmail: string, password: string) {
-  const id = normaliserIdentifiant(usernameOrEmail)
-  const essais: [string, string][] = [[id, password]]
-  const corrige: [string, string] = [id.toLowerCase(), password.trim() || password]
-  if (corrige[0] !== id || corrige[1] !== password) essais.push(corrige)
+  const brut = usernameOrEmail.trim()
+  const compact = brut.replace(/\s+/g, '')
+  const candidats: [string, string][] = [
+    [brut, password],
+    [compact, password],
+    [compact.toLowerCase(), password],
+    [brut, password.trim()],
+    [compact.toLowerCase(), password.trim()],
+  ]
+  const vus = new Set<string>()
+  const essais = candidats.filter(([u, pw]) => {
+    const k = `${u}\u0000${pw}`
+    if (!u || pw.length < 4 || vus.has(k)) return false
+    vus.add(k)
+    return true
+  }).slice(0, 3)
+  if (essais.length === 0) throw new ApiError(401, 'Identifiant ou mot de passe incorrect.')
   for (const [u, pw] of essais) {
     try {
-      const res = await api<AuthResponse>('/auth/login', { method: 'POST', body: JSON.stringify({ username_or_email: u, password: pw }) })
-      return await openSession(res)
+      const res = await api<AuthResponse | DefiReponse>('/auth/login', { method: 'POST', body: JSON.stringify({ username_or_email: u, password: pw }) })
+      if ('two_factor_required' in res && res.two_factor_required) throw new DeuxFacteursRequis(res.challenge_token, res.email_masque)
+      return await openSession(res as AuthResponse)
     } catch (e) {
-      if (!(e instanceof ApiError && e.status === 401)) throw e
+      // 401 : mauvais couple → variante suivante ; 422 : format refusé (mot de passe trop court…) → même message
+      if (e instanceof ApiError && (e.status === 401 || e.status === 422)) continue
+      throw e
     }
   }
   throw new ApiError(401, 'Identifiant ou mot de passe incorrect.')

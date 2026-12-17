@@ -1,12 +1,13 @@
-import { useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { Req, SelectOther } from './ui'
+import { Illu, Req, SelectOther } from './ui'
 import { Icon, type IconName } from './icons'
 import { useReferentiels } from './referentiels'
-import { HOME_BY_ROLE, login, normaliserIdentifiant, registerEnseignant, registerFamille, useSession, type User } from '../lib/session'
+import { DeuxFacteursRequis, HOME_BY_ROLE, login, loginDeuxFacteurs, normaliserIdentifiant, renvoyerCodeConnexion, registerEnseignant, registerFamille, useSession, type User } from '../lib/session'
 import { NIVEAUX_ETUDES, isCanonicalPhone, normalizePhone, parseFcfa } from '../lib/teacherApplications'
 import { isValidEmail } from '../lib/teacherRequests'
 import { errorMessage } from '../lib/useApi'
+import { FORCE, force } from '../lib/motDePasse'
 import { MSG_EMAIL_PRIS, MSG_TEL_PRIS, MSG_USERNAME_PRIS } from '../lib/api'
 import { img } from '../lib/asset'
 import { cheminInterne } from '../lib/securite'
@@ -40,16 +41,6 @@ const PANNEAU: Record<'login' | Role, { photo: string; titre: string; points: [I
   },
 }
 
-// Robustesse du mot de passe : 0 à 4
-function force(pw: string) {
-  if (!pw) return 0
-  let s = pw.length >= 8 ? 1 : 0
-  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s += 1
-  if (/\d/.test(pw)) s += 1
-  if (/[^A-Za-z0-9]/.test(pw) || pw.length >= 12) s += 1
-  return pw.length < 8 ? Math.min(s, 1) : s
-}
-const FORCE = ['Trop court', 'Faible', 'Moyen', 'Bon', 'Excellent']
 const slug = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '')
 
 // Tous les champs de connexion et d'inscription sont obligatoires (étoile par défaut)
@@ -84,6 +75,64 @@ function MotDePasse({ id, value, onChange, auto, err }: { id: string; value: str
   )
 }
 
+// Connexion en deux étapes : saisie du code reçu par e-mail
+const DELAI_RENVOI = 60
+function EtapeCode({ defi, onValide, onRetour }: { defi: DeuxFacteursRequis; onValide: (u: User) => void; onRetour: () => void }) {
+  const [code, setCode] = useState('')
+  const [error, setError] = useState('')
+  const [info, setInfo] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [attente, setAttente] = useState(DELAI_RENVOI)
+  useEffect(() => {
+    if (attente <= 0) return
+    const t = window.setTimeout(() => setAttente((a) => a - 1), 1000)
+    return () => window.clearTimeout(t)
+  }, [attente])
+
+  const valider = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!/^\d{6}$/.test(code)) { setError('Saisissez le code à 6 chiffres reçu par e-mail.'); return }
+    setBusy(true); setError(''); setInfo('')
+    try { onValide(await loginDeuxFacteurs(defi.challenge, code)) } catch (x) {
+      setError(errorMessage(x)); setBusy(false)
+    }
+  }
+  const renvoyer = async () => {
+    setBusy(true); setError(''); setInfo('')
+    try {
+      await renvoyerCodeConnexion(defi.challenge)
+      setCode(''); setAttente(DELAI_RENVOI); setInfo(`Nouveau code envoyé à ${defi.email}.`)
+    } catch (x) { setError(errorMessage(x)) } finally { setBusy(false) }
+  }
+
+  return (
+    <form onSubmit={valider} noValidate>
+      <Illu name="double-auth" size="sm" className="au-2fa-illu" />
+      <h1>Vérification en deux étapes</h1>
+      <p className="au-lead">Un code à 6 chiffres vient d’être envoyé à <b>{defi.email}</b>. Il est valable 10 minutes.</p>
+      <Champ label="Code de vérification" id="au-code">
+        <div className="au-input">
+          <Icon name="mail" size={16} />
+          <input id="au-code" className="au-code" value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setError('') }}
+            inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••" autoFocus aria-invalid={Boolean(error)} />
+        </div>
+      </Champ>
+      {error && <div className="au-alert" role="alert"><Icon name="alert" size={16} /> {error}</div>}
+      {info && <p className="au-hint" role="status">{info}</p>}
+      <button type="submit" className="ks-btn p w au-submit" disabled={busy || code.length !== 6}>
+        {busy ? <><span className="au-spin" aria-hidden="true" /> Vérification…</> : 'Valider'}
+      </button>
+      <div className="au-2fa-alt">
+        <button type="button" className="au-link" onClick={renvoyer} disabled={busy || attente > 0}>
+          {attente > 0 ? `Renvoyer le code (${attente} s)` : 'Renvoyer le code'}
+        </button>
+        <button type="button" className="au-link" onClick={onRetour} disabled={busy}>← Changer de compte</button>
+      </div>
+      <p className="au-foot">Pas reçu ? Vérifiez vos courriers indésirables.</p>
+    </form>
+  )
+}
+
 // 1A — Connexion · 1B — Inscription (jamais de compte Admin public)
 export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const session = useSession()
@@ -99,6 +148,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [errs, setErrs] = useState<Partial<Record<Champ, string>>>({})
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [defi, setDefi] = useState<DeuxFacteursRequis | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
 
   if (session && !busy) return <Navigate to={HOME_BY_ROLE[session.user.user_type]} replace />
@@ -125,6 +175,8 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     setBusy(true)
     setError('')
     try { go(await action()) } catch (x) {
+      // Mot de passe correct, double authentification active : on passe à la saisie du code
+      if (x instanceof DeuxFacteursRequis) { setPw(''); setDefi(x); setBusy(false); return }
       const m = errorMessage(x)
       // Email ou téléphone déjà utilisé par un autre compte : l'erreur s'affiche sous le champ concerné
       const champ: Champ | null = m === MSG_EMAIL_PRIS ? 'email' : m === MSG_TEL_PRIS ? 'phone' : m === MSG_USERNAME_PRIS && mode !== 'login' ? 'username' : null
@@ -197,7 +249,9 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       <main className="au-main">
         <div className="au-prefs"><LangToggle /><ThemeToggle /></div>
         <div className="au-box">
-          {mode === 'login' ? (
+          {mode === 'login' && defi ? (
+            <EtapeCode defi={defi} onValide={(u) => { setBusy(true); go(u) }} onRetour={() => setDefi(null)} />
+          ) : mode === 'login' ? (
             <form ref={formRef} onSubmit={submitLogin} noValidate>
               <h1>Se connecter</h1>
               <p className="au-lead">Accédez à votre espace Kmertude.</p>
@@ -206,7 +260,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                 <div className="au-input">
                   <Icon name="user" size={16} />
                   <input {...aria('username')} value={id} onChange={(e) => { setId(e.target.value); setErrs((x) => ({ ...x, username: undefined })) }}
-                    onBlur={() => setId((v) => normaliserIdentifiant(v))} autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email"
+                    onBlur={() => setId((v) => normaliserIdentifiant(v))} autoCapitalize="none" autoCorrect="off" spellCheck={false}
                     autoComplete="username" placeholder="mkamga ou mkamga@mail.cm" autoFocus />
                 </div>
               </Champ>

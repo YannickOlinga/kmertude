@@ -8,6 +8,7 @@ import {
 import { isValidEmail } from '../lib/teacherRequests'
 import './RequestFlow.css'
 import './TeacherSignupFlow.css'
+import { Illu } from './Illu'
 
 const STEPS = ['Identité', 'Compétences', 'Zone', 'Paiement', 'Documents', 'Compte'] as const
 
@@ -340,7 +341,7 @@ const AFTER = [
 function Submitted({ firstName, reference, email }: { firstName: string; reference: string; email: string }) {
   return (
     <div className="rf rf-done" role="status">
-      <div className="rf-done-icon" aria-hidden="true">✓</div>
+      <Illu name="termine" />
       <h2>Merci {firstName}, votre dossier est bien envoyé !</h2>
       <p className="ts-banner">Dossier en cours de vérification administrative</p>
       <p className="rf-done-lead">

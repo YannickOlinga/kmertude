@@ -66,3 +66,20 @@
 .ec-recentrer { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 2px solid rgba(0, 0, 0, .2); background: #fff; color: #333; cursor: pointer; }
 .ec-recentrer:hover { background: #f4f4f4; }
 @media (prefers-reduced-motion: reduce) { .ec-aide { transition: none; } }
+
+/* Mise à jour en direct : nouveaux points mis en évidence, indicateur « En direct » */
+.ec-pin.ec-new { animation: ec-ping 1.4s ease-out 4; }
+@keyframes ec-ping {
+  0% { box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 0 0 0 rgba(240, 138, 36, .65); }
+  100% { box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 0 0 14px rgba(240, 138, 36, 0); }
+}
+.ec-pin.eleve.ec-new { animation-name: ec-ping-b; }
+@keyframes ec-ping-b {
+  0% { box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 0 0 0 rgba(20, 144, 184, .65); }
+  100% { box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 0 0 14px rgba(20, 144, 184, 0); }
+}
+.ec-direct { display: inline-flex; align-items: center; gap: 6px; color: var(--ks-mu, #666); font-size: 12px; white-space: nowrap; }
+.ec-direct i { width: 7px; height: 7px; border-radius: 50%; background: #2fb344; box-shadow: 0 0 0 0 rgba(47, 179, 68, .5); animation: ec-live 2s ease-out infinite; }
+@keyframes ec-live { to { box-shadow: 0 0 0 6px rgba(47, 179, 68, 0); } }
+@media (prefers-reduced-motion: reduce) { .ec-pin.ec-new, .ec-direct i { animation: none; } }
+.ep-carte-meta { display: inline-flex; align-items: center; gap: 12px; }

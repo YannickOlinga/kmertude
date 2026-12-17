@@ -13,6 +13,7 @@ import type { PointCarte } from './EnsCarte'
 const EnsCarte = lazy(() => import('./EnsCarte'))
 import { useSession } from '../../lib/session'
 import { useApi } from '../../lib/useApi'
+import { TYPES_CARTE_ENSEIGNANT, useDirect } from '../../lib/direct'
 import '../space.css'
 import './ens.css'
 import './ens-carte.css'
@@ -82,6 +83,8 @@ export default function EnsHome() {
     })
     return { points, enLigne, nbProps: points.filter((x) => x.type === 'proposition').length, nbEleves: points.filter((x) => x.type === 'eleve').length }
   })
+  // Carte et compteurs synchronisés avec la base : notifications temps réel + rafraîchissement régulier
+  const majCarte = useDirect(() => Promise.all([carte.refresh(), counts.refresh()]), { types: TYPES_CARTE_ENSEIGNANT })
   const dossier = useApi(async () => {
     const id = ens.data?.id
     const [zones, coord, docs] = await Promise.all([
@@ -181,6 +184,7 @@ export default function EnsHome() {
                   <ul className="ec-legend" aria-label="Légende">
                     <li><span className="ec-pin prop" aria-hidden="true" /> Propositions en attente <b>{carte.data?.nbProps ?? '…'}</b></li>
                     <li><span className="ec-pin eleve" aria-hidden="true" /> Élèves actuels <b>{carte.data?.nbEleves ?? '…'}</b></li>
+                    <li className="ec-direct" title={majCarte ? `Mis à jour à ${majCarte.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Synchronisée avec vos propositions et missions'}><i aria-hidden="true" /> En direct</li>
                   </ul>
                 </div>
                 {carte.data && carte.data.points.length === 0 ? (
