@@ -13,7 +13,7 @@ import {
   PROPOSITION_STATUT, createProposition, fcfa, listDemandesAdmin, listEnseignants, listMissionsAdmin, listPropositionsAdmin, listZones,
   type DemandeAdmin, type Enseignant, type PropositionAdmin, type Zone,
 } from '../../lib/backend'
-import { suggerer } from '../../lib/matching'
+import { controleTarifProf, plafondTarifProf, suggerer } from '../../lib/matching'
 import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
 import './admin.css'
@@ -59,6 +59,8 @@ export function MatchDemandes({ ens, zones, charge, onClose, onSent }: { ens: En
     const t = Number.parseInt((tarifs[d.id] ?? String(defaut ?? '')).replace(/\D/g, ''), 10)
     if (!d.tarif_horaire_client) { setMsg({ error: `Qualifiez d’abord la demande D-${d.id} (tarif client).` }); return }
     if (!t) { setMsg({ error: 'Indiquez le tarif proposé.' }); return }
+    const trop = controleTarifProf(t, d.tarif_horaire_client)
+    if (trop) { setMsg({ error: trop }); return }
     setBusy(d.id)
     setMsg({})
     try {
@@ -87,6 +89,7 @@ export function MatchDemandes({ ens, zones, charge, onClose, onSent }: { ens: En
           const defaut = String(s.tarifConseille ?? ens.tarif_horaire ?? '')
           const t = Number.parseInt((tarifs[d.id] ?? defaut).replace(/\D/g, ''), 10) || 0
           const marge = d.tarif_horaire_client ? d.tarif_horaire_client - t : null
+          const tropCher = d.tarif_horaire_client ? t > plafondTarifProf(d.tarif_horaire_client) : false
           return (
             <article key={d.id} className={`ad-cand ${rank < 3 && !s.bloquant ? 'top' : ''} ${s.bloquant ? 'off' : ''}`}>
               {rank < 3 && !s.bloquant && <span className="ad-cand-rank">{rank === 0 ? <><Icon name="sparkle" size={14} /> Meilleure correspondance</> : `Correspondance n°${rank + 1}`}</span>}
@@ -101,17 +104,17 @@ export function MatchDemandes({ ens, zones, charge, onClose, onSent }: { ens: En
               <ul className="ad-why">{s.raisons.map((r) => <li key={r.label} className={r.ok ? 'ok' : 'ko'}>{r.ok ? '✓' : '✕'} {r.label}</li>)}</ul>
               <div className="ad-cand-deal">
                 <label>
-                  <span>Tarif prof (FCFA/h)</span>
-                  <input className="ks-input" inputMode="numeric" value={tarifs[d.id] ?? defaut} onChange={(e) => setTarifs({ ...tarifs, [d.id]: e.target.value })} />
+                  <span>Tarif prof (FCFA/h){d.tarif_horaire_client ? ` · max ${fcfa(plafondTarifProf(d.tarif_horaire_client))}` : ''}</span>
+                  <input className={`ks-input ${tropCher ? 'err' : ''}`} inputMode="numeric" aria-invalid={tropCher} value={tarifs[d.id] ?? defaut} onChange={(e) => setTarifs({ ...tarifs, [d.id]: e.target.value })} />
                 </label>
-                <div className={`ad-marge ${marge == null ? '' : marge > 0 ? 'ok' : 'er'}`}>
+                <div className={`ad-marge ${marge == null ? '' : marge > 0 && !tropCher ? 'ok' : 'er'}`}>
                   <span>{d.tarif_horaire_client ? `Client ${fcfa(d.tarif_horaire_client)}/h` : 'Tarif client à fixer'}</span>
                   <b>{marge == null ? '—' : `Marge ${fcfa(marge)}`}</b>
                 </div>
                 {p && ['en_attente', 'option_posee', 'acceptee'].includes(p.statut)
                   ? <Bd s={{ label: PROPOSITION_STATUT[p.statut].label, tone: 'ok' }} />
                   : d.tarif_horaire_client
-                    ? <button type="button" className="ks-btn sm p" disabled={busy === d.id} onClick={() => send(d, s.tarifConseille ?? ens.tarif_horaire)}>{busy === d.id ? 'Envoi…' : 'Proposer'}</button>
+                    ? <button type="button" className="ks-btn sm p" disabled={busy === d.id || tropCher} onClick={() => send(d, s.tarifConseille ?? ens.tarif_horaire)}>{busy === d.id ? 'Envoi…' : 'Proposer'}</button>
                     : <Link to={`/admin/demandes?id=${d.id}`} className="ks-btn sm">Qualifier</Link>}
               </div>
             </article>

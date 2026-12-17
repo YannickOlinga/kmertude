@@ -417,3 +417,23 @@ a.eh-stat:hover { border-color: var(--v-ln2, #cfcfcf); background: var(--v-bg, #
 .ks.ks-v .es-missions button:not(.on):hover { border-color: var(--v-ln2, #cfcfcf); background: var(--v-bg, #fafafa); }
 .ks.ks-v .es-missions button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(107, 70, 193, .3); }
 @media (prefers-reduced-motion: reduce) { .ks.ks-v .es-contact a, .ks.ks-v .cm-chat, .ks.ks-v .cm-chat svg, .ks.ks-v .es-missions button { transition: none; } }
+
+/* Séances : onglets de missions (en cours / terminées) et pastille « à déclarer » */
+.es-vues { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.es-vues .ad-seg { margin-bottom: 10px; }
+.es-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: 99px; background: #e0a100; color: #fff; font-size: 11px; font-style: normal; vertical-align: 1px; }
+.es-vues .ad-seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 4px; padding: 4px; }
+.es-vues .ad-seg button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: var(--ks-mu); cursor: pointer; }
+.es-vues .ad-seg button span { padding: 1px 8px; border-radius: 99px; font-size: 12px; }
+
+/* Refus d'une proposition / affectation : motifs */
+.ep-pending { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ep-pending p { margin: 0; }
+.ep-motifs { display: grid; gap: 8px; margin: 6px 0 12px; }
+.ep-motif { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--ks-ln); border-radius: 10px; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+.ep-motif:hover { border-color: var(--ks-mu); }
+.ep-motif.on { border-color: var(--ks-er); background: var(--ks-erb); }
+.ep-motif input { margin-top: 3px; accent-color: var(--ks-er); }
+.ep-motif span { display: grid; gap: 2px; }
+.ep-motif small { color: var(--ks-mu); font-size: 12.5px; }
+.ep-carte { display: grid; gap: 12px; margin-bottom: 16px; padding: 16px; } .ep-carte h2 { margin: 0; }

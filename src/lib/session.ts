@@ -85,17 +85,29 @@ async function openSession(res: AuthResponse) {
   return me
 }
 
+// Identifiant saisi : sans espaces (début, fin et milieu) ; email en minuscules
+export const normaliserIdentifiant = (v: string) => {
+  const id = v.replace(/\s+/g, '')
+  return id.includes('@') ? id.toLowerCase() : id
+}
+
+// Connexion tolérante aux erreurs de saisie courantes : majuscules dans l'identifiant,
+// espaces collés en début / fin du mot de passe (copier-coller). Une seule seconde tentative
+// au plus, après un refus 401 et seulement si la variante corrigée diffère (pas de rafale d'essais).
 export async function login(usernameOrEmail: string, password: string) {
-  try {
-    const res = await api<AuthResponse>('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ username_or_email: usernameOrEmail.trim(), password }),
-    })
-    return await openSession(res)
-  } catch (e) {
-    if (e instanceof ApiError && e.status === 401) throw new ApiError(401, 'Identifiant ou mot de passe incorrect.')
-    throw e
+  const id = normaliserIdentifiant(usernameOrEmail)
+  const essais: [string, string][] = [[id, password]]
+  const corrige: [string, string] = [id.toLowerCase(), password.trim() || password]
+  if (corrige[0] !== id || corrige[1] !== password) essais.push(corrige)
+  for (const [u, pw] of essais) {
+    try {
+      const res = await api<AuthResponse>('/auth/login', { method: 'POST', body: JSON.stringify({ username_or_email: u, password: pw }) })
+      return await openSession(res)
+    } catch (e) {
+      if (!(e instanceof ApiError && e.status === 401)) throw e
+    }
   }
+  throw new ApiError(401, 'Identifiant ou mot de passe incorrect.')
 }
 
 export type FamilleRegistration = {

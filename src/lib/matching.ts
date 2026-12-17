@@ -75,7 +75,7 @@ export function suggerer(e: Enseignant, zones: Zone[], d: DemandeCours, tarifCli
   // Tarif conseillé : le tarif souhaité du prof, plafonné à 70 % du tarif client (marge cible 30 %)
   let tarifConseille = e.tarif_horaire ?? null
   if (tarifClient) {
-    const plafond = Math.round((tarifClient * 0.7) / 100) * 100
+    const plafond = plafondTarifProf(tarifClient)
     tarifConseille = e.tarif_horaire ? Math.min(e.tarif_horaire, plafond) : plafond
     const souhait = e.tarif_horaire ?? plafond
     const marge = (tarifClient - souhait) / tarifClient
@@ -89,4 +89,17 @@ export function suggerer(e: Enseignant, zones: Zone[], d: DemandeCours, tarifCli
 
   const bloquant = !mat || !prox.ok
   return { score: Math.min(100, score), raisons, tarifConseille, bloquant }
+}
+
+// Marge minimale de Kmertude sur chaque heure : le tarif proposé à l'enseignant ne peut pas dépasser
+// 70 % du tarif client (arrondi à la centaine inférieure). Appliqué à chaque envoi de proposition.
+export const MARGE_MIN = 0.3
+export const plafondTarifProf = (tarifClient: number) => Math.floor((tarifClient * (1 - MARGE_MIN)) / 100) * 100
+// Message d'erreur si le tarif dépasse le plafond, sinon null
+export function controleTarifProf(tarifProf: number, tarifClient: number | null | undefined): string | null {
+  if (!tarifClient) return null
+  const max = plafondTarifProf(tarifClient)
+  return tarifProf > max
+    ? `Tarif trop élevé : ${max.toLocaleString('fr-FR')} FCFA/h maximum pour garder la marge minimale de ${MARGE_MIN * 100} % (tarif client ${tarifClient.toLocaleString('fr-FR')} FCFA/h).`
+    : null
 }

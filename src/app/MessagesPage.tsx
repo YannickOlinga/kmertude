@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import AppShell from './AppShell'
 import { Icon } from './icons'
 import { EleveAvatar } from './EleveAvatar'
 import { Loadable } from './ui'
+import { BadgeCertifie } from './Certifie'
 import {
   getFamille, getPresentationEnseignant, listConversations, listEnseignants, listMessages, listMissions, listMissionsAdmin,
   sendMessage, type Conversation, type Message, type Mission,
@@ -19,8 +20,21 @@ const POLL_MS = 8000
 
 // Personne affichée : nom + photo / avatar illustré (null → initiales sur couleur)
 type Personne = { nom: string; avatar: string | null; graine: string }
-// Fil enrichi pour l'affichage : interlocuteur(s), élève, matière
-type Thread = Conversation & { title: string; subtitle: string; famille: Personne; prof: Personne }
+// Élève d'un fil : sert aux mentions @Prénom et au choix de la mission concernée
+type EleveFil = { id: number | null; prenom: string; matiere: string; missionId: number; convId: number }
+// Fil affiché : UN fil par interlocuteur (famille ↔ enseignant), qui regroupe les conversations de toutes leurs missions
+type Thread = {
+  key: string
+  convs: Conversation[]
+  title: string
+  subtitle: string
+  famille: Personne
+  prof: Personne
+  eleves: EleveFil[]
+  unread_count: number
+  dernier: string
+}
+type MessageFil = Message & { eleve?: EleveFil }
 
 // Pastille d'une personne, ou de l'équipe Kmertude
 function Pastille({ p, size = 40, className = '' }: { p: Personne | 'equipe'; size?: number; className?: string }) {
@@ -86,16 +100,57 @@ async function loadThreads(role: UserType): Promise<Thread[]> {
     }
   }
 
-  return convs.map((c) => {
+  // Regroupement : une famille et un enseignant n'ont qu'un seul fil, quel que soit le nombre de missions
+  const groupes = new Map<string, Thread>()
+  for (const c of convs) {
+    const key = `f${c.famille_id}-e${c.enseignant_id}`
     const m = byMission.get(c.mission_id)
-    const eleve = m?.beneficiaire?.prenom
-    const cours = [m?.matiere, eleve].filter(Boolean).join(' · ') || `Mission #${c.mission_id}`
     const prof = people.get(`e${c.enseignant_id}`) ?? { nom: 'Enseignant', avatar: null, graine: `e${c.enseignant_id}` }
     const famille = people.get(`f${c.famille_id}`) ?? { nom: 'Famille', avatar: null, graine: `f${c.famille_id}` }
-    const title = role === 'famille' ? prof.nom : role === 'enseignant' ? famille.nom : `${famille.nom} ↔ ${prof.nom}`
-    return { ...c, title, subtitle: cours, famille, prof }
-  }).sort((a, b) => (b.dernier_message_at ?? b.created_at).localeCompare(a.dernier_message_at ?? a.created_at))
+    let g = groupes.get(key)
+    if (!g) {
+      const title = role === 'famille' ? prof.nom : role === 'enseignant' ? famille.nom : `${famille.nom} ↔ ${prof.nom}`
+      g = { key, convs: [], title, subtitle: '', famille, prof, eleves: [], unread_count: 0, dernier: c.created_at }
+      groupes.set(key, g)
+    }
+    g.convs.push(c)
+    g.unread_count += c.unread_count
+    const quand = c.dernier_message_at ?? c.created_at
+    if (quand > g.dernier) g.dernier = quand
+    g.eleves.push({ id: m?.beneficiaire_id ?? null, prenom: m?.beneficiaire?.prenom ?? `Mission #${c.mission_id}`, matiere: m?.matiere ?? '', missionId: c.mission_id, convId: c.id })
+  }
+  return [...groupes.values()].map((g) => {
+    // La conversation la plus récente en premier : c'est la cible par défaut des nouveaux messages
+    const ordre = new Map(g.convs.map((c) => [c.id, c.dernier_message_at ?? c.created_at]))
+    g.eleves.sort((a, b) => (ordre.get(b.convId) ?? '').localeCompare(ordre.get(a.convId) ?? ''))
+    g.subtitle = g.eleves.map((e) => [e.prenom, e.matiere].filter(Boolean).join(' · ')).join(' ; ')
+    return g
+  }).sort((a, b) => b.dernier.localeCompare(a.dernier))
 }
+
+// Lien vers le profil (suivi) d'un élève selon le rôle
+const lienEleve = (role: UserType, id: number) =>
+  role === 'administrateur' ? `/admin/beneficiaires/${id}` : role === 'enseignant' ? `/enseignant/progression/${id}` : `/client/progression?eleve=${id}`
+
+// Texte d'un message : les @Prénom connus deviennent des liens vers le profil de l'élève
+function Contenu({ texte, eleves, role }: { texte: string; eleves: EleveFil[]; role: UserType }) {
+  const parts = texte.split(/(@[\p{L}][\p{L}'’-]*)/u)
+  return (
+    <>
+      {parts.map((p, i) => {
+        if (!p.startsWith('@')) return p
+        const e = eleves.find((x) => x.prenom.toLowerCase() === p.slice(1).toLowerCase())
+        if (!e) return p
+        return e.id != null
+          ? <Link key={i} to={lienEleve(role, e.id)} className="ms-mention" title={`Profil de ${e.prenom}`}>{p}</Link>
+          : <span key={i} className="ms-mention">{p}</span>
+      })}
+    </>
+  )
+}
+
+// Badge de l'équipe sur ses messages
+const BadgeEquipe = () => <span className="ms-team-badge"><BadgeCertifie size={12} /> Équipe Kmertude</span>
 
 function ThreadView({ thread, me, role, onBack, onActivity }: {
   thread: Thread
@@ -104,7 +159,21 @@ function ThreadView({ thread, me, role, onBack, onActivity }: {
   onBack: () => void
   onActivity: () => void
 }) {
-  const msgs = useApi(() => listMessages(thread.id), [thread.id])
+  const ids = thread.convs.map((c) => c.id).join(',')
+  // Messages de toutes les missions du fil, fusionnés par date ; chacun garde l'élève concerné
+  const charger = useCallback(async (): Promise<MessageFil[]> => {
+    const listes = await Promise.all(thread.convs.map(async (c) => {
+      const eleve = thread.eleves.find((e) => e.convId === c.id)
+      return (await listMessages(c.id)).map((m) => ({ ...m, eleve }))
+    }))
+    return listes.flat().sort((a, b) => a.date_envoi.localeCompare(b.date_envoi))
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- ids résume les conversations du fil
+  }, [ids])
+  const msgs = useApi(charger, [charger])
+  // Mission visée par le prochain message (plusieurs élèves avec le même enseignant)
+  const [cible, setCible] = useState<number>(thread.eleves[0]?.convId ?? thread.convs[0]!.id)
+  const [mention, setMention] = useState<string | null>(null)
+  const plusieurs = thread.eleves.length > 1
   const [text, setText] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -115,23 +184,23 @@ function ThreadView({ thread, me, role, onBack, onActivity }: {
 
   // Rafraîchissement périodique tant que l'onglet est visible
   useEffect(() => {
-    const t = window.setInterval(() => { if (document.visibilityState === 'visible') void listMessages(thread.id).then(setData).catch(() => null) }, POLL_MS)
+    const t = window.setInterval(() => { if (document.visibilityState === 'visible') void charger().then(setData).catch(() => null) }, POLL_MS)
     return () => window.clearInterval(t)
-  }, [thread.id, setData])
+  }, [charger, setData])
 
   // Message reçu pour cette conversation (notification temps réel) → affichage immédiat
   useEffect(() => {
     const onNotif = (e: Event) => {
       const n = (e as CustomEvent<AppNotification>).detail
-      if (n?.type === 'message' && n.lien === `/messages?c=${thread.id}`) void listMessages(thread.id).then(setData).catch(() => null)
+      if (n?.type === 'message' && thread.convs.some((c) => n.lien === `/messages?c=${c.id}`)) void charger().then(setData).catch(() => null)
     }
     window.addEventListener(NOTIF_EVENT, onNotif)
     return () => window.removeEventListener(NOTIF_EVENT, onNotif)
-  }, [thread.id, setData])
+  }, [charger, setData, thread.convs])
 
   // Défilement vers le dernier message à chaque nouveau message
   useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }) }, [count])
-  useEffect(() => { inputRef.current?.focus() }, [thread.id])
+  useEffect(() => { inputRef.current?.focus() }, [thread.key])
 
   const send = async (e?: FormEvent) => {
     e?.preventDefault()
@@ -140,8 +209,13 @@ function ThreadView({ thread, me, role, onBack, onActivity }: {
     setBusy(true)
     setErr('')
     try {
-      const m = await sendMessage(thread.id, contenu)
-      setData((list) => [...(list ?? []), m])
+      // Une mention @Prénom envoie le message dans la mission de cet élève
+      const mentionne = thread.eleves.find((x) => new RegExp(`@${x.prenom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'iu').test(contenu))
+      // …sauf si la mission choisie concerne déjà cet élève (même élève suivi dans deux matières)
+      const choisi = thread.eleves.find((x) => x.convId === cible)
+      const conv = mentionne && mentionne.prenom !== choisi?.prenom ? mentionne.convId : cible
+      const m = await sendMessage(conv, contenu)
+      setData((list) => [...(list ?? []), { ...m, eleve: thread.eleves.find((x) => x.convId === conv) }])
       setText('')
       onActivity()
     } catch (x) {
@@ -151,14 +225,33 @@ function ThreadView({ thread, me, role, onBack, onActivity }: {
       inputRef.current?.focus()
     }
   }
-  // Entrée envoie, Maj+Entrée va à la ligne
+  // Suggestions de mention : « @ » suivi du début d'un prénom
+  const suggestions = mention == null ? [] : thread.eleves.filter((x, i, l) =>
+    x.prenom.toLowerCase().startsWith(mention.toLowerCase()) && l.findIndex((y) => y.prenom === x.prenom) === i)
+  const detecterMention = (valeur: string, curseur: number) => {
+    const avant = valeur.slice(0, curseur)
+    const m = /(?:^|\s)@([\p{L}'’-]*)$/u.exec(avant)
+    setMention(m ? m[1]! : null)
+  }
+  const inserer = (e: EleveFil) => {
+    const ta = inputRef.current
+    const curseur = ta?.selectionStart ?? text.length
+    const avant = text.slice(0, curseur).replace(/@([\p{L}'’-]*)$/u, `@${e.prenom} `)
+    setText(avant + text.slice(curseur))
+    setCible(e.convId)
+    setMention(null)
+    requestAnimationFrame(() => { ta?.focus(); ta?.setSelectionRange(avant.length, avant.length) })
+  }
+  // Entrée envoie (ou choisit la mention proposée), Maj+Entrée va à la ligne, Échap ferme les suggestions
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (suggestions.length > 0 && (e.key === 'Enter' || e.key === 'Tab')) { e.preventDefault(); inserer(suggestions[0]!); return }
+    if (e.key === 'Escape' && mention != null) { setMention(null); return }
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() }
   }
 
   // Regroupement par jour, et par auteur pour les bulles consécutives
   const groups = useMemo(() => {
-    const out: { day: string; items: (Message & { first: boolean; last: boolean })[] }[] = []
+    const out: { day: string; items: (MessageFil & { first: boolean; last: boolean })[] }[] = []
     const list = msgs.data ?? []
     list.forEach((m, i) => {
       const day = jourLabel(m.date_envoi)
@@ -178,7 +271,7 @@ function ThreadView({ thread, me, role, onBack, onActivity }: {
         <button type="button" className="ms-back" onClick={onBack} aria-label="Retour aux conversations"><Icon name="back" /></button>
         <ThreadAvatar t={thread} role={role} size={40} />
         <span className="ms-thread-id">
-          <b>{thread.title}</b>
+          <b>{thread.title}{role !== 'administrateur' && thread.convs.length > 1 ? <em className="ms-nb"> · {thread.convs.length} missions</em> : null}</b>
           <small>{thread.subtitle}</small>
         </span>
         <button type="button" className="ks-btn sm" onClick={reload} title="Actualiser">Actualiser</button>
@@ -202,8 +295,12 @@ function ThreadView({ thread, me, role, onBack, onActivity }: {
                 return (
                   <div key={m.id} className={`ms-msg ${mine ? 'mine' : 'theirs'} ${staff ? 'staff' : ''} ${m.first ? 'first' : ''} ${m.last ? 'last' : ''}`}>
                     {!mine && (m.last ? <Pastille p={auteur} size={28} className="ms-msg-av" /> : <span className="ms-msg-av" aria-hidden="true" />)}
-                    {m.first && !mine && (role === 'administrateur' || staff) && <span className="ms-author">{ROLE_LABEL[m.sender_role] ?? m.sender_role}</span>}
-                    <p>{m.contenu}</p>
+                    {m.first && m.sender_role === 'administrateur' && <span className="ms-author"><BadgeEquipe /></span>}
+                    {m.first && !mine && role === 'administrateur' && m.sender_role !== 'administrateur' && <span className="ms-author">{ROLE_LABEL[m.sender_role] ?? m.sender_role}</span>}
+                    <p>
+                      {plusieurs && m.eleve && m.first && <span className="ms-about">{m.eleve.prenom}{m.eleve.matiere ? ` · ${m.eleve.matiere}` : ''}</span>}
+                      <Contenu texte={m.contenu} eleves={thread.eleves} role={role} />
+                    </p>
                     {m.last && (
                       <small>
                         {heure(m.date_envoi)}
@@ -221,6 +318,27 @@ function ThreadView({ thread, me, role, onBack, onActivity }: {
 
       <form className="ms-compose" onSubmit={send}>
         {err && <p className="ks-err" role="alert">{err}</p>}
+        {plusieurs && (
+          <div className="ms-cible">
+            <span>À propos de</span>
+            {thread.eleves.map((e) => (
+              <button key={e.convId} type="button" className={cible === e.convId ? 'on' : ''} aria-pressed={cible === e.convId} onClick={() => setCible(e.convId)}>
+                {e.prenom}{e.matiere ? ` · ${e.matiere}` : ''}
+              </button>
+            ))}
+          </div>
+        )}
+        {suggestions.length > 0 && (
+          <ul className="ms-suggest" role="listbox" aria-label="Mentionner un élève">
+            {suggestions.map((e, i) => (
+              <li key={e.convId} role="option" aria-selected={i === 0}>
+                <button type="button" onMouseDown={(x) => { x.preventDefault(); inserer(e) }}>
+                  <b>@{e.prenom}</b><small>{e.matiere}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="ms-compose-box">
           <textarea
             ref={inputRef}
@@ -229,17 +347,18 @@ function ThreadView({ thread, me, role, onBack, onActivity }: {
             maxLength={MAX}
             onChange={(e) => {
               setText(e.target.value)
+              detecterMention(e.target.value, e.target.selectionStart ?? e.target.value.length)
               e.target.style.height = 'auto'
               e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`
             }}
             onKeyDown={onKey}
-            placeholder={`Écrire à ${thread.title}…`}
+            placeholder={`Écrire à ${thread.title}… (@ pour citer un élève)`}
             aria-label="Votre message"
           />
           <button type="submit" className="ms-send" disabled={busy || !text.trim()} aria-label="Envoyer"><Icon name="send" size={18} /></button>
         </div>
         <small className="ms-hint">
-          <span>Entrée pour envoyer · Maj + Entrée pour aller à la ligne</span>
+          <span>Entrée pour envoyer · Maj + Entrée pour aller à la ligne · @ pour mentionner un élève</span>
           {text.length > MAX * 0.8 && <span>{text.length} / {MAX}</span>}
         </small>
       </form>
@@ -260,7 +379,8 @@ export default function MessagesPage() {
   const all = threads.data ?? []
   const needle = q.trim().toLowerCase()
   const shown = needle ? all.filter((t) => `${t.title} ${t.subtitle}`.toLowerCase().includes(needle)) : all
-  const current = all.find((t) => t.id === openId) ?? (missionParam ? all.find((t) => t.mission_id === missionParam) : undefined)
+  // ?c= : identifiant d'une conversation (notifications) ; ?mission= : depuis une fiche mission
+  const current = all.find((t) => t.convs.some((c) => c.id === openId)) ?? (missionParam ? all.find((t) => t.convs.some((c) => c.mission_id === missionParam)) : undefined)
   const unread = all.reduce((s, t) => s + t.unread_count, 0)
 
   // Liste rafraîchie périodiquement (nouveaux messages, non-lus)
@@ -274,9 +394,9 @@ export default function MessagesPage() {
   }, [role, setThreads])
 
   const open = (t: Thread) => {
-    setParams({ c: String(t.id) })
+    setParams({ c: String(t.eleves[0]?.convId ?? t.convs[0]!.id) })
     // L'ouverture lit les messages, donc les marque comme lus
-    setThreads((list) => list?.map((x) => (x.id === t.id ? { ...x, unread_count: 0 } : x)) ?? null)
+    setThreads((list) => list?.map((x) => (x.key === t.key ? { ...x, unread_count: 0, convs: x.convs.map((c) => ({ ...c, unread_count: 0 })) } : x)) ?? null)
   }
 
   return (
@@ -295,11 +415,11 @@ export default function MessagesPage() {
             emptyText={needle ? 'Aucune conversation trouvée.' : role === 'administrateur' ? 'Aucune conversation pour le moment.' : 'Une conversation s’ouvre automatiquement dès qu’une mission démarre.'}>
             <ul>
               {shown.map((t) => (
-                <li key={t.id}>
-                  <button type="button" className={`ms-item ${t.id === current?.id ? 'on' : ''} ${t.unread_count > 0 ? 'unread' : ''}`} onClick={() => open(t)}>
+                <li key={t.key}>
+                  <button type="button" className={`ms-item ${t.key === current?.key ? 'on' : ''} ${t.unread_count > 0 ? 'unread' : ''}`} onClick={() => open(t)}>
                     <ThreadAvatar t={t} role={role} size={44} />
                     <span className="ms-item-txt">
-                      <span className="ms-item-top"><b>{t.title}</b><time>{quand(t.dernier_message_at ?? t.created_at)}</time></span>
+                      <span className="ms-item-top"><b>{t.title}</b><time>{quand(t.dernier)}</time></span>
                       <span className="ms-item-bot">
                         <small>{t.subtitle}</small>
                         {t.unread_count > 0 && <span className="ms-badge" aria-label={`${t.unread_count} non lus`}>{t.unread_count}</span>}
@@ -313,14 +433,18 @@ export default function MessagesPage() {
         </aside>
 
         {current && session ? (
-          <ThreadView key={current.id} thread={current} me={session.user.id} role={role}
+          <ThreadView key={current.key} thread={current} me={session.user.id} role={role}
             onBack={() => setParams({})} onActivity={() => void loadThreads(role).then(setThreads).catch(() => null)} />
         ) : (
           <section className="ms-thread ms-placeholder">
             <div className="ms-empty">
               <span className="ms-empty-ico" aria-hidden="true"><Icon name="mail" size={26} /></span>
               <b>Sélectionnez une conversation</b>
-              <p>Chaque mission a son propre fil de discussion entre la famille et l’enseignant.</p>
+              <p>{role === 'enseignant'
+                ? 'Un seul fil par famille, pour tous les élèves que vous suivez. Tapez @ pour citer un élève.'
+                : role === 'famille'
+                  ? 'Un seul fil par enseignant, pour tous vos enfants qu’il suit. Tapez @ pour citer un élève.'
+                  : 'Un fil par famille et par enseignant, toutes missions confondues.'}</p>
             </div>
           </section>
         )}

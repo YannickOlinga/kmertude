@@ -92,3 +92,4 @@
 p.ef-who { margin: 8px 0 0 !important; font-size: 13px; }
 .cf2-head .cf2-actions { margin-left: auto; }
 @media (max-width: 640px) { .ef-facts { grid-template-columns: 1fr; } .ef-facts > div:nth-child(odd):not(.full) { border-right: 0; } }
+.cf2-sub { margin: 18px 0 10px; font-size: 15px; }

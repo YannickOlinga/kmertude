@@ -7,7 +7,7 @@ import { EleveAvatar } from './EleveAvatar'
 import { avatarDe, graineDe } from '../lib/avatarEleve'
 import { Loadable } from './ui'
 import { ChartCard, LineChart, RankedBars, type Serie } from './charts/Charts'
-import { listBeneficiaires } from '../lib/backend'
+import { listBeneficiaires, type Mission } from '../lib/backend'
 import { ASSIMILATION, ATTITUDE, libelle, loadProgression, type Evaluation } from '../lib/progression'
 import { exporterCsv, exporterPdf } from '../lib/exportProgression'
 import ExportMenu from './ExportMenu'
@@ -88,8 +88,9 @@ const moisLabel = (cle: string) => {
 }
 const sansAccents = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
-function ListeSeances({ evaluations }: { evaluations: Evaluation[] }) {
+function ListeSeances({ evaluations, missions }: { evaluations: Evaluation[]; missions: Mission[] }) {
   const [filtre, setFiltre] = useState<FiltreSeance>('toutes')
+  const [mission, setMission] = useState('all')
   const [q, setQ] = useState('')
   const [matiere, setMatiere] = useState('all')
   const [mois, setMois] = useState('all')
@@ -99,12 +100,13 @@ function ListeSeances({ evaluations }: { evaluations: Evaluation[] }) {
   const moisDispo = [...new Set(recentes.map((e) => moisCle(e.date)))]
   const terme = sansAccents(q.trim())
   const base = recentes
+    .filter((e) => mission === 'all' || String(e.missionId) === mission)
     .filter((e) => matiere === 'all' || e.matiere === matiere)
     .filter((e) => mois === 'all' || moisCle(e.date) === mois)
     .filter((e) => !terme || sansAccents([e.matiere, e.notions, e.blocages, e.exercices, e.message].filter(Boolean).join(' ')).includes(terme))
   const shown = base.filter((e) => matchSeance(e, filtre))
-  const nbFiltres = [matiere !== 'all', mois !== 'all', terme !== ''].filter(Boolean).length
-  const reset = () => { setMatiere('all'); setMois('all'); setQ('') }
+  const nbFiltres = [mission !== 'all', matiere !== 'all', mois !== 'all', terme !== ''].filter(Boolean).length
+  const reset = () => { setMission('all'); setMatiere('all'); setMois('all'); setQ('') }
 
   return (
     <section className="su-section">
@@ -128,6 +130,12 @@ function ListeSeances({ evaluations }: { evaluations: Evaluation[] }) {
             <Icon name="search" size={16} />
             <input type="search" placeholder="Rechercher une notion, un conseil…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher dans les appréciations" />
           </label>
+          {missions.length > 0 && (
+            <select className="ks-input sh-select" value={mission} onChange={(e) => setMission(e.target.value)} aria-label="Mission">
+              <option value="all">Mission globale (toutes)</option>
+              {missions.map((m) => <option key={m.id} value={m.id}>{m.matiere}{m.date_debut ? ` · depuis ${dateCourte(m.date_debut)}` : ''}</option>)}
+            </select>
+          )}
           {matieres.length > 1 && (
             <select className="ks-input sh-select" value={matiere} onChange={(e) => setMatiere(e.target.value)} aria-label="Matière">
               <option value="all">Toutes les matières</option>
@@ -285,7 +293,7 @@ export default function SuiviEleve() {
                   </section>
                 )}
 
-                <ListeSeances evaluations={p.evaluations} />
+                <ListeSeances evaluations={p.evaluations} missions={p.missions} />
               </>
             )}
           </>

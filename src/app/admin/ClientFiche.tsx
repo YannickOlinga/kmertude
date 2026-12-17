@@ -24,6 +24,7 @@ import '../space.css'
 import './admin.css'
 import './client-fiche.css'
 import DispoPicker from '../DispoPicker'
+import MissionRapports from '../MissionRapports'
 import { LienEleve, LienEnseignant } from './Liens'
 
 type Tab = 'eleves' | 'demandes' | 'missions' | 'factures' | 'paiements' | 'compte'
@@ -246,7 +247,7 @@ function Demandes({ familleId, eleves, demandes, reload }: { familleId: number; 
               </span>
               <Bd s={DEMANDE_STATUT[d.statut]} />
               <span className="cf2-actions">
-                {EN_COURS.includes(d.statut) && <Link to={`/admin/demandes?id=${d.id}`} className="ks-btn sm p">Traiter</Link>}
+                <Link to={`/admin/demandes?id=${d.id}`} className={`ks-btn sm ${EN_COURS.includes(d.statut) ? 'p' : ''}`}>{EN_COURS.includes(d.statut) ? 'Traiter' : 'Détails'}</Link>
                 {EN_COURS.includes(d.statut) && <button type="button" className="ks-btn sm er" onClick={() => annuler(d)}>Annuler</button>}
               </span>
             </li>
@@ -302,8 +303,27 @@ function MissionEdit({ m, onDone, onCancel }: { m: Mission; onDone: () => void; 
   )
 }
 
+function MissionDetails({ m, onClose }: { m: Mission; onClose: () => void }) {
+  return (
+    <Modal wide title={`Mission · ${m.matiere}${m.niveau ? ` · ${m.niveau}` : ''}`} onClose={onClose}>
+      <dl className="dd-facts">
+        <div><dt>Élève</dt><dd><LienEleve id={m.beneficiaire_id} repli={m.beneficiaire?.prenom ?? m.titre} /></dd></div>
+        <div><dt>Enseignant</dt><dd><LienEnseignant id={m.enseignant_id} /></dd></div>
+        <div><dt>Statut</dt><dd>{MISSION_STATUS[m.status].label}</dd></div>
+        <div><dt>Début</dt><dd>{dateFr(m.date_debut)}</dd></div>
+        <div><dt>Heures</dt><dd>{m.nombre_heures_realisees} h{m.nombre_heures_prevues ? ` / ${m.nombre_heures_prevues} h` : ''}</dd></div>
+        <div><dt>Tarifs</dt><dd>{fcfa(m.tarif_horaire)}/h<small>Enseignant {m.tarif_horaire_enseignant ? `${fcfa(m.tarif_horaire_enseignant)}/h` : '—'}</small></dd></div>
+        {m.demande_cours_id && <div className="full"><dt>Demande d’origine</dt><dd><Link to={`/admin/demandes?id=${m.demande_cours_id}`} className="ad-tlink">D-{m.demande_cours_id}</Link></dd></div>}
+      </dl>
+      <h3 className="cf2-sub">Rapports de l’enseignant</h3>
+      <MissionRapports missionId={m.id} />
+    </Modal>
+  )
+}
+
 function Missions({ missions, reload }: { missions: Mission[]; reload: () => void }) {
   const [edit, setEdit] = useState<Mission | null>(null)
+  const [details, setDetails] = useState<Mission | null>(null)
   return (
     <Section title="Missions">
       {missions.length === 0 ? <Empty icon="book" text="Aucune mission : elle est créée quand une affectation est confirmée." /> : (
@@ -325,6 +345,7 @@ function Missions({ missions, reload }: { missions: Mission[]; reload: () => voi
                 <Bd s={MISSION_STATUS[m.status]} />
                 <span className="cf2-actions">
                   <Link to={`/messages?mission=${m.id}`} className="cf2-ibtn" title="Conversation" aria-label="Ouvrir la conversation"><Icon name="chat" size={15} /></Link>
+                  <button type="button" className="ks-btn sm" onClick={() => setDetails(m)}>Détails</button>
                   <button type="button" className="ks-btn sm" onClick={() => setEdit(m)}>Gérer</button>
                 </span>
               </li>
@@ -333,6 +354,7 @@ function Missions({ missions, reload }: { missions: Mission[]; reload: () => voi
         </ul>
       )}
       {edit && <MissionEdit m={edit} onCancel={() => setEdit(null)} onDone={() => { setEdit(null); reload() }} />}
+      {details && <MissionDetails m={details} onClose={() => setDetails(null)} />}
     </Section>
   )
 }

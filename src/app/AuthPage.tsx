@@ -1,9 +1,9 @@
-import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Req, SelectOther } from './ui'
 import { Icon, type IconName } from './icons'
 import { useReferentiels } from './referentiels'
-import { HOME_BY_ROLE, login, registerEnseignant, registerFamille, useSession, type User } from '../lib/session'
+import { HOME_BY_ROLE, login, normaliserIdentifiant, registerEnseignant, registerFamille, useSession, type User } from '../lib/session'
 import { NIVEAUX_ETUDES, isCanonicalPhone, normalizePhone, parseFcfa } from '../lib/teacherApplications'
 import { isValidEmail } from '../lib/teacherRequests'
 import { errorMessage } from '../lib/useApi'
@@ -65,15 +65,22 @@ function Champ({ label, err, hint, children, id, required = true }: { label: str
 
 function MotDePasse({ id, value, onChange, auto, err }: { id: string; value: string; onChange: (v: string) => void; auto: string; err?: string }) {
   const [voir, setVoir] = useState(false)
+  // Verr. Maj activé : erreur de saisie fréquente, signalée sous le champ
+  const [majs, setMajs] = useState(false)
+  const lireMajs = (e: ReactKeyboardEvent<HTMLInputElement>) => setMajs(e.getModifierState?.('CapsLock') ?? false)
   return (
+    <>
     <div className="au-input">
       <Icon name="lock" size={16} />
       <input id={id} type={voir ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={auto}
+        autoCapitalize="none" autoCorrect="off" spellCheck={false} onKeyUp={lireMajs} onKeyDown={lireMajs} onBlur={() => setMajs(false)}
         aria-invalid={Boolean(err)} aria-describedby={err ? `${id}-err` : undefined} />
       <button type="button" className="au-eye" onClick={() => setVoir(!voir)} aria-label={voir ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={voir}>
         <Icon name={voir ? 'eyeOff' : 'eye'} size={16} />
       </button>
     </div>
+    {majs && <p className="au-caps" role="status"><Icon name="alert" size={14} /> Verrouillage des majuscules activé</p>}
+    </>
   )
 }
 
@@ -129,7 +136,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const submitLogin = (e: FormEvent) => {
     e.preventDefault()
     const ers: typeof errs = {}
-    if (!id.trim()) ers.username = 'Saisissez votre email ou nom d’utilisateur.'
+    if (!normaliserIdentifiant(id)) ers.username = 'Saisissez votre email ou nom d’utilisateur.'
     if (!pw) ers.password = 'Saisissez votre mot de passe.'
     setErrs(ers)
     if (Object.keys(ers).length) { focusErreur(ers); return }
@@ -156,7 +163,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     setErrs(ers)
     if (Object.keys(ers).length) { focusErreur(ers); return }
     const base = {
-      username: f.username.trim(), email: f.email.trim(), password: f.password,
+      username: f.username.replace(/\s+/g, '').toLowerCase(), email: f.email.replace(/\s+/g, '').toLowerCase(), password: f.password,
       first_name: f.first_name.trim(), last_name: f.last_name.trim(), phone: normalizePhone(f.phone),
     }
     if (role === 'enseignant') {
@@ -199,6 +206,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                 <div className="au-input">
                   <Icon name="user" size={16} />
                   <input {...aria('username')} value={id} onChange={(e) => { setId(e.target.value); setErrs((x) => ({ ...x, username: undefined })) }}
+                    onBlur={() => setId((v) => normaliserIdentifiant(v))} autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email"
                     autoComplete="username" placeholder="mkamga ou mkamga@mail.cm" autoFocus />
                 </div>
               </Champ>

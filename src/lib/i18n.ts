@@ -50,7 +50,7 @@ function traduire(src: string): string | null {
 export const tr = (fr: string) => (lang === 'en' ? traduire(fr) ?? fr : fr)
 
 // ---------- Application au DOM ----------
-const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'] as const
+const ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'data-tip'] as const
 type Etat = { fr: string; en: string }
 const textes = new WeakMap<Text, Etat>()
 const attributs = new WeakMap<Element, Map<string, Etat>>()

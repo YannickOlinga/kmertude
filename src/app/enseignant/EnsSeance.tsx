@@ -240,10 +240,20 @@ export default function EnsSeance() {
   const [chat, setChat] = useState(false)
   const [detail, setDetail] = useState<Course | null>(null)
 
-  const missions = data.data?.missions ?? []
-  const mission = missions.find((m) => m.id === missionId) ?? missions.find((m) => m.status === 'active') ?? missions[0]
-  const seances = (data.data?.courses ?? []).filter((c) => c.mission_id === mission?.id)
+  const [vue, setVue] = useState<'en_cours' | 'terminees' | 'toutes'>('en_cours')
+  const toutes = data.data?.missions ?? []
+  const courses = data.data?.courses ?? []
+  const nbADeclarer = (id: number) => courses.filter((c) => c.mission_id === id && c.status === 'planifiee' && c.is_past).length
+  const enCours = (m: Mission) => m.status === 'active' || m.status === 'paused' || m.status === 'draft'
+  const dansVue = (m: Mission) => vue === 'toutes' || (vue === 'en_cours' ? enCours(m) : !enCours(m))
+  // Missions de l'onglet choisi : celles qui ont des séances à déclarer d'abord, puis les actives
+  const missions = toutes.filter(dansVue).sort((a, b) =>
+    nbADeclarer(b.id) - nbADeclarer(a.id) || Number(b.status === 'active') - Number(a.status === 'active') || b.date_debut.localeCompare(a.date_debut))
+  const mission = missions.find((m) => m.id === missionId) ?? missions[0]
+  const seances = courses.filter((c) => c.mission_id === mission?.id)
     .sort((a, b) => b.date_heure_debut.localeCompare(a.date_heure_debut))
+  const totalADeclarer = toutes.reduce((n, m) => n + nbADeclarer(m.id), 0)
+  const nbVue = (v: typeof vue) => toutes.filter((m) => v === 'toutes' || (v === 'en_cours' ? enCours(m) : !enCours(m))).length
 
   if (declaring) {
     return (
@@ -253,7 +263,7 @@ export default function EnsSeance() {
     )
   }
 
-  const aDeclarer = seances.filter((c) => c.status === 'planifiee' && c.is_past).length
+  const aDeclarer = totalADeclarer
 
   return (
     <AppShell>
@@ -269,7 +279,26 @@ export default function EnsSeance() {
         </div>
       )}
       <Loadable loading={data.loading} error={data.error} onRetry={data.reload}>
-        {missions.length === 0 && (
+        {toutes.length > 0 && (
+          <div className="es-vues">
+            <div className="ad-seg" role="tablist" aria-label="Missions affichées">
+              {([['en_cours', 'En cours'], ['terminees', 'Terminées'], ['toutes', 'Toutes']] as const).map(([v, l]) => (
+                <button key={v} type="button" role="tab" aria-selected={vue === v} className={vue === v ? 'on' : ''}
+                  onClick={() => { setVue(v); setMissionId(null); setSent(false) }}>
+                  {l} <span>{nbVue(v)}</span>
+                </button>
+              ))}
+            </div>
+            <Link to="/enseignant/historique" className="ks-sm">Séances passées : voir l’historique →</Link>
+          </div>
+        )}
+        {toutes.length > 0 && missions.length === 0 && (
+          <div className="ks-card cp-empty">
+            <b>{vue === 'terminees' ? 'Aucune mission terminée' : 'Aucune mission en cours'}</b>
+            <p className="ks-mu ks-sm">Changez d’onglet pour voir vos autres missions.</p>
+          </div>
+        )}
+        {toutes.length === 0 && (
           <div className="ks-card cp-empty">
              <b>Aucune mission active</b>
             <p className="ks-mu ks-sm">Acceptez une proposition pour commencer vos cours.</p>
@@ -277,13 +306,13 @@ export default function EnsSeance() {
         )}
         {mission && (
           <>
-            {missions.length > 1 && (
+            {missions.length > 0 && (
               <div className="es-missions" role="tablist" aria-label="Missions">
                 {missions.map((m) => (
                   <button key={m.id} type="button" role="tab" aria-selected={m.id === mission.id} className={m.id === mission.id ? 'on' : ''}
                     onClick={() => { setMissionId(m.id); setSent(false) }}>
-                    <b>{m.beneficiaire?.prenom ?? m.titre}</b>
-                    <span>{m.matiere}</span>
+                    <b>{m.beneficiaire?.prenom ?? m.titre}{nbADeclarer(m.id) > 0 && <em className="es-badge" title="Séances à déclarer">{nbADeclarer(m.id)}</em>}</b>
+                    <span>{m.matiere}{m.status !== 'active' ? ` · ${MISSION_STATUS[m.status].label.toLowerCase()}` : ''}</span>
                   </button>
                 ))}
               </div>

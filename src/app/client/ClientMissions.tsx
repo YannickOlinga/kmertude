@@ -4,6 +4,7 @@ import AppShell from '../AppShell'
 import MissionChat from '../MissionChat'
 import ContestResume from '../ContestResume'
 import SeanceSheet from '../SeanceSheet'
+import MissionRapports from '../MissionRapports'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
@@ -121,6 +122,24 @@ export default function ClientMissions() {
                 <button type="button" className="ks-btn cm-chat" onClick={() => setChat({ id: m.id, title: eleve || m.matiere })}>
                   <Icon name="chat" size={16} /> Écrire à {prof?.prenom ?? 'l’enseignant'}
                 </button>
+
+                <details className="cm-details">
+                  <summary>Détails de la mission</summary>
+                  <div className="cm-details-body">
+                    <dl className="dd-facts">
+                      <div><dt>Mission</dt><dd>{m.titre || m.matiere}</dd></div>
+                      <div><dt>Début</dt><dd>{dateFr(m.date_debut)}</dd></div>
+                      <div><dt>Fin prévue</dt><dd>{m.date_fin ? dateFr(m.date_fin) : 'Non définie'}</dd></div>
+                      <div><dt>Séances</dt><dd>{seances.filter((c) => c.status === 'validee').length} validée{seances.filter((c) => c.status === 'validee').length > 1 ? 's' : ''} sur {seances.length}</dd></div>
+                      <div><dt>Heures</dt><dd>{m.nombre_heures_realisees} h{prevues > 0 ? ` sur ${prevues} h prévues` : ''}</dd></div>
+                      <div><dt>Tarif</dt><dd>{fcfa(m.tarif_horaire)}/h</dd></div>
+                    </dl>
+                    <div>
+                      <h3>Rapports de {prof?.prenom ?? 'l’enseignant'}</h3>
+                      <MissionRapports missionId={m.id} limite={3} />
+                    </div>
+                  </div>
+                </details>
               </div>
 
               <h2>Séances</h2>

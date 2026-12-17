@@ -143,3 +143,9 @@
 .ks.ks-v .sh-search, .ks.ks-v .sh-tools .sh-select, .ks.ks-v .sh-export { height: 36px; border-radius: 6px; }
 
 /* Fiche de séance : voir seance-sheet.css (chargée par SeanceSheet) */
+
+/* Compte rendu de l'enseignant dans la ligne de séance */
+.sh-cr { display: grid; gap: 2px; margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--a-trait, #6cc847); border-radius: 0 8px 8px 0; background: var(--a-accent-l, #e3f5d8); font-size: 13px; text-align: left; }
+.sh-cr em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ks-mu); }
+.sh-cr span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--ks-ink); }
+:root[data-theme="dark"] .sh-cr { background: color-mix(in srgb, var(--a-trait, #6cc847) 14%, transparent); }

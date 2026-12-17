@@ -12,6 +12,8 @@ export type PointCarte = {
   detail: string
   lien: string
   lieu: Lieu
+  // Étiquette de la bulle (sinon « Proposition en attente » / « Élève actuel »)
+  etiquette?: string
 }
 
 // Pastilles : forme ET couleur différentes (losange orange = proposition, rond bleu = élève)
@@ -44,7 +46,7 @@ function bulle(p: PointCarte, approx: boolean, aller: (to: string) => void) {
   el.className = 'ec-pop'
   const tag = document.createElement('span')
   tag.className = `ec-pop-tag ${p.type === 'proposition' ? 'prop' : 'eleve'}`
-  tag.textContent = p.type === 'proposition' ? 'Proposition en attente' : 'Élève actuel'
+  tag.textContent = p.etiquette ?? (p.type === 'proposition' ? 'Proposition en attente' : 'Élève actuel')
   const b = document.createElement('b')
   b.textContent = p.titre
   const s = document.createElement('small')
@@ -59,25 +61,75 @@ function bulle(p: PointCarte, approx: boolean, aller: (to: string) => void) {
   return el
 }
 
-export default function EnsCarte({ points }: { points: PointCarte[] }) {
+const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+
+export default function EnsCarte({ points, label = 'Carte des propositions en attente et des élèves actuels' }: { points: PointCarte[]; label?: string }) {
   const navigate = useNavigate()
   const boite = useRef<HTMLDivElement>(null)
   const carte = useRef<L.Map | null>(null)
   const couche = useRef<L.LayerGroup | null>(null)
   const [restants, setRestants] = useState(points.length)
   const [introuvables, setIntrouvables] = useState(0)
+  const [aide, setAide] = useState<string | null>(null)
+  const bornesRef = useRef<L.LatLngExpression[]>([])
 
   // Carte et fond
   useEffect(() => {
     if (!boite.current) return
-    const m = L.map(boite.current, { zoomControl: true, scrollWheelZoom: false, attributionControl: true }).setView([CENTRE_DEFAUT.lat, CENTRE_DEFAUT.lng], 12)
+    // Tactile : un doigt fait défiler la page, deux doigts déplacent et zooment la carte
+    const tactile = L.Browser.mobile
+    const m = L.map(boite.current, {
+      zoomControl: true, scrollWheelZoom: false, attributionControl: true, dragging: !tactile,
+      minZoom: 6, maxZoom: 17, zoomSnap: 0.5, zoomDelta: 1, wheelPxPerZoomLevel: 120,
+    }).setView([CENTRE_DEFAUT.lat, CENTRE_DEFAUT.lng], 12)
     L.tileLayer(TUILES, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(m)
     couche.current = L.layerGroup().addTo(m)
     carte.current = m
-    // Zoom à la molette seulement après un clic dans la carte (la page reste défilable)
-    m.on('click', () => m.scrollWheelZoom.enable())
-    m.on('mouseout', () => m.scrollWheelZoom.disable())
-    return () => { m.remove(); carte.current = null; couche.current = null }
+
+    let minuterie: number | undefined
+    const montrer = (t: string) => { setAide(t); window.clearTimeout(minuterie); minuterie = window.setTimeout(() => setAide(null), 1400) }
+    // Molette : Ctrl (⌘ sur Mac) + molette zoome autour du curseur ; sans touche, la page défile et une aide s'affiche
+    const conteneur = m.getContainer()
+    const surMolette = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault()
+        const z = m.getZoom() + (e.deltaY < 0 ? 0.5 : -0.5)
+        m.setZoomAround(m.mouseEventToContainerPoint(e as unknown as MouseEvent), Math.max(m.getMinZoom(), Math.min(m.getMaxZoom(), z)))
+      } else montrer(`${MAC ? '⌘' : 'Ctrl'} + molette pour zoomer sur la carte`)
+    }
+    const surToucher = (e: TouchEvent) => { if (tactile && e.touches.length === 1) montrer('Utilisez deux doigts pour déplacer la carte') }
+    const surDeuxDoigts = (e: TouchEvent) => { if (tactile) { if (e.touches.length > 1) m.dragging.enable(); else m.dragging.disable() } }
+    conteneur.addEventListener('wheel', surMolette, { passive: false })
+    conteneur.addEventListener('touchmove', surToucher, { passive: true })
+    conteneur.addEventListener('touchstart', surDeuxDoigts, { passive: true })
+
+    // Bouton « Recentrer » : revient sur l'ensemble des points
+    const Recentrer = L.Control.extend({
+      onAdd() {
+        const b = L.DomUtil.create('button', 'ec-recentrer leaflet-bar')
+        b.type = 'button'
+        b.title = 'Recentrer sur tous les points'
+        b.setAttribute('aria-label', 'Recentrer la carte sur tous les points')
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>'
+        L.DomEvent.disableClickPropagation(b)
+        L.DomEvent.on(b, 'click', () => {
+          const bs = bornesRef.current
+          if (bs.length === 1) m.setView(bs[0]!, 14)
+          else if (bs.length > 1) m.fitBounds(L.latLngBounds(bs), { padding: [36, 36], maxZoom: 14 })
+          else m.setView([CENTRE_DEFAUT.lat, CENTRE_DEFAUT.lng], 12)
+        })
+        return b
+      },
+    })
+    new Recentrer({ position: 'topleft' }).addTo(m)
+
+    return () => {
+      window.clearTimeout(minuterie)
+      conteneur.removeEventListener('wheel', surMolette)
+      conteneur.removeEventListener('touchmove', surToucher)
+      conteneur.removeEventListener('touchstart', surDeuxDoigts)
+      m.remove(); carte.current = null; couche.current = null
+    }
   }, [])
 
   // Points : géocodage progressif, les marqueurs apparaissent au fur et à mesure
@@ -108,6 +160,7 @@ export default function EnsCarte({ points }: { points: PointCarte[] }) {
             .addTo(g)
           bornes.push([pos.lat, pos.lng])
         })
+        bornesRef.current = bornes
         // Sans animation : Leaflet ignore un recadrage demandé pendant un zoom animé
         if (bornes.length === 1) m.setView(bornes[0]!, 13, { animate: false })
         else if (bornes.length > 1) m.fitBounds(L.latLngBounds(bornes), { padding: [36, 36], maxZoom: 14, animate: false })
@@ -118,7 +171,8 @@ export default function EnsCarte({ points }: { points: PointCarte[] }) {
 
   return (
     <div className="ec">
-      <div ref={boite} className="ec-map" role="region" aria-label="Carte des propositions en attente et des élèves actuels" />
+      <div ref={boite} className="ec-map" role="region" aria-label={label} />
+      <p className={`ec-aide ${aide ? 'on' : ''}`} aria-hidden="true">{aide}</p>
       {restants > 0 && <p className="ec-load" role="status">Localisation des quartiers… ({restants})</p>}
       {restants === 0 && introuvables > 0 && <p className="ec-note">{introuvables} adresse{introuvables > 1 ? 's' : ''} introuvable{introuvables > 1 ? 's' : ''} sur la carte.</p>}
     </div>

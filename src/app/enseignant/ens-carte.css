@@ -55,3 +55,14 @@
 .ks.ks-v .ec-map .leaflet-bar a:hover { background: #f4f4f4; }
 .ks.ks-v .ec-map .leaflet-control-attribution { background: rgba(255, 255, 255, .85); color: #333; }
 .ks.ks-v .ec-map .leaflet-control-attribution a { color: #0b6f8c; }
+
+/* Zoom : aide « Ctrl + molette » / « deux doigts » et bouton Recentrer */
+.ec-aide {
+  position: absolute; inset: 0; z-index: 600; display: grid; place-items: center; margin: 0; border-radius: 14px;
+  background: rgba(17, 17, 17, .45); color: #fff; font-size: 15px; font-weight: 600; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity .25s ease;
+}
+.ec-aide.on { opacity: 1; }
+.ec-recentrer { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 2px solid rgba(0, 0, 0, .2); background: #fff; color: #333; cursor: pointer; }
+.ec-recentrer:hover { background: #f4f4f4; }
+@media (prefers-reduced-motion: reduce) { .ec-aide { transition: none; } }

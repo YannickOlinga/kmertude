@@ -150,6 +150,8 @@ export const DEMANDE_STATUT: Record<DemandeStatut, { label: string; tone?: 'ok' 
   annulee: { label: 'Annulée' },
   cloturee: { label: 'Clôturée' },
 }
+// Une demande reste modifiable par la famille tant que l'équipe ne l'a pas prise en charge (statut « En traitement »)
+export const demandeModifiable = (d: Pick<DemandeCours, 'statut'>) => d.statut === 'soumise'
 export const MODALITE_LABEL: Record<Modalite, string> = { presentiel: 'À domicile', en_ligne: 'En ligne', hybride: 'Hybride' }
 
 /* ---------- Propositions de mission (enseignant) ---------- */
@@ -544,7 +546,9 @@ export type Supervision = {
 export const getSupervision = () => get<Supervision>('/statistics/supervision')
 
 export type DemandeAdmin = DemandeCours & { notes_administratives: string | null }
-export const updateDemande = (id: number, data: Partial<Pick<DemandeAdmin, 'tarif_horaire_client' | 'notes_administratives' | 'statut'>>) =>
+// Famille : tant que la demande n'est pas prise en charge ; admin : tarif, notes, statut
+export const updateDemande = (id: number, data: Partial<Pick<DemandeAdmin, 'tarif_horaire_client' | 'notes_administratives' | 'statut' | 'matiere' | 'niveau' | 'modalite'
+  | 'localisation_ville' | 'localisation_quartier' | 'localisation_point_repere' | 'heures_semaine_souhaitees' | 'disponibilites' | 'objectifs' | 'rythme'>>) =>
   send<DemandeAdmin>('PUT', `/demandes-cours/${id}`, data)
 export const getBeneficiaire = (id: number) => get<Beneficiaire>(`/beneficiaires/${id}`)
 // Lecture d'une demande : sert aussi à l'enseignant affecté (adresse et point de repère démasqués)

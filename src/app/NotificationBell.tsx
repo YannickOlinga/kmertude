@@ -4,6 +4,8 @@ import { Icon, type IconName } from './icons'
 import { CloseButton } from './ui'
 import { NOTIF_EVENT, listNotifications, markAllRead, markRead, subscribe, type AppNotification } from '../lib/notifications'
 import { cheminInterne } from '../lib/securite'
+import { useSession } from '../lib/session'
+import { getSupervision, listCourses, listPropositionsAdmin } from '../lib/backend'
 import './notifications.css'
 
 const ICONS: [RegExp, IconName][] = [
@@ -25,6 +27,22 @@ function ilya(iso: string | null) {
 
 type Toast = AppNotification & { key: number }
 
+// Admin : ce qui attend une action, recalculé à chaque ouverture du panneau
+type ATraiter = { label: string; n: number; to: string; icon: IconName }
+async function chargerATraiter(): Promise<ATraiter[]> {
+  const [sup, accords, litiges] = await Promise.all([
+    getSupervision().catch(() => null),
+    listPropositionsAdmin({ statut: 'option_posee' }).catch(() => null),
+    listCourses({ status: 'contestee' }).then((l) => l.length).catch(() => 0),
+  ])
+  return [
+    { label: 'Demandes à traiter', n: sup?.demandes_en_attente ?? 0, to: '/admin/demandes', icon: 'list' as IconName },
+    { label: 'Accords d’enseignants à confirmer', n: accords?.length ?? 0, to: '/admin#accords', icon: 'users' as IconName },
+    { label: 'Dossiers enseignants à valider', n: sup?.enseignants_en_attente_validation ?? 0, to: '/admin#profs', icon: 'file' as IconName },
+    { label: 'Séances contestées', n: litiges, to: '/admin/litiges', icon: 'scale' as IconName },
+  ].filter((x) => x.n > 0)
+}
+
 export default function NotificationBell() {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -37,6 +55,10 @@ export default function NotificationBell() {
   const [toasts, setToasts] = useState<Toast[]>([])
   const [, tick] = useState(0) // rafraîchit les « il y a … »
   const rootRef = useRef<HTMLDivElement>(null)
+  const admin = useSession()?.user.user_type === 'administrateur'
+  const [aTraiter, setATraiter] = useState<ATraiter[] | null>(null)
+  const [filtre, setFiltre] = useState<'toutes' | 'non_lues'>('toutes')
+  useEffect(() => { if (open && admin) void chargerATraiter().then(setATraiter) }, [open, admin])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -119,6 +141,22 @@ export default function NotificationBell() {
               {unread > 0 && <button type="button" className="nb-link" onClick={readAll}>Tout marquer comme lu</button>}
             </div>
           </div>
+          {admin && aTraiter && aTraiter.length > 0 && (
+            <div className="nb-todo">
+              <span className="nb-todo-t">À traiter</span>
+              {aTraiter.map((t) => (
+                <button key={t.label} type="button" className="nb-todo-i" onClick={() => { setOpen(false); navigate(t.to) }}>
+                  <Icon name={t.icon} size={15} /><span>{t.label}</span><b>{t.n}</b>
+                </button>
+              ))}
+            </div>
+          )}
+          {items && items.length > 0 && (
+            <div className="nb-filtres" role="tablist" aria-label="Filtrer les notifications">
+              <button type="button" role="tab" aria-selected={filtre === 'toutes'} className={filtre === 'toutes' ? 'on' : ''} onClick={() => setFiltre('toutes')}>Toutes</button>
+              <button type="button" role="tab" aria-selected={filtre === 'non_lues'} className={filtre === 'non_lues' ? 'on' : ''} onClick={() => setFiltre('non_lues')}>Non lues{unread > 0 ? ` (${unread})` : ''}</button>
+            </div>
+          )}
           <div className="nb-list">
             {unavailable && (
               <div className="nb-empty">
@@ -136,7 +174,8 @@ export default function NotificationBell() {
                 <p>Vous serez prévenu ici dès qu’il se passe quelque chose : message, proposition, séance, facture…</p>
               </div>
             )}
-            {items?.map((n) => (
+            {filtre === 'non_lues' && items && items.length > 0 && items.every((n) => n.lu) && <p className="nb-state">Tout est lu.</p>}
+            {items?.filter((n) => filtre === 'toutes' || !n.lu).map((n) => (
               <button key={n.id} type="button" className={`nb-item ${n.lu ? '' : 'unread'}`} onClick={() => openItem(n)}>
                 <span className="nb-ico" aria-hidden="true"><Icon name={iconFor(n.type)} size={16} /></span>
                 <span className="nb-txt">

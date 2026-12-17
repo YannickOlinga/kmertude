@@ -5,7 +5,7 @@ import PageHero from './PageHero'
 import { Icon } from './icons'
 import { Bd, Loadable, type Status } from './ui'
 import SeanceSheet from './SeanceSheet'
-import { SEANCE_STATUT, fcfa, heuresRestantes, listCourses, listMissions, type Course, type Mission } from '../lib/backend'
+import { SEANCE_STATUT, fcfa, heuresRestantes, listComptesRendus, listCourses, listMissions, type CompteRendu, type Course, type Mission } from '../lib/backend'
 import { useSession } from '../lib/session'
 import { celluleSure } from '../lib/securite'
 import { useApi } from '../lib/useApi'
@@ -66,8 +66,12 @@ export default function SeancesHistory() {
   const session = useSession()
   const role: Role = session?.user.user_type === 'enseignant' ? 'enseignant' : 'famille'
   const data = useApi(async () => {
-    const [courses, missions] = await Promise.all([listCourses(), listMissions().catch(() => [] as Mission[])])
-    return { courses, missions: new Map(missions.map((m) => [m.id, m])) }
+    const [courses, missions, rapports] = await Promise.all([
+      listCourses(), listMissions().catch(() => [] as Mission[]), listComptesRendus({}).catch(() => [] as CompteRendu[]),
+    ])
+    // Compte rendu détaillé de l'enseignant, rattaché à sa séance
+    const parSeance = new Map(rapports.filter((r) => r.course_id != null).map((r) => [r.course_id!, r]))
+    return { courses, missions: new Map(missions.map((m) => [m.id, m])), rapports: parSeance }
   })
   const [filtre, setFiltre] = useState<Filtre>('toutes')
   const [mission, setMission] = useState<number | 'all'>('all')
@@ -96,7 +100,9 @@ export default function SeancesHistory() {
       const n = q.trim().toLowerCase()
       if (!n) return true
       const m = missions.get(c.mission_id)
-      return [c.sujet, c.compte_rendu, c.motif_contestation, c.resolution_admin, m?.matiere, m?.beneficiaire?.prenom].some((x) => x?.toLowerCase().includes(n))
+      const r = data.data?.rapports.get(c.id)
+      return [c.sujet, c.compte_rendu, c.motif_contestation, c.resolution_admin, m?.matiere, m?.beneficiaire?.prenom, r?.contenu, r?.notions_abordees, r?.remarques_parents]
+        .some((x) => x?.toLowerCase().includes(n))
     })
   const shown = base.filter((c) => match(c, filtre))
 
@@ -163,9 +169,9 @@ export default function SeancesHistory() {
               <Icon name="search" size={16} />
               <input type="search" placeholder="Rechercher un sujet, une notion, un élève…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher" />
             </label>
-            {missions.size > 1 && (
+            {missions.size > 0 && (
               <select className="ks-input sh-select" value={mission} onChange={(e) => setMission(e.target.value === 'all' ? 'all' : Number(e.target.value))} aria-label="Mission">
-                <option value="all">Toutes les missions</option>
+                <option value="all">Mission globale (toutes)</option>
                 {[...missions.values()].map((m) => <option key={m.id} value={m.id}>{m.matiere}{m.beneficiaire ? ` · ${m.beneficiaire.prenom}` : ''}</option>)}
               </select>
             )}
@@ -197,7 +203,9 @@ export default function SeancesHistory() {
                 const st = statut(c, role)
                 const pct = pourcentage(c)
                 const mt = montant(c, role)
-                const resume = [c.compte_rendu && 'Compte rendu', c.motif_contestation && 'Contestation', c.resolution_admin && 'Décision'].filter(Boolean).join(' · ')
+                const rapport = data.data?.rapports.get(c.id)
+                const cr = c.compte_rendu || rapport?.contenu || rapport?.notions_abordees || null
+                const resume = [c.motif_contestation && 'Contestation', c.resolution_admin && 'Décision'].filter(Boolean).join(' · ')
                 return (
                   <li key={c.id} className={`sh-row ${aTraiter(c, role) ? 'todo' : ''} ${c.status === 'contestee' ? 'contest' : ''}`}>
                     <button type="button" className="sh-row-main" onClick={() => openSheet(c.id)} aria-haspopup="dialog" title="Voir la fiche de la séance">
@@ -211,6 +219,12 @@ export default function SeancesHistory() {
                           {heure(c.date_heure_debut)} · {heures(minutes(c))}
                           {m ? ` · ${m.matiere}${m.beneficiaire ? ` · ${m.beneficiaire.prenom}` : ''}` : ''}
                         </small>
+                        {cr && (
+                          <span className="sh-cr">
+                            <em>Compte rendu{role === 'famille' ? ' de l’enseignant' : ''}</em>
+                            <span>{cr}</span>
+                          </span>
+                        )}
                         {resume && <small className="sh-has">{resume}</small>}
                       </span>
                       <span className="sh-side">

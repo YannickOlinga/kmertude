@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import { Icon, type IconName } from '../icons'
@@ -7,7 +7,10 @@ import { Loadable } from '../ui'
 import DossierReview from './DossierReview'
 import { EleveAvatar } from '../EleveAvatar'
 import { avatarCompte, graineCompte } from '../../lib/avatarEleve'
-import { fcfa, getSupervision, listCourses, listEnseignants, type Enseignant } from '../../lib/backend'
+import { confirmerAffectation, fcfa, getSupervision, heuresRestantes, listCourses, listDemandesAdmin, listEnseignants, listPropositionsAdmin, type Enseignant } from '../../lib/backend'
+import { errorMessage } from '../../lib/useApi'
+import { LienEnseignant, LienEleve } from './Liens'
+import { Bd } from '../ui'
 import { useApi } from '../../lib/useApi'
 import '../space.css'
 import './admin.css'
@@ -37,6 +40,27 @@ export default function AdminCockpit() {
   const profs = useApi(async () => (await listEnseignants()).filter((e) => e.statut_validation === 'en_attente'))
   const litiges = useApi(() => listCourses({ status: 'contestee' }).then((l) => l.length).catch(() => 0))
   const [review, setReview] = useState<Enseignant | null>(null)
+  // Enseignants qui ont donné leur accord (option posée) : l'affectation attend la confirmation de l'admin
+  const accords = useApi(async () => {
+    const props = await listPropositionsAdmin({ statut: 'option_posee' })
+    if (!props) return null
+    const demandes = props.length ? await listDemandesAdmin() : []
+    const parId = new Map(demandes.map((d) => [d.id, d]))
+    return props.map((p) => ({ p, d: parId.get(p.demande_cours_id) ?? null }))
+  })
+  const [confirmant, setConfirmant] = useState<number | null>(null)
+  // Lien direct vers une section (#accords, #profs) depuis les notifications : défilement une fois chargée
+  const { hash } = useLocation()
+  const pret = !accords.loading && !profs.loading
+  useEffect(() => {
+    if (!hash || !pret) return
+    document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [hash, pret])
+  const confirmer = async (id: number) => {
+    if (!window.confirm('Confirmer l’affectation officielle ? La mission sera créée et les coordonnées dévoilées.')) return
+    setConfirmant(id)
+    try { await confirmerAffectation(id); await accords.reload(); void kpi.reload() } catch (x) { window.alert(errorMessage(x)) } finally { setConfirmant(null) }
+  }
 
   const k = kpi.data
   const activite: Kpi[] = k ? [
@@ -73,6 +97,50 @@ export default function AdminCockpit() {
         </span>
         <span className="ch-todo-go" aria-hidden="true">→</span>
       </Link>
+
+      {accords.data !== null && (
+        <>
+          <div className="ch-head" id="accords">
+            <h2>Accords des enseignants à confirmer {accords.data && accords.data.length > 0 && <span className="ad-count">{accords.data.length}</span>}</h2>
+            <Link to="/admin/demandes" className="ks-sm">Toutes les demandes →</Link>
+          </div>
+          <Loadable loading={accords.loading} error={accords.error} onRetry={accords.reload}>
+            {accords.data?.length === 0 ? (
+              <div className="ks-card cp-empty">
+                <b>Aucun accord en attente</b>
+                <p className="ks-mu ks-sm">Quand un enseignant accepte une proposition, elle apparaît ici pour confirmer l’affectation.</p>
+              </div>
+            ) : (
+              <div className="ks-card ad-accords">
+                {accords.data?.map(({ p, d }) => {
+                  const h = heuresRestantes(p.date_expiration)
+                  return (
+                    <div key={p.id} className="ad-accord">
+                      <span className="ad-accord-main">
+                        <b><LienEnseignant id={p.enseignant_id} /></b>
+                        <small>
+                          {d ? <>{d.matiere} · {d.niveau} · <LienEleve id={d.beneficiaire_id} avatar={false} /> · {d.localisation_quartier}</> : `Demande D-${p.demande_cours_id}`}
+                        </small>
+                      </span>
+                      <span className="ad-accord-tarif">
+                        <b>{fcfa(p.tarif_horaire_propose)}/h</b>
+                        <small>{d?.tarif_horaire_client ? `client ${fcfa(d.tarif_horaire_client)}/h` : ''}</small>
+                      </span>
+                      <Bd s={{ label: h == null ? 'Accord donné' : h > 0 ? `Expire dans ${h} h` : 'Délai dépassé', tone: h != null && h <= 12 ? 'warn' : 'ok' }} />
+                      <span className="ad-accord-acts">
+                        <Link to={`/admin/demandes?id=${p.demande_cours_id}`} className="ks-btn sm">Voir D-{p.demande_cours_id}</Link>
+                        <button type="button" className="ks-btn sm ok" disabled={confirmant === p.id} onClick={() => confirmer(p.id)}>
+                          {confirmant === p.id ? 'Confirmation…' : 'Confirmer l’affectation'}
+                        </button>
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </Loadable>
+        </>
+      )}
 
       <div className="ch-head" id="profs">
         <h2>Profs à valider</h2>

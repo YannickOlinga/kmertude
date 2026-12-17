@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
@@ -11,6 +11,10 @@ import {
 import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
 import './ens.css'
+import './ens-carte.css'
+import type { PointCarte } from './EnsCarte'
+
+const EnsCarte = lazy(() => import('./EnsCarte'))
 
 const status = (p: Proposition): Status => {
   if (p.statut === 'en_attente') {
@@ -21,6 +25,14 @@ const status = (p: Proposition): Status => {
   return PROPOSITION_STATUT[p.statut]
 }
 
+// Motifs de refus d'une affectation : le motif est obligatoire et transmis à l'équipe
+const MOTIFS_REFUS = [
+  ['deja_pris', 'Cours déjà pris', 'J’ai déjà accepté un autre cours sur ce créneau.'],
+  ['indisponible', 'Indisponibilité', 'Je ne suis pas disponible aux horaires demandés.'],
+  ['autre', 'Autre motif', ''],
+] as const
+type MotifRefus = (typeof MOTIFS_REFUS)[number][0]
+
 // 3C — Propositions reçues (données anonymisées jusqu'à l'affectation)
 export default function EnsPropositions() {
   const ens = useEnseignant()
@@ -28,7 +40,9 @@ export default function EnsPropositions() {
   const [busy, setBusy] = useState<number | null>(null)
   const [refus, setRefus] = useState<Proposition | null>(null)
   const [motif, setMotif] = useState('')
+  const [typeMotif, setTypeMotif] = useState<MotifRefus | ''>('')
   const [err, setErr] = useState('')
+  const ouvrirRefus = (p: Proposition) => { setRefus(p); setMotif(''); setTypeMotif(''); setErr('') }
 
   const certifie = ens.data?.statut_validation === 'valide'
 
@@ -38,15 +52,30 @@ export default function EnsPropositions() {
   }
   const refuse = async () => {
     if (!refus) return
+    if (!typeMotif) { setErr('Choisissez le motif du refus.'); return }
+    if (typeMotif === 'autre' && motif.trim().length < 5) { setErr('Précisez le motif (5 caractères minimum).'); return }
+    const libelle = MOTIFS_REFUS.find(([k]) => k === typeMotif)![1]
+    const texte = typeMotif === 'autre' ? `Autre motif : ${motif.trim()}` : `${libelle}${motif.trim() ? ` — ${motif.trim()}` : ''}`
     setBusy(refus.id)
     setErr('')
-    try { await repondreProposition(refus.id, 'refuser', motif.trim()); setRefus(null); await props.reload() } catch (x) { setErr(errorMessage(x)) } finally { setBusy(null) }
+    try { await repondreProposition(refus.id, 'refuser', texte); setRefus(null); await props.reload() } catch (x) { setErr(errorMessage(x)) } finally { setBusy(null) }
   }
 
   const list = props.data ?? []
   const actives = list.filter((p) => ['en_attente', 'option_posee', 'acceptee'].includes(p.statut))
   const autres = list.filter((p) => !actives.includes(p))
   const nbAttente = list.filter((p) => p.statut === 'en_attente').length
+  // Carte des propositions en cours (en attente de réponse ou accord donné), hors cours en ligne
+  const points = useMemo<PointCarte[]>(() => (props.data ?? [])
+    .filter((p) => (p.statut === 'en_attente' || p.statut === 'option_posee') && p.demande.modalite !== 'en_ligne')
+    .map((p) => ({
+      cle: `p${p.id}`, type: 'proposition', lien: '/enseignant/propositions',
+      etiquette: p.statut === 'option_posee' ? 'Accord donné · confirmation en cours' : 'Réponse attendue',
+      titre: `${p.demande.matiere} · ${p.demande.prenom_eleve}`,
+      detail: `${p.demande.classe_niveau} · ${fcfa(p.tarif_horaire_propose)}/h`,
+      lieu: { ville: p.demande.localisation_ville, quartier: p.demande.localisation_quartier },
+    })), [props.data])
+  const enLigne = actives.filter((p) => p.statut !== 'acceptee' && p.demande.modalite === 'en_ligne').length
 
   return (
     <AppShell>
@@ -71,6 +100,18 @@ export default function EnsPropositions() {
              <b>Aucune proposition pour le moment</b>
             <p className="ks-mu ks-sm">Complétez vos zones et vos matières pour recevoir des missions proches de chez vous.</p>
           </div>
+        )}
+
+        {points.length > 0 && (
+          <section className="ks-card ep-carte" aria-labelledby="ep-carte-t">
+            <div className="ks-sp">
+              <h2 id="ep-carte-t" className="eh-h">Où se trouvent ces propositions</h2>
+              <span className="ks-sm ks-mu">{points.length} sur la carte{enLigne > 0 ? ` · ${enLigne} en ligne` : ''}</span>
+            </div>
+            <Suspense fallback={<div className="ec-map" aria-busy="true" />}>
+              <EnsCarte points={points} label="Carte des propositions de mission" />
+            </Suspense>
+          </section>
         )}
 
         <div className="ep-list">
@@ -104,13 +145,18 @@ export default function EnsPropositions() {
               ) : (
                 <div className="ep-note lock"><Icon name="lock" size={15} /> Nom de famille, téléphone et point de repère restent masqués jusqu’à la confirmation de l’affectation.</div>
               )}
-              {p.statut === 'option_posee' && <p className="ks-sm ks-mu">Votre accord est enregistré : l’équipe confirme l’affectation avec la famille.</p>}
+              {p.statut === 'option_posee' && (
+                <div className="ep-pending">
+                  <p className="ks-sm ks-mu">Votre accord est enregistré : l’équipe confirme l’affectation avec la famille.</p>
+                  <button type="button" className="ks-btn er sm" disabled={busy === p.id} onClick={() => ouvrirRefus(p)}>Refuser l’affectation</button>
+                </div>
+              )}
               {p.statut === 'en_attente' && (
                 <div className="ks-row">
                   <button type="button" className="ks-btn ok ep-btn" disabled={!certifie || busy === p.id} onClick={() => accept(p)}>
                     <Icon name="check" size={16} /> Accepter la mission
                   </button>
-                  <button type="button" className="ks-btn er" disabled={busy === p.id} onClick={() => { setRefus(p); setMotif(''); setErr('') }}>Refuser</button>
+                  <button type="button" className="ks-btn er" disabled={busy === p.id} onClick={() => ouvrirRefus(p)}>Refuser</button>
                 </div>
               )}
             </article>
@@ -137,14 +183,29 @@ export default function EnsPropositions() {
       </Loadable>
 
       {refus && (
-        <Modal title="Refuser la proposition" onClose={() => setRefus(null)}>
-          <Field label="Motif (facultatif)">
-            <textarea rows={2} value={motif} onChange={(e) => setMotif(e.target.value)} placeholder="Éloignement, horaires incompatibles…" />
-          </Field>
+        <Modal title={refus.statut === 'option_posee' ? 'Refuser l’affectation' : 'Refuser la proposition'} onClose={() => setRefus(null)}>
+          <p className="ks-sm ks-mu" style={{ marginTop: 0 }}>
+            {refus.demande.matiere} · {refus.demande.classe_niveau} · {refus.demande.localisation_quartier}. Votre conseiller est prévenu et propose la mission à un autre enseignant.
+          </p>
+          <div className="ks-f">Motif du refus <span className="ks-req" aria-hidden="true">*</span></div>
+          <div className="ep-motifs" role="radiogroup" aria-label="Motif du refus">
+            {MOTIFS_REFUS.map(([k, l, aide]) => (
+              <label key={k} className={`ep-motif ${typeMotif === k ? 'on' : ''}`}>
+                <input type="radio" name="motif-refus" value={k} checked={typeMotif === k} onChange={() => { setTypeMotif(k); setErr('') }} />
+                <span><b>{l}</b>{aide && <small>{aide}</small>}</span>
+              </label>
+            ))}
+          </div>
+          {typeMotif && (
+            <Field required={typeMotif === 'autre'} label={typeMotif === 'autre' ? 'Précisez le motif' : 'Précision (facultatif)'}>
+              <textarea rows={2} value={motif} onChange={(e) => setMotif(e.target.value)} autoFocus={typeMotif === 'autre'}
+                placeholder={typeMotif === 'autre' ? 'Ex. trop éloigné de mon domicile' : 'Ex. disponible à partir de janvier'} />
+            </Field>
+          )}
           <Msg error={err} />
           <div className="ks-row">
             <button type="button" className="ks-btn" onClick={() => setRefus(null)}>Annuler</button>
-            <button type="button" className="ks-btn er" disabled={busy === refus.id} onClick={refuse}>Refuser</button>
+            <button type="button" className="ks-btn er" disabled={busy === refus.id} onClick={refuse}>{busy === refus.id ? 'Envoi…' : 'Confirmer le refus'}</button>
           </div>
         </Modal>
       )}

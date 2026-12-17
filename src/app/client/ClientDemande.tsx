@@ -16,6 +16,8 @@ import { ApiError } from '../../lib/api'
 import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
 import DispoPicker from '../DispoPicker'
+import DemandeDetail from './DemandeDetail'
+import { demandeModifiable, type DemandeCours } from '../../lib/backend'
 
 const PROGRESS: DemandeStatut[] = ['soumise', 'en_cours_traitement', 'proposee', 'affectee']
 const PROGRESS_LABEL = ['Envoyée', 'Qualifiée', 'Enseignant proposé', 'Affectée']
@@ -60,17 +62,26 @@ export default function ClientDemande() {
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({})
   const [busy, setBusy] = useState(false)
   const [blocked402, setBlocked402] = useState('')
+  const [ouverte, setOuverte] = useState<DemandeCours | null>(null)
+  const [errEleve, setErrEleve] = useState(false)
 
   const enc = data.data?.encours
   const blocked = Boolean(blocked402) || (enc != null && !enc.peut_creer_demande)
   const benefs = data.data?.benefs ?? []
+  // Élève choisi : clic, sinon ?beneficiaire= de l'URL, sinon l'unique élève du compte
   const chosen = benefs.find((b) => String(b.id) === benef) ?? (benefs.length === 1 ? benefs[0] : undefined)
+  const choisir = (id: number) => { setBenef(String(id)); setErrEleve(false); setMsg({}) }
   const demandes = data.data?.demandes ?? []
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (blocked) return
-    if (!chosen) { setMsg({ error: 'Choisissez l’élève concerné.' }); return }
+    if (!chosen) {
+      setErrEleve(true)
+      setMsg({ error: 'Choisissez l’élève concerné.' })
+      document.getElementById('cd-who')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return
+    }
     if (!matiere.trim()) { setMsg({ error: 'Choisissez la matière.' }); return }
     if (!adresse.ville.trim() || !adresse.quartier.trim()) { setMsg({ error: 'Ville et quartier sont obligatoires.' }); return }
     setBusy(true)
@@ -136,18 +147,24 @@ export default function ClientDemande() {
           ) : (
             <form onSubmit={submit} noValidate className={`ks-card cd-form ${blocked ? 'is-blocked' : ''}`}>
               <Block n={1} title="Pour qui ?" required>
-                <div className="cd-who">
-                  {benefs.map((b) => (
-                    <button key={b.id} type="button" aria-pressed={chosen?.id === b.id}
-                      className={chosen?.id === b.id ? 'on' : ''} onClick={() => setBenef(String(b.id))}>
-                      <EleveAvatar avatar={avatarDe(b)} prenom={b.prenom} graine={graineDe(b)} size={36} />
-                      <span>
-                        <b>{b.user_id != null ? 'Moi-même' : b.prenom}</b>
-                        <small>{b.classe_niveau}{b.serie ? ` · ${b.serie}` : ''}</small>
-                      </span>
-                    </button>
-                  ))}
+                <div className={`cd-who ${errEleve ? 'has-err' : ''}`} id="cd-who" role="radiogroup" aria-label="Élève concerné">
+                  {benefs.map((b) => {
+                    const on = chosen?.id === b.id
+                    return (
+                      <button key={b.id} type="button" role="radio" aria-checked={on}
+                        className={on ? 'on' : ''} onClick={() => choisir(b.id)}>
+                        <EleveAvatar avatar={avatarDe(b)} prenom={b.prenom} graine={graineDe(b)} size={36} />
+                        <span>
+                          <b>{b.user_id != null ? 'Moi-même' : b.prenom}</b>
+                          <small>{b.user_id != null ? 'Étudiant · ' : ''}{b.classe_niveau}{b.serie ? ` · ${b.serie}` : ''}</small>
+                        </span>
+                        <span className="cd-who-check" aria-hidden="true">{on && <Icon name="check" size={14} />}</span>
+                      </button>
+                    )
+                  })}
                 </div>
+                {errEleve && <p className="cd-err" role="alert">Choisissez l’élève qui suivra les cours.</p>}
+                {chosen && benefs.length > 1 && <p className="ks-sm ks-mu cd-chosen">Niveau retenu : <b>{chosen.classe_niveau}</b></p>}
               </Block>
 
               <Block n={2} title="Le cours">
@@ -192,7 +209,7 @@ export default function ClientDemande() {
                     <Bd s={DEMANDE_STATUT[d.statut]} />
                   </div>
                   <div className="ks-mu ks-sm">
-                    {d.niveau} · {MODALITE_LABEL[d.modalite]} · {d.localisation_quartier}, {d.localisation_ville}
+                    {(() => { const e = benefs.find((b) => b.id === d.beneficiaire_id); return e ? `${e.user_id != null ? 'Moi-même' : e.prenom} · ` : '' })()}{d.niveau} · {MODALITE_LABEL[d.modalite]} · {d.localisation_quartier}, {d.localisation_ville}
                   </div>
                   {step >= 0 && (
                     <ol className="cd-progress" aria-label="Avancement">
@@ -203,15 +220,24 @@ export default function ClientDemande() {
                     <span className="ks-mu">Envoyée le {dateFr(d.date_soumission)}</span>
                     {d.tarif_horaire_client ? <b>{fcfa(d.tarif_horaire_client)}/h</b> : null}
                   </div>
-                  {['soumise', 'en_cours_traitement'].includes(d.statut) && (
-                    <button type="button" className="cd-cancel" onClick={() => cancel(d.id)}><Icon name="x" size={14} /> Annuler la demande</button>
-                  )}
+                  <div className="cd-dem-acts">
+                    <button type="button" className="cd-link" onClick={() => setOuverte(d)}>
+                      <Icon name="eye" size={14} /> {demandeModifiable(d) ? 'Voir / modifier' : 'Voir le détail'}
+                    </button>
+                    {['soumise', 'en_cours_traitement'].includes(d.statut) && (
+                      <button type="button" className="cd-cancel" onClick={() => cancel(d.id)}><Icon name="x" size={14} /> Annuler</button>
+                    )}
+                  </div>
                 </article>
               )
             })}
           </aside>
         </div>
       </Loadable>
+      {ouverte && (
+        <DemandeDetail demande={ouverte} eleve={data.data?.benefs.find((b) => b.id === ouverte.beneficiaire_id)}
+          onClose={() => setOuverte(null)} onSaved={() => { void data.reload() }} />
+      )}
     </AppShell>
   )
 }
