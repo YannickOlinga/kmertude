@@ -476,3 +476,18 @@ a.ad-tcell-id:focus-visible { outline: none; border-radius: 6px; box-shadow: 0 0
 .ad-profs .ad-loc { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ad-profs .ad-prof .ks-row { flex-wrap: wrap; margin-top: auto; }
 .ad-profs .ad-prof .ks-row > .ks-btn { flex: 1 1 auto; white-space: nowrap; }
+.ad-clients-count { margin: 4px 0 12px !important; }
+
+/* ---------- Mobile : onglets sur une ligne qui défile, filtres alignés ---------- */
+@media (max-width: 640px) {
+  .ad-seg { display: flex; flex-wrap: nowrap; width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .ad-seg::-webkit-scrollbar { display: none; }
+  .ad-seg button { flex: none; white-space: nowrap; }
+  .ks.ks-v .ad-seg { border-radius: 99px; }
+  .ad-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-tools input[type=search] { grid-column: 1 / -1; max-width: none; }
+  .ad-tools .ks-input { width: 100%; min-width: 0; }
+  .ad-tools > .ks-input:last-of-type:nth-of-type(odd), .ad-tools > .ks-btn { grid-column: 1 / -1; }
+  .ad-toolbar { flex-wrap: wrap; gap: 8px; }
+  .ad-toolbar .ad-view { width: auto; }
+}

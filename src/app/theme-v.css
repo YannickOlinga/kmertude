@@ -748,3 +748,16 @@
   :root[data-theme="dark"] .ks.ks-v .ks-more-logout { background: rgba(255, 107, 107, .12); color: #ff8a8a; border-color: rgba(255, 107, 107, .3); }
 }
 @media (max-width: 360px) { .ks.ks-v .ks-top .ks-brand .kl-sub { display: none; } }
+
+/* ---------- Back-office sur mobile : menu sur une ligne qui défile ---------- */
+@media (max-width: 768px) {
+  .ks.ks-v .ks-side { flex-wrap: wrap; row-gap: 8px; }
+  .ks.ks-v .ks-side-nav {
+    order: 5; flex: 1 1 100%; flex-wrap: nowrap; gap: 4px; margin: 0 -12px; padding: 2px 12px 4px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 24px), transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 24px), transparent 100%);
+  }
+  .ks.ks-v .ks-side-nav::-webkit-scrollbar { display: none; }
+  .ks.ks-v .ks-side-nav a { flex: none; scroll-snap-align: start; }
+}

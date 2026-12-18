@@ -13,9 +13,22 @@ import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
 import './admin.css'
 import './client-fiche.css'
+import '../history.css'
 
-type Filtre = 'tous' | 'actifs' | 'impayes' | 'inactifs'
-const FILTRES: [Filtre, string][] = [['tous', 'Tous'], ['actifs', 'Avec cours en cours'], ['impayes', 'Impayés'], ['inactifs', 'Désactivés']]
+type Filtre = 'tous' | 'actifs' | 'demandes' | 'sans_eleve' | 'impayes' | 'inactifs'
+// [clé, libellé, couleur de la pastille]
+const FILTRES: [Filtre, string, string][] = [
+  ['tous', 'Tous', ''], ['actifs', 'Avec cours en cours', 'green'], ['demandes', 'Demande en attente', 'amber'],
+  ['sans_eleve', 'Sans élève', 'gray'], ['impayes', 'Impayés', 'red'], ['inactifs', 'Désactivés', 'gray'],
+]
+type Eleves = '' | '0' | '1' | '2+'
+type Tri = 'recents' | 'anciens' | 'nom' | 'du' | 'eleves' | 'missions'
+const TRIS: [Tri, string][] = [
+  ['recents', 'Plus récents'], ['anciens', 'Plus anciens'], ['nom', 'Nom (A → Z)'],
+  ['du', 'Montant dû'], ['eleves', 'Nombre d’élèves'], ['missions', 'Nombre de missions'],
+]
+const sansAccent = (t: string) => t.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')
+const nomDe = (c: ClientRow) => c.user.full_name || c.user.username
 
 // Mot de passe provisoire lisible (à transmettre au client, qui le changera)
 function motDePasse() {
@@ -93,14 +106,38 @@ export default function AdminClients() {
   const data = useApi(loadClients)
   const [filtre, setFiltre] = useState<Filtre>('tous')
   const [q, setQ] = useState('')
+  const [eleves, setEleves] = useState<Eleves>('')
+  const [tri, setTri] = useState<Tri>('recents')
   const [creating, setCreating] = useState(false)
 
   const all = data.data?.rows ?? []
   const match = (c: ClientRow, f: Filtre) =>
-    f === 'tous' ? true : f === 'inactifs' ? !c.user.is_active : f === 'impayes' ? c.du > 0 : c.missionsActives > 0
-  const needle = q.trim().toLowerCase()
-  const shown = all.filter((c) => match(c, filtre)).filter((c) => !needle
-    || [c.user.full_name, c.user.email, c.user.phone, c.user.username].some((x) => x?.toLowerCase().includes(needle)))
+    f === 'tous' ? true
+      : f === 'inactifs' ? !c.user.is_active
+        : f === 'impayes' ? c.du > 0
+          : f === 'demandes' ? c.demandesEnCours > 0
+            : f === 'sans_eleve' ? c.nbBenefs === 0
+              : c.missionsActives > 0
+  const needle = sansAccent(q.trim())
+  const chiffres = q.replace(/\D/g, '')
+  const shown = all
+    .filter((c) => match(c, filtre))
+    .filter((c) => eleves === '' || (eleves === '2+' ? c.nbBenefs >= 2 : c.nbBenefs === Number(eleves)))
+    .filter((c) => !needle
+      || [c.user.full_name, c.user.email, c.user.username].some((x) => x && sansAccent(x).includes(needle))
+      || (chiffres.length >= 3 && (c.user.phone ?? '').replace(/\D/g, '').includes(chiffres)))
+    .sort((a, b) => {
+      switch (tri) {
+        case 'anciens': return a.user.created_at.localeCompare(b.user.created_at)
+        case 'nom': return nomDe(a).localeCompare(nomDe(b), 'fr')
+        case 'du': return b.du - a.du
+        case 'eleves': return b.nbBenefs - a.nbBenefs
+        case 'missions': return b.missionsActives - a.missionsActives
+        default: return b.user.created_at.localeCompare(a.user.created_at)
+      }
+    })
+  const filtres = q !== '' || eleves !== '' || tri !== 'recents' || filtre !== 'tous'
+  const effacer = () => { setQ(''); setEleves(''); setTri('recents'); setFiltre('tous') }
   const totalDu = all.reduce((s, c) => s + c.du, 0)
 
   return (
@@ -112,18 +149,40 @@ export default function AdminClients() {
       {data.data?.legacy && (
         <p className="ks-sm ks-mu">Mode compatibilité : le backend ne propose pas encore <code>GET /users/familles</code>, la liste est reconstruite (plus lent).</p>
       )}
-      <div className="ad-seg" role="tablist">
-        {FILTRES.map(([f, l]) => (
-          <button key={f} type="button" role="tab" aria-selected={filtre === f} className={filtre === f ? 'on' : ''} onClick={() => setFiltre(f)}>
-            {l} <span>{data.data ? all.filter((c) => match(c, f)).length : '…'}</span>
-          </button>
-        ))}
+      <div className="sh-bar">
+        <div className="sh-filters" role="tablist" aria-label="Catégorie de clients">
+          {FILTRES.map(([f, l, tone]) => {
+            const n = all.filter((c) => match(c, f)).length
+            return (
+              <button key={f} type="button" role="tab" aria-selected={filtre === f}
+                className={`sh-filter ${filtre === f ? 'on' : ''} ${data.data && n === 0 ? 'empty' : ''}`} onClick={() => setFiltre(f)}>
+                {tone && <i className={`sh-dot ${tone}`} aria-hidden="true" />}<span>{l}</span><em>{data.data ? n : '…'}</em>
+              </button>
+            )
+          })}
+        </div>
+        <div className="sh-tools">
+          <label className="sh-search">
+            <Icon name="search" size={16} />
+            <input type="search" placeholder="Nom, email, téléphone, identifiant…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher un client" />
+          </label>
+          <select className="ks-input sh-select" value={eleves} onChange={(e) => setEleves(e.target.value as Eleves)} aria-label="Nombre d’élèves">
+            <option value="">Tous les foyers</option>
+            <option value="0">Aucun élève</option>
+            <option value="1">1 élève</option>
+            <option value="2+">2 élèves ou plus</option>
+          </select>
+          <select className="ks-input sh-select" value={tri} onChange={(e) => setTri(e.target.value as Tri)} aria-label="Trier">
+            {TRIS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+          {filtres && <button type="button" className="sh-reset" onClick={effacer}>Effacer les filtres</button>}
+        </div>
       </div>
-      <label className="ks-f" style={{ maxWidth: 360 }}>
-        <input className="ks-input" type="search" placeholder="Nom, email, téléphone, identifiant…" value={q} onChange={(e) => setQ(e.target.value)} />
-      </label>
+      {data.data && (
+        <p className="ks-mu ks-sm ad-clients-count">{shown.length === all.length ? `${all.length} client${all.length > 1 ? 's' : ''}` : `${shown.length} sur ${all.length} client${all.length > 1 ? 's' : ''}`}</p>
+      )}
 
-      <Loadable loading={data.loading} error={data.error} onRetry={data.reload} empty={shown.length === 0} emptyText="Aucun client dans cette catégorie.">
+      <Loadable loading={data.loading} error={data.error} onRetry={data.reload} empty={shown.length === 0} emptyText="Aucun client ne correspond à ces filtres.">
         <div className="ks-cards ad-profs">
           <CarteAjout titre="Nouveau client" texte="Créer le compte d’une famille ou d’un apprenant adulte" onClick={() => setCreating(true)} />
           {shown.map((c) => (

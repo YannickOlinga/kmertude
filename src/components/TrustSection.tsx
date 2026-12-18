@@ -1,4 +1,7 @@
+import { useRef } from 'react'
 import { asset } from '../lib/asset'
+import { useCarrousel } from './useCarrousel'
+import './carrousel.css'
 import './TrustSection.css'
 
 // « Ils nous font confiance » : familles, élèves et enseignants de la communauté.
@@ -16,14 +19,17 @@ const MEMBRES: Membre[] = [
   { nom: 'Tchoumi Raïssa', role: 'Enseignante d’anglais', ville: 'Douala', photo: 'confiance/raissa.webp' },
 ]
 
+// Sur mobile, la liste devient un carrousel (voir useCarrousel)
 export default function TrustSection() {
+  const defile = useRef<HTMLUListElement>(null)
+  const c = useCarrousel(defile, MEMBRES.length)
   return (
     <section className="trust" aria-labelledby="trust-title">
       <div className="trust-head">
         <h2 id="trust-title">Ils nous font confiance</h2>
         <p>Familles, élèves et enseignants avancent avec Kmertude partout au Cameroun.</p>
       </div>
-      <ul className="trust-list">
+      <ul className="trust-list" ref={defile} {...c.liste}>
         {MEMBRES.map((m) => (
           <li key={m.nom} className="trust-card">
             <img src={asset(`/img/${m.photo}`)} alt="" width={88} height={88} loading="lazy" decoding="async" />
@@ -33,6 +39,12 @@ export default function TrustSection() {
           </li>
         ))}
       </ul>
+      <div className="km-dots" role="group" aria-label="Choisir un membre">
+        {MEMBRES.map((m, i) => (
+          <button key={m.nom} type="button" className={i === c.actif ? 'on' : ''} aria-label={`${m.nom} (${i + 1} sur ${MEMBRES.length})`}
+            aria-current={i === c.actif ? 'true' : undefined} onClick={() => c.choisir(i)} />
+        ))}
+      </div>
       <p className="trust-credit">Photos : Freepik</p>
     </section>
   )

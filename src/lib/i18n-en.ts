@@ -3,6 +3,22 @@
 // Pour ajouter une traduction : ajouter une ligne ici, rien d'autre à changer.
 
 export const EN: Record<string, string> = {
+  'Choisir un avis': 'Choose a review',
+  'Choisir un membre': 'Choose a member',
+  'Demande en attente': 'Pending request',
+  'Sans élève': 'No student',
+  'Tous les foyers': 'All households',
+  '1 élève': '1 student',
+  '2 élèves ou plus': '2 or more students',
+  'Plus récents': 'Newest',
+  'Plus anciens': 'Oldest',
+  'Nom (A → Z)': 'Name (A → Z)',
+  'Montant dû': 'Amount due',
+  'Nombre d’élèves': 'Number of students',
+  'Nombre de missions': 'Number of assignments',
+  'Aucun client ne correspond à ces filtres.': 'No client matches these filters.',
+  'Catégorie de clients': 'Client category',
+  'Rechercher un client': 'Search for a client',
   'Demander un cours pour un de vos élèves': 'Request a lesson for one of your students',
   'Un autre cours, une autre matière ou un autre élève': 'Another lesson, subject or student',
   'Ou un proche qui suivra des cours': 'Or a relative who will take lessons',

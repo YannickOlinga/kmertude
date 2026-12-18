@@ -21,9 +21,22 @@
 .trust-card small { color: #8a94a3; font-size: .8rem; }
 
 @media (max-width: 1024px) { .trust-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 560px) {
-  .trust { padding-top: 56px; }
+
+/* Mobile : carrousel horizontal, une carte centrée et les voisines qui dépassent */
+@media (max-width: 768px) {
+  .trust { padding: 56px 0 24px; }
+  .trust-head { padding: 0 20px; margin-bottom: 28px; }
   .trust-head h2 { font-size: 28px; }
-  .trust-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .trust-list {
+    display: flex; gap: 14px; padding: 6px 20px 14px; margin: 0;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 20px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .trust-list::-webkit-scrollbar { display: none; }
+  .trust-card { flex: 0 0 min(68%, 260px); scroll-snap-align: center; padding: 26px 14px 22px; }
+  .trust-card:hover { transform: none; box-shadow: none; }
+  .trust-card img { width: 104px; height: 104px; }
+  .trust-card strong { font-size: 1.05rem; }
 }
+
 .trust-credit { margin: 18px 0 0; text-align: center; color: #a0a8b3; font-size: .72rem; }

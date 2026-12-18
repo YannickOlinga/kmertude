@@ -143,3 +143,17 @@
     font-size: 13px;
   }
 }
+
+/* Mobile : carrousel horizontal, un avis centré et le suivant qui dépasse */
+@media (max-width: 768px) {
+  .testimonial-section { padding-left: 0; padding-right: 0; }
+  .testimonial-header { margin-bottom: 28px; padding: 0 20px; }
+  .testimonials-container {
+    display: flex; gap: 14px; padding: 6px 20px 18px; margin: 0;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 20px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .testimonials-container::-webkit-scrollbar { display: none; }
+  .testimonial-card { flex: 0 0 min(84%, 340px); scroll-snap-align: center; box-shadow: 0 4px 14px rgba(0, 0, 0, .06); }
+  .testimonial-card:hover { transform: none; }
+}
