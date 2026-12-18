@@ -2,6 +2,10 @@
 // Le contenu public du site est exporté à chaque déploiement (chatbot/site.json) puis indexé par le backend.
 import { api } from './api'
 
+// Le module chatbot du serveur n'est appelé que s'il est déclaré installé
+// (VITE_CHATBOT_API=true). Sinon le widget cherche dans l'export du site, sans requête au serveur.
+export const CHATBOT_SERVEUR = import.meta.env.VITE_CHATBOT_API === 'true'
+
 type Query = Record<string, string | number | boolean | undefined>
 const pub = <T>(path: string, method = 'GET', body?: unknown) =>
   api<T>(`/chatbot${path}`, { method, body: body === undefined ? undefined : JSON.stringify(body) })
@@ -14,10 +18,11 @@ export type ChatbotConfig = { actif: boolean; nom: string; message_accueil: stri
 export type ChatbotResultat = { titre: string; section: string | null; extrait: string; url: string }
 export type ChatbotReponse = {
   id: number
-  type: 'faq' | 'contenu' | 'aucune'
+  type: 'faq' | 'contenu' | 'ia' | 'accueil' | 'aucune'
   reponse: string
   lien: string | null
   resultats: ChatbotResultat[]
+  suggestions?: string[]
 }
 
 export const chatbotConfig = () => pub<ChatbotConfig>('/config')
@@ -31,6 +36,13 @@ export type ChatbotReglages = ChatbotConfig & {
   intervalle_heures: number
   seuil: number
   max_pages: number
+  ia_active: boolean
+  ia_modele: string
+  ia_consignes: string
+  ia_max_jour: number
+  ia_configuree: boolean
+  ia_reponses_jour: number
+  ia_derniere_erreur: string | null
   updated_at: string | null
 }
 export type ChatbotSource = {
@@ -84,10 +96,12 @@ export type ChatbotTest = {
   reponse: string | null
   resultats: ChatbotResultat[]
   candidats: { type: 'faq' | 'passage'; titre: string; score: number }[]
+  reponse_ia: string | null
+  erreur_ia: string | null
 }
 
 export const chatbotReglages = () => adm<ChatbotReglages>('/reglages')
-export const chatbotModifierReglages = (data: Partial<Omit<ChatbotReglages, 'updated_at'>>) => adm<ChatbotReglages>('/reglages', 'PUT', data)
+export const chatbotModifierReglages = (data: Partial<Omit<ChatbotReglages, 'updated_at' | 'ia_configuree' | 'ia_reponses_jour' | 'ia_derniere_erreur'>>) => adm<ChatbotReglages>('/reglages', 'PUT', data)
 export const chatbotStats = () => adm<ChatbotStats>('/stats')
 
 export const chatbotSources = () => adm<ChatbotSource[]>('/sources')

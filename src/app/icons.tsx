@@ -16,6 +16,8 @@ const PATHS = {
   check: 'M5 12.5 10 17l9-10',
   flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
   chat: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
+  // Bulle souriante : l'assistant du site
+  assistant: 'M4 5h16v11H9l-5 4zM9 9.2v.6M15 9.2v.6M9 12.2c1.7 1.5 4.3 1.5 6 0',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   share: 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
   download: 'M12 4v11M7 10l5 5 5-5M5 20h14',

@@ -32,7 +32,7 @@ const NAV: Record<UserType, [string, string, IconName][]> = {
     ['/admin', 'Cockpit', 'chart'], ['/admin/statistiques', 'Statistiques', 'trend'], ['/admin/demandes', 'Demandes', 'list'], ['/admin/enseignants', 'Enseignants', 'user'],
     ['/admin/clients', 'Clients', 'home'], ['/admin/beneficiaires', 'Élèves', 'cap'],
     ['/admin/litiges', 'Litiges', 'flag'], ['/messages', 'Messages', 'chat'], ['/admin/finance', 'Finance', 'wallet'],
-    ['/admin/chatbot', 'Chatbot', 'sparkle'],
+    ['/admin/chatbot', 'Chatbot', 'assistant'],
   ],
 }
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?'

@@ -5,7 +5,7 @@ import { Bd, Field, Illu, Loadable, Modal, Msg } from '../ui'
 import { Icon } from '../icons'
 import { dateFr } from '../../lib/backend'
 import {
-  chatbotAjouterSource, chatbotCreerFaq, chatbotFaqs, chatbotIndexerSource, chatbotIndexerTout, chatbotMarquerQuestion,
+  CHATBOT_SERVEUR, chatbotAjouterSource, chatbotCreerFaq, chatbotFaqs, chatbotIndexerSource, chatbotIndexerTout, chatbotMarquerQuestion,
   chatbotModifierFaq, chatbotModifierReglages, chatbotModifierSource, chatbotPassages, chatbotQuestions, chatbotReglages,
   chatbotSources, chatbotStats, chatbotSupprimerFaq, chatbotSupprimerSource, chatbotTester,
   type ChatbotFaq, type ChatbotFaqSaisie, type ChatbotQuestion, type ChatbotReglages, type ChatbotSource, type ChatbotTest,
@@ -24,10 +24,17 @@ const INTERVALLES: [number, string][] = [[1, 'Toutes les heures'], [6, 'Toutes l
 const TYPE_REPONSE = {
   faq: { label: 'FAQ', tone: 'ok' as const },
   contenu: { label: 'Contenu du site', tone: undefined },
+  ia: { label: 'Réponse IA', tone: 'ok' as const },
+  accueil: { label: 'Politesse', tone: undefined },
   aucune: { label: 'Sans réponse', tone: 'wn' as const },
 }
 
 /* ---------- Réglages ---------- */
+
+const MODELES: [string, string][] = [
+  ['anthropic/claude-haiku-5.5', 'Claude Haiku 5.5 · rapide et économique (recommandé)'],
+  ['anthropic/claude-sonnet-5.5', 'Claude Sonnet 5.5 · plus fin, environ 20 fois plus cher'],
+]
 
 function Reglages({ r, onSaved }: { r: ChatbotReglages; onSaved: () => void }) {
   const [f, setF] = useState({ ...r, suggestionsTxt: r.suggestions.join('\n') })
@@ -43,6 +50,7 @@ function Reglages({ r, onSaved }: { r: ChatbotReglages; onSaved: () => void }) {
         actif: f.actif, nom: f.nom.trim(), message_accueil: f.message_accueil.trim(), message_inconnu: f.message_inconnu.trim(),
         suggestions: f.suggestionsTxt.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 8),
         intervalle_heures: Number(f.intervalle_heures), seuil: Number(f.seuil), max_pages: Number(f.max_pages),
+        ia_active: f.ia_active, ia_modele: f.ia_modele.trim(), ia_consignes: f.ia_consignes.trim(), ia_max_jour: Number(f.ia_max_jour),
       })
       setMsg({ ok: 'Réglages enregistrés.' })
       onSaved()
@@ -71,6 +79,36 @@ function Reglages({ r, onSaved }: { r: ChatbotReglages; onSaved: () => void }) {
       <Field label="Questions suggérées (une par ligne, 8 au plus)">
         <textarea className="ks-input" rows={4} value={f.suggestionsTxt} onChange={(e) => set('suggestionsTxt', e.target.value)} />
       </Field>
+      <fieldset className="acb-ia">
+        <legend>Réponses rédigées par IA (OpenRouter)</legend>
+        {r.ia_configuree ? (
+          <p className={`acb-ia-etat ${r.ia_derniere_erreur ? 'er' : 'ok'}`}>
+            {r.ia_derniere_erreur ? `Dernière erreur : ${r.ia_derniere_erreur}` : `Clé OpenRouter configurée · ${r.ia_reponses_jour} réponse${r.ia_reponses_jour > 1 ? 's' : ''} IA aujourd’hui`}
+          </p>
+        ) : (
+          <p className="acb-ia-etat">Aucune clé OpenRouter sur le serveur : l’assistant répond avec la FAQ et les extraits du site. Ajoutez OPENROUTER_API_KEY dans la configuration du backend pour activer l’IA.</p>
+        )}
+        <label className="acb-switch">
+          <input type="checkbox" checked={f.ia_active} onChange={(e) => set('ia_active', e.target.checked)} />
+          <span><b>Laisser l’IA rédiger les réponses</b><small>Elle répond uniquement à partir du contenu du site et de la FAQ, et cite les pages utilisées. Vos réponses FAQ restent affichées telles quelles.</small></span>
+        </label>
+        <div className="acb-grid">
+          <Field label="Modèle">
+            <input className="ks-input" list="acb-modeles" value={f.ia_modele} maxLength={120} onChange={(e) => set('ia_modele', e.target.value)} />
+            <datalist id="acb-modeles">
+              {MODELES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </datalist>
+          </Field>
+          <Field label="Réponses IA par jour au plus">
+            <input className="ks-input" type="number" min={0} max={100000} value={f.ia_max_jour} onChange={(e) => set('ia_max_jour', Number(e.target.value))} />
+          </Field>
+        </div>
+        <Field label="Consignes pour l’IA (facultatif)">
+          <textarea className="ks-input" rows={3} maxLength={2000} value={f.ia_consignes} placeholder="Ex. Proposez toujours de faire une demande de cours. Vouvoyez le visiteur."
+            onChange={(e) => set('ia_consignes', e.target.value)} />
+        </Field>
+        <p className="ks-mu ks-sm">Au-delà du plafond du jour, l’assistant revient à la recherche simple. Avec Claude Haiku 5.5, 1 000 réponses coûtent environ 0,30 $.</p>
+      </fieldset>
       <details className="acb-avance">
         <summary>Réglages avancés</summary>
         <div className="acb-grid">
@@ -413,6 +451,13 @@ function Tester() {
             <small className="ks-mu">Score {res.score.toFixed(2)} · seuil {res.seuil}</small>
           </div>
           {res.reponse && <p>{res.reponse}</p>}
+          {res.reponse_ia && (
+            <div className="acb-test-ia">
+              <small>Réponse rédigée par l’IA</small>
+              <p>{res.reponse_ia}</p>
+            </div>
+          )}
+          {res.erreur_ia && <p className="acb-err">IA indisponible : {res.erreur_ia}</p>}
           {res.resultats.map((r) => (
             <div key={`${r.url}-${r.section}`} className="acb-test-item">
               <b>{r.section && r.section !== r.titre ? `${r.titre} · ${r.section}` : r.titre}</b>
@@ -443,7 +488,29 @@ function Tester() {
 
 /* ---------- Page ---------- */
 
+function NonInstalle() {
+  return (
+    <div className="ks-card cp-empty">
+      <Illu name="enseignement" />
+      <b>Module pas encore installé sur le serveur</b>
+      <p className="ks-mu ks-sm">L’assistant fonctionne déjà sur le site : il cherche directement dans le contenu des pages. Cette console (réponses rédigées, IA, journal des questions) s’activera après la mise à jour du backend, avec VITE_CHATBOT_API=true dans la configuration du site.</p>
+    </div>
+  )
+}
+
 export default function AdminChatbot() {
+  if (!CHATBOT_SERVEUR) {
+    return (
+      <AppShell>
+        <PageHero eyebrow="Back-office" title="Chatbot" text="L’assistant du site répond aux visiteurs à partir du contenu public du site et de vos réponses rédigées." />
+        <NonInstalle />
+      </AppShell>
+    )
+  }
+  return <Console />
+}
+
+function Console() {
   const [onglet, setOnglet] = useState<Onglet>('questions')
   const reglages = useApi(chatbotReglages)
   const stats = useApi(chatbotStats)
@@ -454,13 +521,7 @@ export default function AdminChatbot() {
     <AppShell>
       <PageHero eyebrow="Back-office" title="Chatbot" text="L’assistant du site répond aux visiteurs à partir du contenu public du site et de vos réponses rédigées." />
 
-      {indisponible ? (
-        <div className="ks-card cp-empty">
-          <Illu name="enseignement" />
-          <b>Module pas encore installé sur le serveur</b>
-          <p className="ks-mu ks-sm">Cette page sera active après la mise à jour du backend (module chatbot). La bulle reste masquée sur le site d’ici là.</p>
-        </div>
-      ) : (
+      {indisponible ? <NonInstalle /> : (
         <>
           {reglages.data && (
             <p className={`acb-etat ${reglages.data.actif ? 'on' : ''}`}>

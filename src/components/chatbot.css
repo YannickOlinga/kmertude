@@ -72,9 +72,10 @@
 .kb-msg.moi { align-self: flex-end; }
 .kb-msg.moi p { border-top-right-radius: 6px; background: var(--kb-vert); color: #0b2a05; }
 
-.kb-sugg { display: flex; flex-wrap: wrap; gap: 6px; }
-.kb-sugg button { min-width: 0; min-height: 0; padding: 7px 11px; border: 1px solid var(--kb-ln); border-radius: 999px; background: var(--kb-fond); color: var(--kb-ink); font-size: 13px; text-align: left; cursor: pointer; }
-.kb-sugg button:hover { border-color: var(--kb-vert); background: var(--kb-doux); }
+.kb-sugg { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 2px; }
+.kb-sugg small { flex-basis: 100%; margin: 0 0 1px 2px; color: var(--kb-mu); font-size: 11.5px; }
+.kb-sugg button { min-width: 0; min-height: 0; padding: 5px 10px; border: 1px solid var(--kb-ln); border-radius: 999px; background: transparent; color: var(--kb-mu); font-size: 12.5px; font-weight: 500; text-align: left; cursor: pointer; transition: color .15s ease, border-color .15s ease, background-color .15s ease; }
+.kb-sugg button:hover { border-color: var(--kb-vert); background: var(--kb-doux); color: var(--kb-ink); }
 
 .kb-res { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--kb-ln); border-radius: 12px; background: var(--kb-fond); color: var(--kb-ink); text-decoration: none; transition: border-color .15s ease; }
 .kb-res:hover { border-color: var(--kb-vert); }
@@ -115,3 +116,5 @@
   .kb.open .kb-fab { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .kb-panel, .kb-typing i, .kb-fab { animation: none; transition: none; } }
+
+.kb-sources { display: block; margin: 8px 0 -2px 4px; color: var(--kb-mu, #6b7280); font-size: 11.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }

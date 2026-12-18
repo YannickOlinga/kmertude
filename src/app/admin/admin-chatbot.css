@@ -63,6 +63,17 @@
 .acb-q-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .acb-questions .acb-source-acts { grid-column: 1 / -1; }
 
+/* Réponses IA */
+.acb-ia { display: grid; gap: 12px; margin: 0; padding: 14px 16px 16px; border: 1px solid var(--v-ln, #e5e5e5); border-radius: 12px; }
+.acb-ia legend { padding: 0 6px; font-weight: 700; font-size: 14px; }
+.acb-ia-etat { margin: 0 !important; padding: 8px 10px; border-radius: 8px; background: var(--ks-so, #f3f5f7); color: var(--ks-mu); font-size: 13px; }
+.acb-ia-etat.ok { background: var(--a-green-l, #e8f7e0); color: var(--a-green-t, #2f6b17); }
+.acb-ia-etat.er { background: var(--ks-erb, #fff1f1); color: var(--ks-er, #b3263e); }
+.acb-test-ia { display: grid; gap: 4px; padding: 12px 14px; border-radius: 10px; background: var(--a-green-l, #e8f7e0); }
+.acb-test-ia small { color: var(--a-green-t, #2f6b17); font-size: 12px; font-weight: 700; }
+.acb-test-ia p { margin: 0 !important; white-space: pre-line; }
+:root[data-theme="dark"] .acb-ia-etat.ok, :root[data-theme="dark"] .acb-test-ia { background: rgba(125, 214, 88, .1); color: #9fe07f; }
+
 /* Tester */
 .acb-test { display: flex; align-items: flex-end; gap: 10px; padding: 16px; }
 .acb-test .ks-f { flex: 1; }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Icon } from '../app/icons'
 import { useLang } from '../lib/i18n'
-import { chatbotAvis, chatbotConfig, chatbotDemander, type ChatbotConfig, type ChatbotReponse } from '../lib/chatbot'
+import { CHATBOT_SERVEUR, chatbotAvis, chatbotConfig, chatbotDemander, type ChatbotConfig, type ChatbotReponse } from '../lib/chatbot'
 import { CONFIG_LOCALE, repondreLocal } from '../lib/chatbotLocal'
 import './chatbot.css'
 
@@ -25,11 +25,22 @@ function Lien({ url, children, className }: { url: string; children: React.React
   return <Link to={url.startsWith('/') ? url : `/${url}`} className={className}>{children}</Link>
 }
 
+// Questions proposées discrètement : quelques idées, jamais imposées
+function Idees({ liste, choisir }: { liste: string[]; choisir: (s: string) => void }) {
+  if (!liste.length) return null
+  return (
+    <div className="kb-sugg" role="group" aria-label="Quelques idées de questions">
+      <small>Quelques idées</small>
+      {liste.map((s) => <button key={s} type="button" onClick={() => choisir(s)}>{s}</button>)}
+    </div>
+  )
+}
+
 export default function Chatbot() {
   const { pathname } = useLocation()
   const [lang] = useLang()
-  const [config, setConfig] = useState<ChatbotConfig | null>(null)
-  const [local, setLocal] = useState(false)
+  const [config, setConfig] = useState<ChatbotConfig | null>(CHATBOT_SERVEUR ? null : CONFIG_LOCALE)
+  const [local, setLocal] = useState(!CHATBOT_SERVEUR)
   const [ouvert, setOuvert] = useState(false)
   const [messages, setMessages] = useState<Message[]>(charger)
   const [saisie, setSaisie] = useState('')
@@ -39,6 +50,7 @@ export default function Chatbot() {
 
   useEffect(() => {
     let vivant = true
+    if (!CHATBOT_SERVEUR) return
     chatbotConfig()
       .then((c) => { if (vivant && c?.actif) setConfig(c) })
       .catch(() => { if (vivant) { setLocal(true); setConfig(CONFIG_LOCALE) } })
@@ -95,7 +107,7 @@ export default function Chatbot() {
       {ouvert && (
         <section className="kb-panel" role="dialog" aria-label={config.nom}>
           <header className="kb-head">
-            <span className="kb-avatar" aria-hidden="true"><Icon name="sparkle" size={18} /></span>
+            <span className="kb-avatar" aria-hidden="true"><Icon name="assistant" size={20} /></span>
             <span className="kb-head-txt">
               <b>{config.nom}</b>
               <small>Réponses tirées du site Kmertude</small>
@@ -108,16 +120,13 @@ export default function Chatbot() {
 
           <div className="kb-fil" ref={fil} aria-live="polite">
             <div className="kb-msg bot"><p>{config.message_accueil}</p></div>
-            {messages.length === 0 && config.suggestions.length > 0 && (
-              <div className="kb-sugg">
-                {config.suggestions.map((s) => <button key={s} type="button" onClick={() => void demander(s)}>{s}</button>)}
-              </div>
-            )}
+            {messages.length === 0 && <Idees liste={config.suggestions.slice(0, 3)} choisir={(s) => void demander(s)} />}
             {messages.map((m, i) => m.de === 'moi' ? (
               <div key={i} className="kb-msg moi"><p>{m.texte}</p></div>
             ) : (
               <div key={i} className={`kb-msg bot ${m.rep?.type ?? ''}`}>
                 <p>{m.texte}</p>
+                {m.rep?.type === 'ia' && m.rep.resultats.length > 0 && <small className="kb-sources">Sources</small>}
                 {m.rep?.lien && <Lien url={m.rep.lien} className="kb-lien">Voir la page <Icon name="arrow" size={14} /></Lien>}
                 {m.rep?.resultats.map((r) => (
                   <Lien key={`${r.url}-${r.section}`} url={r.url} className="kb-res">
@@ -126,13 +135,14 @@ export default function Chatbot() {
                     <small>Ouvrir la page <Icon name="arrow" size={12} /></small>
                   </Lien>
                 ))}
-                {m.rep?.type === 'aucune' && (
+                {i === messages.length - 1 && <Idees liste={m.rep?.suggestions ?? []} choisir={(s) => void demander(s)} />}
+                {m.rep?.type === 'aucune' && !m.rep.suggestions?.length && (
                   <div className="kb-actions">
                     <a href={`tel:${TELEPHONE}`} className="kb-act"><Icon name="phone" size={14} /> Appeler un conseiller</a>
                     <Link to="/demande" className="kb-act">Demander un cours</Link>
                   </div>
                 )}
-                {m.rep && m.rep.type !== 'aucune' && m.rep.id >= 0 && (
+                {m.rep && m.rep.type !== 'aucune' && m.rep.type !== 'accueil' && m.rep.id >= 0 && (
                   m.avis === undefined ? (
                     <div className="kb-avis">
                       <span>Cette réponse vous aide ?</span>
