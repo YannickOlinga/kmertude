@@ -12,6 +12,7 @@ import { AvatarPicker } from './EleveAvatar'
 import { avatarCompte, graineCompte, initialesDe, memoriserAvatarCompte } from '../lib/avatarEleve'
 import DispoPicker from './DispoPicker'
 import ProfilSecurite from './ProfilSecurite'
+import ProfilNotifications from './ProfilNotifications'
 
 function useForm(action: () => Promise<string>) {
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({})
@@ -124,6 +125,7 @@ export default function ProfilPage() {
       <PhotoCompte key={`p${session.user.updated_at}`} user={session.user} />
       <Infos key={session.user.updated_at} user={session.user} />
       {session.user.user_type === 'enseignant' && <TeacherSection />}
+      <ProfilNotifications telephone={session.user.phone} />
       <ProfilSecurite />
     </AppShell>
   )

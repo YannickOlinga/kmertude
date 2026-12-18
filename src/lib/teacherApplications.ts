@@ -5,7 +5,7 @@ import { api } from './api'
 import { adoptSession } from './session'
 
 export type MomoOperator = 'mtn_momo' | 'orange_money'
-export type DocumentType = 'cni' | 'diplome' | 'justificatif_etudes' | 'casier_judiciaire' | 'autre'
+export type DocumentType = 'cni' | 'cv' | 'diplome' | 'justificatif_etudes' | 'casier_judiciaire' | 'autre'
 
 export type TeacherApplication = {
   first_name: string
@@ -43,7 +43,8 @@ export const NIVEAUX_ENSEIGNES = ['Primaire', 'Collège', 'Lycée', 'Supérieur'
 export const NIVEAUX_ETUDES = ['Licence en cours', 'Licence', 'Master en cours', 'Master', 'Doctorat', 'Enseignant diplômé (ENS)', OTHER]
 
 export const DOCUMENTS: { type: DocumentType; label: string; required: boolean }[] = [
-  { type: 'cni', label: 'Carte nationale d’identité', required: true },
+  { type: 'cni', label: 'Pièce d’identité (CNI ou passeport)', required: true },
+  { type: 'cv', label: 'CV', required: true },
   { type: 'justificatif_etudes', label: 'Attestation ou certificat de scolarité', required: true },
   { type: 'diplome', label: 'Dernier diplôme obtenu', required: false },
   { type: 'casier_judiciaire', label: 'Extrait de casier judiciaire', required: false },

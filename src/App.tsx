@@ -41,6 +41,8 @@ const AdminClients = lazy(() => import('./app/admin/AdminClients.tsx'))
 const ClientFiche = lazy(() => import('./app/admin/ClientFiche.tsx'))
 const AdminBeneficiaires = lazy(() => import('./app/admin/AdminBeneficiaires.tsx'))
 const AdminStatistiques = lazy(() => import('./app/admin/AdminStatistiques.tsx'))
+const AdminChatbot = lazy(() => import('./app/admin/AdminChatbot.tsx'))
+const Chatbot = lazy(() => import('./components/Chatbot.tsx'))
 const EnseignantFiche = lazy(() => import('./app/admin/EnseignantFiche.tsx'))
 const EleveFiche = lazy(() => import('./app/admin/EleveFiche.tsx'))
 const MessagesPage = lazy(() => import('./app/MessagesPage.tsx'))
@@ -88,6 +90,8 @@ function App() {
     <Router basename={import.meta.env.BASE_URL}>
       <PageTracker />
       <CookieBanner />
+      {/* Assistant du site (bulle en bas à droite), chargé à part pour ne pas alourdir la page */}
+      <Suspense fallback={null}><Chatbot /></Suspense>
       <Suspense fallback={<div aria-hidden="true" style={{ minHeight: '100vh' }} />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -126,6 +130,7 @@ function App() {
           <Route path="/admin/beneficiaires" element={admin(<AdminBeneficiaires />)} />
           <Route path="/admin/beneficiaires/:beneficiaireId" element={admin(<EleveFiche />)} />
           <Route path="/admin/statistiques" element={admin(<AdminStatistiques />)} />
+          <Route path="/admin/chatbot" element={admin(<AdminChatbot />)} />
           {/* URL du cahier des charges → écrans existants */}
           {SPEC_ALIASES.map(([from, to]) => <Route key={from} path={from} element={go(to)} />)}
 

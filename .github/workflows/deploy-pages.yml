@@ -29,6 +29,11 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
+      # Contenu public lu par le chatbot (dist/chatbot/site.json), via le Chrome du runner.
+      # En cas d'échec, le site est publié quand même et le chatbot garde son dernier index.
+      - name: Export du contenu pour le chatbot
+        run: npm run chatbot:export
+        continue-on-error: true
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

@@ -103,7 +103,7 @@ export default function EnsHome() {
   const checklist = dossier.data ? [
     { done: dossier.data.zones > 0, ico: 'pin' as const, label: 'Zones d’intervention', hint: dossier.data.zones > 0 ? `${dossier.data.zones} zone${dossier.data.zones > 1 ? 's' : ''} renseignée${dossier.data.zones > 1 ? 's' : ''}` : 'Où pouvez-vous vous déplacer ?' },
     { done: dossier.data.momo, ico: 'mobile' as const, label: 'Numéro Mobile Money', hint: dossier.data.momo ? 'Prêt à recevoir vos rémunérations' : 'Pour recevoir vos rémunérations' },
-    { done: dossier.data.docs >= DOCS_OBLIGATOIRES.length, ico: 'idcard' as const, label: 'Documents obligatoires', hint: `${dossier.data.docs}/${DOCS_OBLIGATOIRES.length} envoyés · pièce d’identité et diplôme` },
+    { done: dossier.data.docs >= DOCS_OBLIGATOIRES.length, ico: 'idcard' as const, label: 'Documents obligatoires', hint: `${dossier.data.docs}/${DOCS_OBLIGATOIRES.length} envoyés · pièce d’identité, CV et diplôme` },
   ] : []
   const nbDone = checklist.filter((x) => x.done).length
   const complet = checklist.length > 0 && nbDone === checklist.length

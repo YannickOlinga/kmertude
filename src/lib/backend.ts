@@ -64,6 +64,17 @@ export const statut2FA = () => get<Statut2FA>('/auth/2fa')
 export const demarrer2FA = (password: string) => send<{ email_masque: string }>('POST', '/auth/2fa/email/start', { password })
 export const activer2FA = (code: string) => send<Statut2FA>('POST', '/auth/2fa/email/enable', { code })
 export const desactiver2FA = (password: string) => send<Statut2FA>('POST', '/auth/2fa/email/disable', { password })
+// Notifications par e-mail et SMS : choix par catégorie
+export type CanalNotif = 'email' | 'sms'
+export type CategorieNotif = { cle: string; libelle: string; description: string; email: boolean; sms: boolean }
+export type PreferencesNotif = {
+  categories: CategorieNotif[]; email: string | null; telephone: string | null
+  telephone_valide: boolean; email_disponible: boolean; sms_disponible: boolean
+}
+export const preferencesNotif = () => get<PreferencesNotif>('/notifications/preferences')
+export const modifierPreferencesNotif = (preferences: Record<string, Partial<Record<CanalNotif, boolean>>>) =>
+  send<PreferencesNotif>('PUT', '/notifications/preferences', { preferences })
+export const testerNotif = (canal: CanalNotif) => send<null>('POST', '/notifications/preferences/test', { canal })
 // Admin : liste des comptes (filtrable par type), inclut les comptes désactivés sauf active_only
 export const listUsers = (query?: { user_type?: User['user_type']; active_only?: boolean }) =>
   getAll<User>('/users', { active_only: false, ...query })
@@ -432,9 +443,10 @@ export const DOCUMENT_LABEL: Record<DocumentType, string> = {
 export type DocumentSlot = { key: string; label: string; hint: string; types: DocumentType[] }
 export const DOCS_OBLIGATOIRES: DocumentSlot[] = [
   { key: 'identite', label: 'Pièce d’identité', hint: 'CNI ou passeport, recto-verso, lisible', types: ['cni'] },
+  { key: 'cv', label: 'CV', hint: 'Parcours, diplômes et expériences d’enseignement', types: ['cv'] },
   { key: 'etudes', label: 'Diplôme ou justificatif d’études', hint: 'Dernier diplôme, carte ou certificat de scolarité', types: ['diplome', 'justificatif_etudes'] },
 ]
-export const DOCS_FACULTATIFS: DocumentType[] = ['casier_judiciaire', 'cv', 'rib', 'autre']
+export const DOCS_FACULTATIFS: DocumentType[] = ['casier_judiciaire', 'rib', 'autre']
 const RANG: Record<DocumentEnseignant['statut'], number> = { valide: 3, en_attente: 2, refuse: 1 }
 export function slotDocument(slot: DocumentSlot, docs: DocumentEnseignant[]): DocumentEnseignant | null {
   return docs.filter((d) => slot.types.includes(d.type_document))

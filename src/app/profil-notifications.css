@@ -1,0 +1,33 @@
+/* Profil › Notifications (choix e-mail / SMS par catégorie) */
+.pn .ks-card { display: grid; gap: 12px; }
+.pn .ps-note { margin: 0; }
+.pn-canaux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pn-canal { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border: 1px solid var(--ks-ln); border-radius: 12px; }
+.pn-canal > .ks-ico { flex: none; color: var(--ks-mu); }
+.pn-canal > span { display: grid; flex: 1; min-width: 0; }
+.pn-canal b { font-size: 14px; }
+.pn-canal small { overflow: hidden; color: var(--ks-mu); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.pn-table { width: 100%; border-collapse: collapse; }
+.pn-table th, .pn-table td { padding: 10px 6px; border-bottom: 1px solid var(--ks-ln); text-align: center; vertical-align: middle; }
+.pn-table thead th { color: var(--ks-mu); font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+.pn-table thead th:first-child, .pn-table tbody th { text-align: left; }
+.pn-table tbody th { display: grid; gap: 2px; padding-left: 0; font-weight: 400; }
+.pn-table tbody th b { font-size: 14px; }
+.pn-table tbody th small { color: var(--ks-mu); font-size: 12.5px; line-height: 1.4; }
+.pn-table td { width: 76px; }
+.pn-table tr:last-child th, .pn-table tr:last-child td { border-bottom: 0; }
+.pn-switch { position: relative; display: inline-block; width: 40px; min-width: 0; height: 24px; min-height: 0; padding: 0; border: 0; border-radius: 999px; background: var(--ks-ln, #d9d9d9); cursor: pointer; transition: background-color .2s ease; vertical-align: middle; }
+.pn-switch i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); transition: transform .2s ease; }
+.pn-switch.on { background: var(--a-trait, #6cc847); }
+.pn-switch.on i { transform: translateX(16px); }
+.pn-switch:disabled { cursor: not-allowed; opacity: .45; }
+.pn-switch:focus-visible { outline: 2px solid var(--a-trait, #6cc847); outline-offset: 2px; }
+.pn-pied { margin: 0 !important; }
+@media (max-width: 560px) {
+  .pn-canaux { grid-template-columns: 1fr; }
+  .pn-table td { width: 52px; }
+  .pn-table thead th { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .pn-switch, .pn-switch i { transition: none; } }
+:root[data-theme="dark"] .pn-switch { background: rgba(255, 255, 255, .18); }
+:root[data-theme="dark"] .pn-switch.on { background: #5bb83a; }
