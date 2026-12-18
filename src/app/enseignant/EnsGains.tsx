@@ -66,9 +66,9 @@ export default function EnsGains() {
             <p className="ks-mu ks-sm">Un bordereau regroupe les séances débloquées d’une période et sert au virement.</p>
           </div>
         ) : (
-          <div className="ks-card cf-list">
+          <div className="ks-cards cf-cards">
             {bordereaux.map((b) => (
-              <div key={b.id} className="cf-row">
+              <div key={b.id} className="ks-card cf-row cf-tile">
                 <div className="cf-month">
                   <b>{MOIS(b.periode_debut)}</b>
                   <span>

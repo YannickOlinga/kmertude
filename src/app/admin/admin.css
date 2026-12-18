@@ -467,3 +467,12 @@ a.ad-tcell-id:focus-visible { outline: none; border-radius: 6px; box-shadow: 0 0
 .ad-add span:last-child { display: grid; gap: 2px; }
 .ad-add small { color: var(--ks-mu, #667085); font-size: 13px; }
 .ks-sheet .ad-cand { margin-top: 12px; }
+
+/* Fiches élèves en cartes */
+.ad-profs .ks-tile-acts.ad-tact { align-items: center; white-space: normal; text-align: left; }
+.ad-profs .ks-tile-acts.ad-tact > * + * { margin-left: 0; }
+.ad-profs .ks-tile-acts.ad-tact > .ks-btn { flex: 0 0 auto; margin-left: auto; }
+.ad-profs .ch-tags span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ad-profs .ad-loc { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ad-profs .ad-prof .ks-row { flex-wrap: wrap; margin-top: auto; }
+.ad-profs .ad-prof .ks-row > .ks-btn { flex: 1 1 auto; white-space: nowrap; }

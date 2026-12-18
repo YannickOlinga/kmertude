@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import '../space.css'
-import { Field, Illu, Loadable, Msg, SelectOther } from '../ui'
+import { CarteAjout, Field, Illu, Loadable, Msg, SelectOther } from '../ui'
 import { Icon } from '../icons'
 import { AvatarPicker, EleveAvatar } from '../EleveAvatar'
 import { EleveMenu, ElevesRetires, RetirerEleve, RetraitToast } from './GestionEleves'
@@ -305,7 +305,7 @@ export default function ClientHome() {
               <h2>Mes bénéficiaires</h2>
               <span className="ks-mu ks-sm">{list.length} élève{list.length > 1 ? 's' : ''}</span>
             </div>
-            <div className="ch-grid">
+            <div className="ks-cards ch-grid">
               {list.map((b) => (
                 <article key={b.id} className="ch-benef">
                   <div className="ch-benef-top">
@@ -335,10 +335,7 @@ export default function ClientHome() {
                   </div>
                 </article>
               ))}
-              <button type="button" className="ch-add" onClick={() => setMode('child')}>
-                <span>＋</span>
-                Ajouter un enfant ou un proche
-              </button>
+              <CarteAjout titre="Ajouter un enfant" texte="Ou un proche qui suivra des cours" onClick={() => setMode('child')} />
             </div>
             {!(benefs.data ?? []).some((b) => b.user_id != null) && (
               <p className="ch-self">

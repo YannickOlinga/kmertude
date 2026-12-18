@@ -650,3 +650,14 @@
 .cd-who-add > span:last-child { display: grid; min-width: 0; }
 .cd-who-add-plus { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--ks-pkl); }
 @media (max-width: 560px) { .ch-hero-acts { width: 100%; } .ch-hero-acts > * { flex: 1 1 100%; justify-content: center; } }
+
+/* Factures et bordereaux en cartes */
+.cf-cards .cf-tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "mois statut" "montant montant" "action action"; align-items: start; gap: 12px; padding: 18px 20px; border-top: 0; }
+.cf-cards .cf-tile .cf-month { grid-area: mois; }
+.cf-cards .cf-tile > .ks-bd { grid-area: statut; }
+.cf-cards .cf-tile .cf-amount { grid-area: montant; text-align: left; }
+.cf-cards .cf-tile .cf-amount b { font-size: 24px; }
+.cf-cards .cf-tile > :last-child:not(.ks-bd):not(.cf-amount) { grid-area: action; }
+.cf-cards .cf-tile .cf-action .ks-btn { width: 100%; }
+.cf-cards .cf-tile.late { border-color: #f5c2c3; }
+.ch-grid .ks-add-card { min-height: 100%; }

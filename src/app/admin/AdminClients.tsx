@@ -5,7 +5,7 @@ import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
 import { avatarCompte, graineCompte, initialesDe } from '../../lib/avatarEleve'
-import { Bd, Field, Loadable, Modal, Msg } from '../ui'
+import { Bd, CarteAjout, Field, Loadable, Modal, Msg } from '../ui'
 import { loadClients, type ClientRow } from './clientsData'
 import { createCompteFamille, fcfa } from '../../lib/backend'
 import { isCanonicalPhone, normalizePhone } from '../../lib/teacherApplications'
@@ -124,7 +124,8 @@ export default function AdminClients() {
       </label>
 
       <Loadable loading={data.loading} error={data.error} onRetry={data.reload} empty={shown.length === 0} emptyText="Aucun client dans cette catégorie.">
-        <div className="ad-profs">
+        <div className="ks-cards ad-profs">
+          <CarteAjout titre="Nouveau client" texte="Créer le compte d’une famille ou d’un apprenant adulte" onClick={() => setCreating(true)} />
           {shown.map((c) => (
             <Link key={c.user.id} to={`/admin/clients/${c.user.id}`} className={`ad-prof cf2-card ${c.user.is_active ? '' : 'off'}`}>
               <div className="ad-prof-top">

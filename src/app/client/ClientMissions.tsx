@@ -9,7 +9,7 @@ import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
 import { initialesDe } from '../../lib/avatarEleve'
-import { Bd, Field, Illu, Loadable, Modal, Msg, type Status } from '../ui'
+import { Bd, CarteAjout, Field, Illu, Loadable, Modal, Msg, type Status } from '../ui'
 import {
   MISSION_STATUS, SEANCE_STATUT, confirmerSeance, contesterSeance, dateFr, fcfa, getPresentationEnseignant, heuresRestantes,
   listComptesRendus, listCourses, listMissions, type Course,
@@ -159,6 +159,8 @@ export default function ClientMissions() {
           </div>
         )}
 
+        <div className="ks-cards large cm-grid">
+        {missions.length > 0 && <CarteAjout titre="Nouvelle demande" texte="Un autre cours, une autre matière ou un autre élève" to="/client/demande" />}
         {missions.map((m) => {
           const prof = data.data?.profs.get(m.enseignant_id)
           const seances = (data.data?.courses ?? []).filter((c) => c.mission_id === m.id)
@@ -224,6 +226,7 @@ export default function ClientMissions() {
             </section>
           )
         })}
+        </div>
       </Loadable>
 
       {chat && <MissionChat missionId={chat.id} title={chat.title} onClose={() => setChat(null)} />}

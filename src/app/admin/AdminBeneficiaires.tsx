@@ -5,7 +5,7 @@ import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
 import { avatarDe, graineDe } from '../../lib/avatarEleve'
-import { Bd, Field, Loadable, Modal } from '../ui'
+import { Bd, CarteAjout, Field, Loadable, Modal } from '../ui'
 import { EleveForm } from './ClientFiche'
 import { LienEnseignant } from './Liens'
 import { EN_COURS, loadClients, type ClientRow } from './clientsData'
@@ -107,57 +107,53 @@ export default function AdminBeneficiaires() {
       </div>
 
       <Loadable loading={data.loading} error={data.error} onRetry={data.reload} empty={shown.length === 0} emptyText="Aucun élève dans cette catégorie.">
-        <div className="ad-table-wrap">
-          <table className="ad-table">
-            <thead><tr><th>Élève</th><th>Classe</th><th>Établissement</th><th>Famille</th><th>Suivi</th><th>Statut</th><th /></tr></thead>
-            <tbody>
-              {shown.map((r) => {
-                const actives = r.missions.filter((m) => m.status === 'active')
-                const enCours = r.demandes.filter((d) => EN_COURS.includes(d.statut))
-                return (
-                  <tr key={r.id} className={r.is_active ? '' : 'off'}>
-                    <td>
-                      <span className="ad-tcell-id">
-                        <EleveAvatar avatar={avatarDe(r)} prenom={r.prenom} graine={graineDe(r)} size={32} />
-                        <span>
-                          <b><Link to={`/admin/beneficiaires/${r.id}`} className="ad-tlink">{r.nom_complet}</Link>{r.user_id != null && <em className="cf2-tag">Adulte</em>}</b>
-                          {r.notes_administratives ? <small title={r.notes_administratives}><Icon name="pen" size={11} /> {r.notes_administratives}</small> : r.besoins_specifiques ? <small>{r.besoins_specifiques}</small> : null}
-                        </span>
-                      </span>
-                    </td>
-                    <td>{r.classe_niveau}{r.serie ? ` · ${r.serie}` : ''}</td>
-                    <td className="ad-clip" title={r.etablissement_scolaire ?? ''}>{r.etablissement_scolaire || <span className="ks-mu">—</span>}</td>
-                    <td>
+        <div className="ks-cards ad-profs">
+          <CarteAjout titre="Ajouter un élève" texte="Rattacher un nouvel élève à une famille" onClick={() => setAdding(true)} disabled={!data.data} />
+          {shown.map((r) => {
+            const actives = r.missions.filter((m) => m.status === 'active')
+            const enCours = r.demandes.filter((d) => EN_COURS.includes(d.statut))
+            return (
+              <article key={r.id} className={`ad-prof ks-tile ${r.is_active ? '' : 'off'}`}>
+                <div className="ad-prof-top">
+                  <EleveAvatar avatar={avatarDe(r)} prenom={r.prenom} graine={graineDe(r)} size={44} />
+                  <span className="ad-prof-id">
+                    <b><Link to={`/admin/beneficiaires/${r.id}`} className="ad-tlink">{r.nom_complet}</Link>{r.user_id != null && <em className="cf2-tag">Adulte</em>}</b>
+                    <small>
                       {r.famille
                         ? <Link to={`/admin/clients/${r.famille.user.id}`} className="ad-tlink">{r.famille.user.full_name || r.famille.user.username}</Link>
-                        : <span className="ks-mu">Famille #{r.famille_id}</span>}
-                    </td>
-                    <td>
-                      <span className="ad-chips">
-                        {actives.map((m) => (
-                          <span key={`m${m.id}`} className="ad-suivi">
-                            <span className="ks-bd ok">{m.matiere}</span>
-                            <LienEnseignant id={m.enseignant_id} />
-                          </span>
-                        ))}
-                        {enCours.map((d) => <Link key={`d${d.id}`} to={`/admin/demandes?id=${d.id}`} className="ks-bd wn">{d.matiere} · à pourvoir</Link>)}
-                        {actives.length + enCours.length === 0 && <span className="ks-mu ks-sm">Aucun</span>}
-                      </span>
-                    </td>
-                    <td><Bd s={r.is_active ? { label: 'Actif', tone: 'ok' } : { label: 'Désactivé' }} /></td>
-                    <td className="ad-tact">
-                      <Link to={`/admin/beneficiaires/${r.id}/progression`} className="cf2-ibtn" title="Progression" aria-label={`Progression de ${r.prenom}`}><Icon name="trend" size={15} /></Link>
-                      <button type="button" className="cf2-ibtn" title="Modifier" aria-label={`Modifier ${r.prenom}`} onClick={() => setEdit(r)}><Icon name="pen" size={15} /></button>
-                      {r.famille && r.is_active && (
-                        <Link to={`/admin/clients/${r.famille.user.id}?onglet=demandes`} className="cf2-ibtn" title="Nouvelle demande pour cet élève" aria-label="Nouvelle demande"><Icon name="plus" size={15} /></Link>
-                      )}
-                      <button type="button" className="ks-btn sm" onClick={() => toggle(r)}>{r.is_active ? 'Désactiver' : 'Réactiver'}</button>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                        : `Famille #${r.famille_id}`}
+                    </small>
+                  </span>
+                  {!r.is_active && <Bd s={{ label: 'Désactivé' }} />}
+                </div>
+                <div className="ch-tags">
+                  <span>{r.classe_niveau}{r.serie ? ` · ${r.serie}` : ''}</span>
+                  {r.etablissement_scolaire && <span title={r.etablissement_scolaire}>{r.etablissement_scolaire}</span>}
+                </div>
+                {r.notes_administratives
+                  ? <small className="ks-mu ad-loc" title={r.notes_administratives}><Icon name="pen" size={12} /> {r.notes_administratives}</small>
+                  : r.besoins_specifiques ? <small className="ks-mu ad-loc">{r.besoins_specifiques}</small> : null}
+                <span className="ad-chips">
+                  {actives.map((m) => (
+                    <span key={`m${m.id}`} className="ad-suivi">
+                      <span className="ks-bd ok">{m.matiere}</span>
+                      <LienEnseignant id={m.enseignant_id} />
+                    </span>
+                  ))}
+                  {enCours.map((d) => <Link key={`d${d.id}`} to={`/admin/demandes?id=${d.id}`} className="ks-bd wn">{d.matiere} · à pourvoir</Link>)}
+                  {actives.length + enCours.length === 0 && <span className="ks-mu ks-sm">Aucun cours en cours</span>}
+                </span>
+                <div className="ks-tile-acts ad-tact">
+                  <Link to={`/admin/beneficiaires/${r.id}/progression`} className="cf2-ibtn" title="Progression" aria-label={`Progression de ${r.prenom}`}><Icon name="trend" size={15} /></Link>
+                  <button type="button" className="cf2-ibtn" title="Modifier" aria-label={`Modifier ${r.prenom}`} onClick={() => setEdit(r)}><Icon name="pen" size={15} /></button>
+                  {r.famille && r.is_active && (
+                    <Link to={`/admin/clients/${r.famille.user.id}?onglet=demandes`} className="cf2-ibtn" title="Nouvelle demande pour cet élève" aria-label="Nouvelle demande"><Icon name="plus" size={15} /></Link>
+                  )}
+                  <button type="button" className="ks-btn sm" onClick={() => toggle(r)}>{r.is_active ? 'Désactiver' : 'Réactiver'}</button>
+                </div>
+              </article>
+            )
+          })}
         </div>
       </Loadable>
 

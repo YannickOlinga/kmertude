@@ -97,3 +97,4 @@
 :root[data-theme="dark"] .acb-etat.on { background: rgba(125, 214, 88, .1); border-color: rgba(125, 214, 88, .35); color: #9fe07f; }
 :root[data-theme="dark"] .ks.ks-v .acb-sums .ad-sum.wn { background: rgba(255, 178, 99, .1); border-color: rgba(255, 178, 99, .35); }
 :root[data-theme="dark"] .ks.ks-v .acb-danger:hover:not(:disabled) { background: rgba(255, 107, 107, .12); }
+.acb-faq .ks-add-card { height: 100%; min-height: 180px; }

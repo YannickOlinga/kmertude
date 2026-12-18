@@ -1,8 +1,10 @@
 // Petits composants partagés par les espaces client / enseignant / admin
 import { useEffect, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { Icon } from './icons'
 import { Illu, type IlluName } from '../components/Illu'
 import './req.css'
+import './cartes.css'
 
 export { Illu, type IlluName }
 
@@ -141,3 +143,17 @@ export const Msg = ({ ok, error }: { ok?: string; error?: string }) => (
     {ok && <p className="ks-okmsg" role="status">{ok}</p>}
   </>
 )
+
+// Carte vide « + » placée en tête d'une grille de cartes (.ks-cards) pour créer un nouvel élément
+export function CarteAjout({ titre, texte, to, onClick, disabled }: { titre: string; texte?: string; to?: string; onClick?: () => void; disabled?: boolean }) {
+  const contenu = (
+    <>
+      <span className="ks-add-plus" aria-hidden="true"><Icon name="plus" size={26} /></span>
+      <b>{titre}</b>
+      {texte && <small>{texte}</small>}
+    </>
+  )
+  return to
+    ? <Link to={to} className="ks-add-card">{contenu}</Link>
+    : <button type="button" className="ks-add-card" onClick={onClick} disabled={disabled}>{contenu}</button>
+}

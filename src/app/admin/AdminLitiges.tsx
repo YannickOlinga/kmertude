@@ -94,11 +94,11 @@ export default function AdminLitiges() {
             <p className="ks-mu ks-sm">Les séances contestées par une famille apparaîtront ici.</p>
           </div>
         ) : (
-          <div className="cm-list">
+          <div className="ks-cards large">
             {list.map((c) => {
               const m = data.data?.missions.get(c.mission_id)
               return (
-                <article key={c.id} className="ks-card ad-litige">
+                <article key={c.id} className="ks-card ks-tile ad-litige">
                   <div className="ks-sp">
                     <span>
                       <b>{m ? `${m.matiere} · ${m.beneficiaire ? `${m.beneficiaire.prenom} ${m.beneficiaire.nom}` : m.titre}` : `Mission #${c.mission_id}`}</b>
@@ -120,7 +120,7 @@ export default function AdminLitiges() {
                     <b>Motif de la famille</b>{c.date_contestation && <span className="ks-mu ks-sm"> · le {dateFr(c.date_contestation, true)}</span>}
                     <p>{c.motif_contestation ?? '—'}</p>
                   </div>
-                  <div className="ks-row"><button type="button" className="ks-btn p" onClick={() => setOpen(c)}>Arbitrer</button></div>
+                  <div className="ks-tile-acts"><button type="button" className="ks-btn p" onClick={() => setOpen(c)}>Arbitrer</button></div>
                 </article>
               )
             })}

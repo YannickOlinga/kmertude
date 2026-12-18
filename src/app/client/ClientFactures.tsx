@@ -96,9 +96,9 @@ export default function ClientFactures() {
             <p className="ks-mu ks-sm">Elles sont émises chaque mois à partir des séances validées.</p>
           </div>
         ) : (
-          <div className="ks-card cf-list">
+          <div className="ks-cards cf-cards">
             {factures.map((f) => (
-              <div key={f.id} className={`cf-row ${f.statut === 'en_retard' ? 'late' : ''}`}>
+              <div key={f.id} className={`ks-card cf-row cf-tile ${f.statut === 'en_retard' ? 'late' : ''}`}>
                 <div className="cf-month">
                   <b>{MOIS(f.periode_debut)}</b>
                   <span>N° {f.numero_facture} · échéance {dateFr(f.date_echeance)}</span>

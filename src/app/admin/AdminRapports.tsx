@@ -187,11 +187,11 @@ export default function AdminRapports() {
             <p className="ks-mu ks-sm">{onglet === 'relire' && !filtres ? 'Les comptes rendus envoyés par les enseignants arrivent ici.' : 'Modifiez la recherche ou choisissez un autre onglet.'}</p>
           </div>
         ) : (
-          <ul className="ks-card ar-list">
+          <ul className="ks-cards ar-list">
             {visibles.map((r) => {
               const m = missions?.get(r.mission_id)
               return (
-                <li key={r.id}>
+                <li key={r.id} className="ks-card ar-card">
                   <button type="button" className="ar-row" onClick={() => setOuvert(r.id)}>
                     <span className="ar-main">
                       <b>{r.titre || 'Compte rendu de séance'}</b>

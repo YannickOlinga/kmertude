@@ -1,6 +1,10 @@
 /* Admin › Rapports des enseignants */
-.ar-list { list-style: none; margin: 12px 0 0; padding: 0; overflow: hidden; }
-.ar-list li + li { border-top: 1px solid var(--ks-ln); }
+.ar-list { margin-top: 12px; }
+.ar-card { padding: 0; overflow: hidden; }
+.ar-card .ar-row { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; height: 100%; padding: 18px 20px; }
+.ar-card .ar-main { width: 100%; }
+.ar-card .ar-extrait { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.ar-card .ar-who { margin-top: auto; }
 .ar-row {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px;
   width: 100%; padding: 14px 18px; border: 0; background: none; color: var(--ks-ink); font: inherit; text-align: left; cursor: pointer;

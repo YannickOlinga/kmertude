@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '../icons'
-import { Bd, Loadable } from '../ui'
+import { Bd, CarteAjout, Loadable } from '../ui'
 import {
   DEMANDE_STATUT, MODALITE_LABEL, annulerDemande, dateFr, demandeModifiable, fcfa, listBeneficiaires, listDemandes,
   type Beneficiaire, type DemandeCours, type DemandeStatut,
@@ -89,11 +89,12 @@ export default function MesDemandes() {
             Aucune demande ne correspond. <button type="button" className="cd-link" onClick={() => { setQ(''); setEtat('toutes') }}>Effacer les filtres</button>
           </p>
         )}
-        <div className="md-grid">
+        <div className="ks-cards md-grid">
+          {demandes.length > 0 && <CarteAjout titre="Nouvelle demande" texte="Demander un cours pour un de vos élèves" to="/client/demande" />}
           {listees.map((d) => {
             const step = PROGRESS.indexOf(d.statut)
             return (
-              <article key={d.id} className="ks-card cd-dem">
+              <article key={d.id} className="ks-card ks-tile cd-dem">
                 <div className="ks-sp">
                   <b>{d.matiere}</b>
                   <Bd s={DEMANDE_STATUT[d.statut]} />
@@ -110,7 +111,7 @@ export default function MesDemandes() {
                   <span className="ks-mu">D-{d.id} · envoyée le {dateFr(d.date_soumission)}</span>
                   {d.tarif_horaire_client ? <b>{fcfa(d.tarif_horaire_client)}/h</b> : null}
                 </div>
-                <div className="cd-dem-acts">
+                <div className="cd-dem-acts ks-tile-acts">
                   <button type="button" className="cd-link" onClick={() => setOuverte(d)}>
                     <Icon name="eye" size={14} /> {demandeModifiable(d) ? 'Voir / modifier' : 'Voir le détail'}
                   </button>

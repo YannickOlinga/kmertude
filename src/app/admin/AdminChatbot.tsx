@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
-import { Bd, Field, Illu, Loadable, Modal, Msg } from '../ui'
+import { Bd, CarteAjout, Field, Illu, Loadable, Modal, Msg } from '../ui'
 import { Icon } from '../icons'
 import { dateFr } from '../../lib/backend'
 import {
@@ -319,18 +319,18 @@ function Faq({ onChange }: { onChange: () => void }) {
     <>
       <div className="ch-head">
         <h2>Réponses rédigées {data.data && <span className="ad-count">{data.data.length}</span>}</h2>
-        <button type="button" className="ks-btn sm p" onClick={() => setEdition({ ...FAQ_VIDE })}>+ Nouvelle réponse</button>
       </div>
       <p className="ks-mu ks-sm acb-intro">Prioritaires sur le contenu lu sur le site : idéal pour les questions fréquentes, les tarifs, les délais ou tout ce qui n’est pas écrit sur les pages.</p>
       {(data.data?.length ?? 0) > 5 && (
         <div className="ad-tools"><input className="ks-input" type="search" placeholder="Rechercher une réponse…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher une réponse" /></div>
       )}
       <Msg error={err} />
-      <Loadable loading={data.loading && !data.data} error={data.error} onRetry={data.reload} empty={liste.length === 0}
-        emptyText={q ? 'Aucune réponse ne correspond.' : 'Aucune réponse rédigée pour l’instant.'} illu={q ? 'recherche' : 'messages'}>
-        <ul className="acb-faq">
+      <Loadable loading={data.loading && !data.data} error={data.error} onRetry={data.reload}>
+        {q && liste.length === 0 && <p className="ks-mu ks-sm">Aucune réponse ne correspond.</p>}
+        <ul className="ks-cards acb-faq">
+          <li><CarteAjout titre="Nouvelle réponse" texte="Une question fréquente et la réponse que l’assistant doit donner" onClick={() => setEdition({ ...FAQ_VIDE })} /></li>
           {liste.map((f) => (
-            <li key={f.id} className={`ks-card ${f.actif ? '' : 'off'}`}>
+            <li key={f.id} className={`ks-card ks-tile ${f.actif ? '' : 'off'}`}>
               <div className="acb-faq-top">
                 <b>{f.question}</b>
                 {!f.actif && <Bd s={{ label: 'Inactive' }} />}
@@ -341,7 +341,7 @@ function Faq({ onChange }: { onChange: () => void }) {
                 {f.lien && <span>Lien : {f.lien}</span>}
                 <span>Utilisée {f.nb_utilisations} fois</span>
               </div>
-              <div className="acb-source-acts">
+              <div className="acb-source-acts ks-tile-acts">
                 <button type="button" className="ks-btn sm" onClick={() => setEdition({ ...f })}>Modifier</button>
                 <button type="button" className="ks-btn sm" onClick={() => void chatbotModifierFaq(f.id, { actif: !f.actif }).then(() => { data.refresh(); onChange() }).catch((x) => setErr(errorMessage(x)))}>
                   {f.actif ? 'Désactiver' : 'Activer'}

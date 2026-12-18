@@ -3,6 +3,20 @@
 // Pour ajouter une traduction : ajouter une ligne ici, rien d'autre à changer.
 
 export const EN: Record<string, string> = {
+  'Demander un cours pour un de vos élèves': 'Request a lesson for one of your students',
+  'Un autre cours, une autre matière ou un autre élève': 'Another lesson, subject or student',
+  'Ou un proche qui suivra des cours': 'Or a relative who will take lessons',
+  'Créer le compte d’une famille ou d’un apprenant adulte': 'Create an account for a family or an adult learner',
+  'Rattacher un nouvel élève à une famille': 'Attach a new student to a family',
+  'Une question fréquente et la réponse que l’assistant doit donner': 'A frequent question and the answer the assistant should give',
+  'Aucun article ne correspond à la recherche.': 'No article matches the search.',
+  'Aucun cours en cours': 'No ongoing lessons',
+  'Recevoir de nouvelles propositions de mission': 'Receive new assignment proposals',
+  'Recevoir de nouvelles missions': 'Receive new assignments',
+  'Élargir mon profil': 'Broaden my profile',
+  'Ajoutez des matières, des niveaux ou des quartiers, et vérifiez votre tarif.': 'Add subjects, levels or neighbourhoods, and check your rate.',
+  '+237 622 244 994 · du lundi au samedi, de 8 h à 19 h': '+237 622 244 994 · Monday to Saturday, 8am to 7pm',
+  'Les propositions viennent de notre équipe : elle vous propose les demandes des familles qui correspondent à vos matières, vos niveaux, vos zones et vos disponibilités. Pour en recevoir davantage :': 'Proposals come from our team: it offers you family requests that match your subjects, levels, areas and availability. To receive more:',
   'Ils nous font confiance': 'They trust us',
   'Familles, élèves et enseignants avancent avec Kmertude partout au Cameroun.': 'Families, students and teachers move forward with Kmertude all over Cameroon.',
   'Maman de deux élèves': 'Mother of two students',

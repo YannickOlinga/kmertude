@@ -190,7 +190,7 @@ export default function EnsPropositions() {
           </div>
         )}
 
-        <div className="ep-list">
+        <div className="ks-cards ep-list">
           {visibles.map((p) => ['refusee', 'expiree', 'annulee_admin'].includes(p.statut) ? (
             <article key={p.id} className="ks-card ep-card ep-close">
               <div className="ks-sp">

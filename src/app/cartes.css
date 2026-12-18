@@ -1,0 +1,22 @@
+/* Grille de cartes commune aux listes des espaces (sauf l'historique) + carte vide « + » */
+.ks-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items: stretch; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.ks-cards.large { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); align-items: start; }
+.ks-cards > * { min-width: 0; margin: 0 !important; }
+/* Carte en colonne : les actions restent en bas même si les cartes n'ont pas la même hauteur */
+.ks-tile { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; }
+.ks-tile > .ks-tile-acts { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.ks-tile > .ks-tile-acts > .ks-btn { flex: 1 1 auto; white-space: nowrap; }
+
+.ks-add-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 200px; padding: 24px; box-sizing: border-box;
+  border: 2px dashed var(--ks-ln); border-radius: 18px; background: transparent; color: var(--ks-ink); font: inherit; text-align: center; text-decoration: none; cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+.ks-add-card:hover:not(:disabled) { border-color: var(--km-green, #22c55e); background: rgba(34, 197, 94, .05); transform: translateY(-2px); }
+.ks-add-card:focus-visible { outline: 2px solid var(--km-green, #22c55e); outline-offset: 2px; }
+.ks-add-card:disabled { opacity: .5; cursor: not-allowed; }
+.ks-add-plus { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 50%; background: var(--km-green, #22c55e); color: #0b2a05; transition: transform .2s ease; }
+.ks-add-card:hover:not(:disabled) .ks-add-plus { transform: rotate(90deg); }
+.ks-add-card b { font-size: 16px; }
+.ks-add-card small { max-width: 240px; color: var(--ks-mu); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .ks-add-card, .ks-add-plus { transition: none; } .ks-add-card:hover:not(:disabled) { transform: none; } .ks-add-card:hover .ks-add-plus { transform: none; } }

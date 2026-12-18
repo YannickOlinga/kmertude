@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
-import { Bd, Field, Loadable, Msg } from '../ui'
+import { Bd, CarteAjout, Field, Loadable, Msg } from '../ui'
 import TexteArticle from '../../components/TexteArticle'
 import {
   adminCreerArticle, adminLireArticle, adminListerArticles, adminModifierArticle, adminSupprimerArticle, dateArticle, imageArticle,
@@ -158,10 +158,7 @@ function Console() {
   return (
     <>
       <div className="ab-top">
-        <button type="button" className="ad-add ab-new" onClick={() => { setInfo(''); setEd({ id: null, f: VIDE, tags: '' }) }}>
-          <span className="ad-add-plus" aria-hidden="true"><Icon name="plus" size={20} /></span>
-          <span><b>Nouvel article</b><small>Rédigez, prévisualisez puis publiez sur /blog</small></span>
-        </button>
+        <span className="ks-mu ks-sm">{tous.length} article{tous.length > 1 ? 's' : ''}</span>
         <Link to="/blog" target="_blank" className="ks-btn sm">Voir le blog <Icon name="arrow" size={14} /></Link>
       </div>
       <Msg ok={info} />
@@ -178,28 +175,28 @@ function Console() {
             <label className="sh-search"><Icon name="search" size={16} /><input type="search" placeholder="Titre, catégorie, mot-clé…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher un article" /></label>
           </div>
         </div>
-        {list.length === 0 ? (
-          <div className="ks-card cp-empty"><b>{tous.length ? 'Aucun article ne correspond' : 'Aucun article pour l’instant'}</b><p className="ks-mu ks-sm">{tous.length ? 'Modifiez la recherche.' : 'Cliquez sur « Nouvel article » pour écrire le premier.'}</p></div>
-        ) : (
-          <ul className="ks-card ab-list">
-            {list.map((a) => (
-              <li key={a.id}>
-                <div className="ab-thumb">{a.image_url ? <img src={imageArticle(a.image_url)!} alt="" loading="lazy" /> : <span aria-hidden="true">K</span>}</div>
+        {tous.length > 0 && list.length === 0 && <p className="ks-mu ks-sm">Aucun article ne correspond à la recherche.</p>}
+        <ul className="ks-cards ab-list">
+          <li><CarteAjout titre="Nouvel article" texte="Rédigez, prévisualisez puis publiez sur /blog" onClick={() => { setInfo(''); setEd({ id: null, f: VIDE, tags: '' }) }} /></li>
+          {list.map((a) => (
+            <li key={a.id} className="ks-card ab-card">
+              <div className="ab-thumb">{a.image_url ? <img src={imageArticle(a.image_url)!} alt="" loading="lazy" /> : <span aria-hidden="true">K</span>}</div>
+              <div className="ab-body">
                 <div className="ab-main">
+                  <Bd s={a.publie ? { label: 'En ligne', tone: 'ok' } : { label: 'Brouillon' }} />
                   <b>{a.titre}</b>
                   <small>{a.categorie ? `${a.categorie} · ` : ''}{a.publie ? `publié le ${dateArticle(a.date_publication)}` : `modifié le ${dateArticle(a.updated_at)}`} · {a.temps_lecture} min</small>
                 </div>
-                <Bd s={a.publie ? { label: 'En ligne', tone: 'ok' } : { label: 'Brouillon' }} />
                 <div className="ab-acts-row">
                   <button type="button" className="ks-btn sm" disabled={chargement === a.id} onClick={() => void ouvrir(a)}><Icon name="pen" size={14} /> Modifier</button>
                   <button type="button" className="ks-btn sm" onClick={() => void basculer(a)}>{a.publie ? 'Dépublier' : 'Publier'}</button>
                   {a.publie && <Link to={`/blog/${a.slug}`} target="_blank" className="ks-btn sm" title="Voir l’article"><Icon name="eye" size={14} /></Link>}
                   <button type="button" className="ks-btn sm er" onClick={() => void supprimer(a)} aria-label={`Supprimer ${a.titre}`}><Icon name="trash" size={14} /></button>
                 </div>
-              </li>
-            ))}
-          </ul>
-        )}
+              </div>
+            </li>
+          ))}
+        </ul>
       </Loadable>
     </>
   )

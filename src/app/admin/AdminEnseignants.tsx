@@ -129,7 +129,7 @@ export function MatchDemandes({ ens, zones, charge, onClose, onSent }: { ens: En
 export default function AdminEnseignants() {
   const data = useApi(loadEnseignants)
   const [filtre, setFiltre] = useState<Filtre>('tous')
-  const [vue, setVue] = useState<'table' | 'cartes'>('table')
+  const [vue, setVue] = useState<'table' | 'cartes'>('cartes')
   const [q, setQ] = useState('')
   const [review, setReview] = useState<Enseignant | null>(null)
   const [match, setMatch] = useState<Enseignant | null>(null)
@@ -206,7 +206,7 @@ export default function AdminEnseignants() {
             </table>
           </div>
         ) : (
-          <div className="ad-profs">
+          <div className="ks-cards ad-profs">
             {shown.map((e) => (
               <article key={e.id} className={`ad-prof ${e.user.is_active === false ? 'off' : ''}`}>
                 <div className="ad-prof-top">
