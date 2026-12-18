@@ -6,7 +6,7 @@ import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
 import { BadgeCertifie } from '../Certifie'
 import { avatarCompte, graineCompte, initialesDe } from '../../lib/avatarEleve'
-import { Bd, Field, Illu, Loadable, Msg } from '../ui'
+import { Bd, Field, Illu, Loadable, Modal, Msg } from '../ui'
 import {
   DEMANDE_STATUT, MODALITE_LABEL, PROPOSITION_STATUT, confirmerAffectation, createProposition, dateFr, fcfa, getBeneficiaire,
   getFamille, getProposition, heuresRestantes, listDemandes, listPropositionsAdmin, updateDemande, type DemandeAdmin,
@@ -112,6 +112,8 @@ function Qualification({ demande, onSaved }: { demande: DemandeAdmin; onSaved: (
 
 function Propositions({ demande, onChange }: { demande: DemandeAdmin; onChange: () => void }) {
   const [compatibles, setCompatibles] = useState(true)
+  // Choix d'un enseignant dans une fenêtre, ouverte par le bouton « + »
+  const [choix, setChoix] = useState(false)
   const profs = useApi(async () => {
     const ctx = await loadMatchingContext()
     return { valides: ctx.certifies, zones: ctx.zones, charge: ctx.charge }
@@ -148,6 +150,7 @@ function Propositions({ demande, onChange }: { demande: DemandeAdmin; onChange: 
       addSent(demande.id, p.id)
       setSentIds(readSent()[demande.id] ?? [])
       setMsg({ ok: 'Proposition envoyée — expire dans 48 h.' })
+      setChoix(false)
       onChange()
     } catch (x) {
       setMsg({ error: errorMessage(x) })
@@ -179,15 +182,6 @@ function Propositions({ demande, onChange }: { demande: DemandeAdmin; onChange: 
         </div>
       </div>
 
-      <div className="ad-filters">
-        <span className="ks-mu ks-sm">Classés automatiquement par pertinence ·</span>
-        <button type="button" aria-pressed={compatibles} className={compatibles ? 'on' : ''} onClick={() => setCompatibles(true)}>
-          <Icon name="sparkle" size={14} /> Compatibles ({profs.data ? nbCompatibles : '…'})
-        </button>
-        <button type="button" aria-pressed={!compatibles} className={!compatibles ? 'on' : ''} onClick={() => setCompatibles(false)}>
-          Tous ({profs.data ? ranked.length : '…'})
-        </button>
-      </div>
       <Msg {...msg} />
 
       {envoyees.length > 0 && (
@@ -204,49 +198,69 @@ function Propositions({ demande, onChange }: { demande: DemandeAdmin; onChange: 
         </div>
       )}
 
-      <Loadable loading={profs.loading} error={profs.error} onRetry={profs.reload} empty={!list.length}
-        emptyText={compatibles ? 'Aucun enseignant certifié n’enseigne cette matière dans cette zone. Affichez « Tous » pour élargir.' : 'Aucun enseignant certifié.'}>
-        {list.map(({ e, s: sug }, rank) => {
-          const defaut = String(sug.tarifConseille ?? e.tarif_horaire ?? '')
-          const t = Number.parseInt((tarifs[e.id] ?? defaut).replace(/\D/g, ''), 10) || 0
-          const deja = byProf.get(e.id)
-          const marge = client ? client - t : null
-          const tropCher = client ? t > plafondTarifProf(client) : false
-          const zones = (profs.data?.zones.get(e.id) ?? []).map((z) => z.quartier ?? z.ville).join(', ')
-          return (
-            <article key={e.id} className={`ad-cand ${rank < 3 && !sug.bloquant ? 'top' : ''} ${sug.bloquant ? 'off' : ''}`}>
-              {rank < 3 && !sug.bloquant && <span className="ad-cand-rank">{rank === 0 ? <><Icon name="sparkle" size={14} /> Meilleure suggestion</> : `Suggestion n°${rank + 1}`}</span>}
-              <div className="ad-cand-top">
-                <EleveAvatar avatar={avatarCompte(e.user)} graine={graineCompte(e.user)} texte={(e.user.first_name?.[0] ?? '?').toUpperCase()} size={36} />
-                <span className="ad-cand-id">
-                  <b><Link to={`/admin/enseignants/${e.id}`} className="ad-tlink" title="Voir la fiche de l’enseignant">{e.user.first_name} {e.user.last_name?.[0] ?? ''}.</Link>{e.statut_validation === 'valide' && <BadgeCertifie size={14} />}{sug.bloquant && <em className="ad-hors" title="Ne remplit pas tous les critères de la demande (matière, zone ou tarif)">Hors critères</em>}</b>
-                  <small>{e.specialites} · {zones || 'zones non renseignées'}</small>
-                </span>
-                <span className={`ad-score ${sug.score >= 70 ? 'hi' : sug.score >= 45 ? 'md' : ''}`} title="Score de compatibilité">
-                  <b>{sug.score}</b><small>/100</small>
-                </span>
-              </div>
-              <ul className="ad-why">
-                {sug.raisons.map((r) => <li key={r.label} className={r.ok ? 'ok' : 'ko'}>{r.ok ? '✓' : '✕'} {r.label}</li>)}
-              </ul>
-              <div className="ad-cand-deal">
-                <label>
-                  <span>Tarif prof (FCFA/h){client ? ` · max ${fcfa(plafondTarifProf(client))}` : ''}</span>
-                  <input className={`ks-input ${tropCher ? 'err' : ''}`} inputMode="numeric" value={tarifs[e.id] ?? defaut} aria-invalid={tropCher}
-                    onChange={(x) => setTarifs({ ...tarifs, [e.id]: x.target.value })} />
-                </label>
-                <div className={`ad-marge ${marge == null ? '' : marge > 0 && !tropCher ? 'ok' : 'er'}`}>
-                  <span>{tropCher ? 'Marge insuffisante' : 'Marge / h'}</span>
-                  <b>{marge == null ? '—' : fcfa(marge)}</b>
-                </div>
-                {deja && ['en_attente', 'option_posee', 'acceptee'].includes(deja.statut)
-                  ? <Bd s={{ label: deja.statut === 'en_attente' ? 'Envoyée · 48 h' : PROPOSITION_STATUT[deja.statut].label, tone: 'ok' }} />
-                  : <button type="button" className="ks-btn sm p" disabled={busy === e.id || !client || tropCher} title={tropCher ? 'Tarif au-dessus du plafond autorisé' : undefined} onClick={() => send(e.id, sug.tarifConseille ?? e.tarif_horaire)}>Proposer</button>}
-              </div>
-            </article>
-          )
-        })}
-      </Loadable>
+      <button type="button" className="ad-add" disabled={!client} onClick={() => { setMsg({}); setChoix(true) }}
+        title={client ? 'Choisir un enseignant et lui envoyer une proposition' : 'Fixez d’abord le tarif client'}>
+        <span className="ad-add-plus" aria-hidden="true"><Icon name="plus" size={20} /></span>
+        <span><b>Ajouter une proposition</b><small>{client ? `${profs.data ? nbCompatibles : '…'} enseignant${nbCompatibles > 1 ? 's' : ''} compatible${nbCompatibles > 1 ? 's' : ''}` : 'Fixez d’abord le tarif client'}</small></span>
+      </button>
+
+      {choix && (
+        <Modal wide title="Ajouter une proposition" onClose={() => setChoix(false)}>
+          <div className="ad-filters">
+            <span className="ks-mu ks-sm">Classés automatiquement par pertinence ·</span>
+            <button type="button" aria-pressed={compatibles} className={compatibles ? 'on' : ''} onClick={() => setCompatibles(true)}>
+              <Icon name="sparkle" size={14} /> Compatibles ({profs.data ? nbCompatibles : '…'})
+            </button>
+            <button type="button" aria-pressed={!compatibles} className={!compatibles ? 'on' : ''} onClick={() => setCompatibles(false)}>
+              Tous ({profs.data ? ranked.length : '…'})
+            </button>
+          </div>
+          <Msg error={msg.error} />
+          <Loadable loading={profs.loading} error={profs.error} onRetry={profs.reload} empty={!list.length}
+            emptyText={compatibles ? 'Aucun enseignant certifié n’enseigne cette matière dans cette zone. Affichez « Tous » pour élargir.' : 'Aucun enseignant certifié.'}>
+            {list.map(({ e, s: sug }, rank) => {
+              const defaut = String(sug.tarifConseille ?? e.tarif_horaire ?? '')
+              const t = Number.parseInt((tarifs[e.id] ?? defaut).replace(/\D/g, ''), 10) || 0
+              const deja = byProf.get(e.id)
+              const marge = client ? client - t : null
+              const tropCher = client ? t > plafondTarifProf(client) : false
+              const zones = (profs.data?.zones.get(e.id) ?? []).map((z) => z.quartier ?? z.ville).join(', ')
+              return (
+                <article key={e.id} className={`ad-cand ${rank < 3 && !sug.bloquant ? 'top' : ''} ${sug.bloquant ? 'off' : ''}`}>
+                  {rank < 3 && !sug.bloquant && <span className="ad-cand-rank">{rank === 0 ? <><Icon name="sparkle" size={14} /> Meilleure suggestion</> : `Suggestion n°${rank + 1}`}</span>}
+                  <div className="ad-cand-top">
+                    <EleveAvatar avatar={avatarCompte(e.user)} graine={graineCompte(e.user)} texte={(e.user.first_name?.[0] ?? '?').toUpperCase()} size={36} />
+                    <span className="ad-cand-id">
+                      <b><Link to={`/admin/enseignants/${e.id}`} className="ad-tlink" title="Voir la fiche de l’enseignant">{e.user.first_name} {e.user.last_name?.[0] ?? ''}.</Link>{e.statut_validation === 'valide' && <BadgeCertifie size={14} />}{sug.bloquant && <em className="ad-hors" title="Ne remplit pas tous les critères de la demande (matière, zone ou tarif)">Hors critères</em>}</b>
+                      <small>{e.specialites} · {zones || 'zones non renseignées'}</small>
+                    </span>
+                    <span className={`ad-score ${sug.score >= 70 ? 'hi' : sug.score >= 45 ? 'md' : ''}`} title="Score de compatibilité">
+                      <b>{sug.score}</b><small>/100</small>
+                    </span>
+                  </div>
+                  <ul className="ad-why">
+                    {sug.raisons.map((r) => <li key={r.label} className={r.ok ? 'ok' : 'ko'}>{r.ok ? '✓' : '✕'} {r.label}</li>)}
+                  </ul>
+                  <div className="ad-cand-deal">
+                    <label>
+                      <span>Tarif prof (FCFA/h){client ? ` · max ${fcfa(plafondTarifProf(client))}` : ''}</span>
+                      <input className={`ks-input ${tropCher ? 'err' : ''}`} inputMode="numeric" value={tarifs[e.id] ?? defaut} aria-invalid={tropCher}
+                        onChange={(x) => setTarifs({ ...tarifs, [e.id]: x.target.value })} />
+                    </label>
+                    <div className={`ad-marge ${marge == null ? '' : marge > 0 && !tropCher ? 'ok' : 'er'}`}>
+                      <span>{tropCher ? 'Marge insuffisante' : 'Marge / h'}</span>
+                      <b>{marge == null ? '—' : fcfa(marge)}</b>
+                    </div>
+                    {deja && ['en_attente', 'option_posee', 'acceptee'].includes(deja.statut)
+                      ? <Bd s={{ label: deja.statut === 'en_attente' ? 'Envoyée · 48 h' : PROPOSITION_STATUT[deja.statut].label, tone: 'ok' }} />
+                      : <button type="button" className="ks-btn sm p" disabled={busy === e.id || !client || tropCher} title={tropCher ? 'Tarif au-dessus du plafond autorisé' : undefined} onClick={() => send(e.id, sug.tarifConseille ?? e.tarif_horaire)}>Proposer</button>}
+                  </div>
+                </article>
+              )
+            })}
+          </Loadable>
+        </Modal>
+      )}
     </section>
   )
 }

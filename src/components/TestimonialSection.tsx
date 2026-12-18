@@ -4,7 +4,7 @@ export default function TestimonialSection() {
   return (
     <section className="testimonial-section">
       <div className="testimonial-header">
-        <h2>Ils nous ont fait confiance</h2>
+        <h2>Ce qu’ils en disent</h2>
       </div>
       
       <div className="testimonials-container">

@@ -9,6 +9,7 @@ import { isValidEmail } from '../lib/teacherRequests'
 import './RequestFlow.css'
 import './TeacherSignupFlow.css'
 import { Illu } from './Illu'
+import { useReferentiels } from '../app/referentiels'
 
 const STEPS = ['Identité', 'Compétences', 'Zone', 'Paiement', 'Documents', 'Compte'] as const
 
@@ -62,6 +63,10 @@ export default function TeacherSignupFlow() {
   const session = useRef(newSession())
 
   const set = <K extends keyof TeacherApplication>(key: K, value: TeacherApplication[K]) => setData((d) => ({ ...d, [key]: value }))
+  // Arrondissements de la ville choisie (référentiel du backend) ; « Autre » pour saisir librement
+  const refs = useReferentiels()
+  const arrondissements = Object.keys(refs?.geographie.communes_et_quartiers?.[data.ville] ?? {})
+  const [arrAutre, setArrAutre] = useState(false)
   const toggle = (key: 'specialites' | 'niveaux_enseignes', v: string) =>
     set(key, data[key].includes(v) ? data[key].filter((x) => x !== v) : [...data[key], v])
 
@@ -202,7 +207,7 @@ export default function TeacherSignupFlow() {
             <div className="rf-grid">
               <div>
                 <label className="rf-label" htmlFor="ts-ville">Ville *</label>
-                <select id="ts-ville" className="rf-input" value={data.ville} onChange={(e) => set('ville', e.target.value)}>
+                <select id="ts-ville" className="rf-input" value={data.ville} onChange={(e) => { const v = e.target.value; setArrAutre(false); setData((d) => ({ ...d, ville: v, arrondissement: '' })) }}>
                   <option value="">Je sélectionne</option>
                   {VILLES.map((v) => <option key={v} value={v}>{v}</option>)}
                 </select>
@@ -217,7 +222,23 @@ export default function TeacherSignupFlow() {
               )}
               <div>
                 <label className="rf-label" htmlFor="ts-arr">Arrondissement</label>
-                <input id="ts-arr" className="rf-input" placeholder="ex. Douala 5e" value={data.arrondissement} onChange={(e) => set('arrondissement', e.target.value)} />
+                {arrondissements.length > 0 ? (
+                  <>
+                    <select id="ts-arr" className="rf-input" value={arrAutre ? OTHER : data.arrondissement}
+                      onChange={(e) => {
+                        const v = e.target.value
+                        setArrAutre(v === OTHER)
+                        set('arrondissement', v === OTHER ? '' : v)
+                      }}>
+                      <option value="">Je sélectionne</option>
+                      {arrondissements.map((a) => <option key={a} value={a}>{a}</option>)}
+                      <option value={OTHER}>{OTHER}</option>
+                    </select>
+                    {arrAutre && <input className="rf-input ts-arr-autre" aria-label="Précisez l’arrondissement" placeholder="Précisez…" value={data.arrondissement} onChange={(e) => set('arrondissement', e.target.value)} />}
+                  </>
+                ) : (
+                  <input id="ts-arr" className="rf-input" placeholder={data.ville && data.ville !== OTHER ? 'ex. Douala 5e' : 'Choisissez d’abord la ville'} value={data.arrondissement} onChange={(e) => set('arrondissement', e.target.value)} />
+                )}
               </div>
               <div>
                 <label className="rf-label" htmlFor="ts-quartier">Quartier(s) *</label>

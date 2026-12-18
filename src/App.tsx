@@ -41,6 +41,9 @@ const AdminClients = lazy(() => import('./app/admin/AdminClients.tsx'))
 const ClientFiche = lazy(() => import('./app/admin/ClientFiche.tsx'))
 const AdminBeneficiaires = lazy(() => import('./app/admin/AdminBeneficiaires.tsx'))
 const AdminStatistiques = lazy(() => import('./app/admin/AdminStatistiques.tsx'))
+const AdminBlog = lazy(() => import('./app/admin/AdminBlog.tsx'))
+const BlogPage = lazy(() => import('./pages/blog/BlogPage.tsx'))
+const AdminRapports = lazy(() => import('./app/admin/AdminRapports.tsx'))
 const AdminChatbot = lazy(() => import('./app/admin/AdminChatbot.tsx'))
 const Chatbot = lazy(() => import('./components/Chatbot.tsx'))
 const EnseignantFiche = lazy(() => import('./app/admin/EnseignantFiche.tsx'))
@@ -130,6 +133,8 @@ function App() {
           <Route path="/admin/beneficiaires" element={admin(<AdminBeneficiaires />)} />
           <Route path="/admin/beneficiaires/:beneficiaireId" element={admin(<EleveFiche />)} />
           <Route path="/admin/statistiques" element={admin(<AdminStatistiques />)} />
+          <Route path="/admin/blog" element={admin(<AdminBlog />)} />
+          <Route path="/admin/rapports" element={admin(<AdminRapports />)} />
           <Route path="/admin/chatbot" element={admin(<AdminChatbot />)} />
           {/* URL du cahier des charges → écrans existants */}
           {SPEC_ALIASES.map(([from, to]) => <Route key={from} path={from} element={go(to)} />)}
@@ -137,6 +142,8 @@ function App() {
           {LEGACY.map(([from, to]) => <Route key={from} path={from} element={go(to)} />)}
           <Route path="/user-courses" element={enseignant(<UserCourses />)} />
           <Route path="/user-videos" element={enseignant(<UserVideos />)} />
+          <Route path="/blog" element={<BlogPage />} />
+          <Route path="/blog/:slug" element={<BlogPage />} />
           <Route path="/en-primaire" element={<EnPrimaire />} />
           <Route path="/au-college" element={<AuCollege />} />
           <Route path="/au-lycee" element={<AuLycee />} />

@@ -2,23 +2,14 @@ import { useState } from 'react'
 import { Loadable } from './ui'
 import { dateFr, listComptesRendus, type CompteRendu } from '../lib/backend'
 import { useApi } from '../lib/useApi'
+import { CHAMPS_RAPPORT } from './rapportChamps'
 
 // Rapports (comptes rendus) de l'enseignant pour une mission, du plus récent au plus ancien.
 // Le serveur cloisonne : la famille ne voit que les rapports qui lui sont destinés.
-const CHAMPS: [keyof CompteRendu, string, string?][] = [
-  ['notions_abordees', 'Notions abordées'],
-  ['progres_eleve', 'Progrès de l’élève', 'ok'],
-  ['points_forts', 'Points forts', 'ok'],
-  ['points_blocage', 'Points de blocage', 'wn'],
-  ['points_amelioration', 'À améliorer', 'wn'],
-  ['exercices_recommandes', 'Exercices recommandés'],
-  ['recommandations', 'Recommandations'],
-  ['remarques_parents', 'Message aux parents', 'ok'],
-]
 
 export function RapportItem({ r }: { r: CompteRendu }) {
   const [open, setOpen] = useState(false)
-  const champs = CHAMPS.filter(([k]) => r[k])
+  const champs = CHAMPS_RAPPORT.filter(([k]) => r[k])
   return (
     <li className={`mr-item ${open ? 'open' : ''}`}>
       <button type="button" className="mr-head" onClick={() => setOpen(!open)} aria-expanded={open}>

@@ -637,3 +637,16 @@
 .cm-voir { font-weight: 600; white-space: nowrap; }
 .cm-aconf { margin-bottom: 26px; }
 .cm-aconf > p { margin: -4px 0 12px; }
+
+/* Famille : ajouter un enfant depuis l'en-tête et depuis « Pour qui ? » */
+.ch-hero-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ks .ks-btn.ch-hero-add { display: inline-flex; align-items: center; gap: 6px; }
+.cd-who-add {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border: 2px dashed var(--ks-ln); border-radius: 14px; color: var(--ks-ink); text-decoration: none;
+  transition: border-color .15s ease, background .15s ease;
+}
+.cd-who-add:hover { border-color: #c9bde6; background: var(--ks-pkl); }
+.cd-who-add > span:last-child { display: grid; min-width: 0; }
+.cd-who-add-plus { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--ks-pkl); }
+@media (max-width: 560px) { .ch-hero-acts { width: 100%; } .ch-hero-acts > * { flex: 1 1 100%; justify-content: center; } }

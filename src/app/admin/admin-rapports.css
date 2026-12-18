@@ -1,0 +1,22 @@
+/* Admin › Rapports des enseignants */
+.ar-list { list-style: none; margin: 12px 0 0; padding: 0; overflow: hidden; }
+.ar-list li + li { border-top: 1px solid var(--ks-ln); }
+.ar-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px;
+  width: 100%; padding: 14px 18px; border: 0; background: none; color: var(--ks-ink); font: inherit; text-align: left; cursor: pointer;
+}
+.ar-row:hover { background: var(--ks-pkl, rgba(0, 0, 0, .03)); }
+.ar-main { display: grid; gap: 2px; min-width: 0; }
+.ar-main small { color: var(--ks-mu); font-size: 12.5px; }
+.ar-extrait { overflow: hidden; color: var(--ks-mu); font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
+.ar-who { display: grid; gap: 4px; justify-items: start; font-size: 13px; cursor: default; }
+.ar-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 12px; }
+.ar-body { margin-bottom: 12px; }
+.ar-visible { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0; cursor: pointer; }
+.ar-visible input { margin-top: 3px; }
+.ar-visible span { display: grid; }
+.ar-visible small { color: var(--ks-mu); font-size: 12.5px; }
+@media (max-width: 720px) {
+  .ar-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .ar-who { grid-column: 1 / -1; grid-row: 2; grid-auto-flow: column; justify-content: start; gap: 12px; }
+}

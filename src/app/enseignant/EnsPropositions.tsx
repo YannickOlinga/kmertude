@@ -10,6 +10,7 @@ import {
 } from '../../lib/backend'
 import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
+import '../history.css'
 import './ens.css'
 import './ens-carte.css'
 import type { PointCarte } from './EnsCarte'
@@ -25,6 +26,19 @@ const status = (p: Proposition): Status => {
   if (p.statut === 'option_posee') return { label: 'Acceptée · confirmation en cours', tone: 'wn' }
   return PROPOSITION_STATUT[p.statut]
 }
+
+// Une seule liste filtrable : à répondre, accord donné, missions actives, closes
+type Filtre = 'toutes' | 'attente' | 'accord' | 'active' | 'close'
+const FILTRES: [Filtre, string, string?][] = [
+  ['toutes', 'Toutes'], ['attente', 'À répondre', 'wn'], ['accord', 'Accord donné', 'wn'], ['active', 'Missions actives', 'ok'], ['close', 'Refusées ou expirées'],
+]
+const dansFiltre = (p: Proposition, f: Filtre) => f === 'toutes'
+  || (f === 'attente' && p.statut === 'en_attente')
+  || (f === 'accord' && p.statut === 'option_posee')
+  || (f === 'active' && p.statut === 'acceptee')
+  || (f === 'close' && ['refusee', 'expiree', 'annulee_admin'].includes(p.statut))
+const ORDRE: Record<string, number> = { en_attente: 0, option_posee: 1, acceptee: 2 }
+const sansAccent = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 // Motifs de refus d'une affectation : le motif est obligatoire et transmis à l'équipe
 const MOTIFS_REFUS = [
@@ -64,9 +78,21 @@ export default function EnsPropositions() {
     try { await repondreProposition(refus.id, 'refuser', texte); setRefus(null); await props.reload() } catch (x) { setErr(errorMessage(x)) } finally { setBusy(null) }
   }
 
+  const [filtre, setFiltre] = useState<Filtre>('toutes')
+  const [q, setQ] = useState('')
+  const [matiere, setMatiere] = useState('')
+  const [tri, setTri] = useState<'statut' | 'recentes' | 'anciennes'>('statut')
+
   const list = props.data ?? []
   const actives = list.filter((p) => ['en_attente', 'option_posee', 'acceptee'].includes(p.statut))
-  const autres = list.filter((p) => !actives.includes(p))
+  const matieres = [...new Set(list.map((p) => p.demande.matiere))].sort((a, b) => a.localeCompare(b, 'fr'))
+  const nq = sansAccent(q.trim())
+  const base = list.filter((p) => (!matiere || p.demande.matiere === matiere)
+    && (!nq || sansAccent([p.demande.matiere, p.demande.classe_niveau, p.demande.prenom_eleve, p.demande.localisation_quartier, p.demande.localisation_ville].join(' ')).includes(nq)))
+  const visibles = base.filter((p) => dansFiltre(p, filtre)).sort((a, b) => tri === 'statut'
+    ? (ORDRE[a.statut] ?? 3) - (ORDRE[b.statut] ?? 3) || b.date_envoi.localeCompare(a.date_envoi)
+    : (tri === 'recentes' ? -1 : 1) * a.date_envoi.localeCompare(b.date_envoi))
+  const filtresActifs = Boolean(q || matiere || filtre !== 'toutes')
   const nbAttente = list.filter((p) => p.statut === 'en_attente').length
   // Carte des propositions en cours (en attente de réponse ou accord donné), hors cours en ligne
   const points = useMemo<PointCarte[]>(() => (props.data ?? [])
@@ -121,8 +147,62 @@ export default function EnsPropositions() {
           </section>
         )}
 
+        {list.length > 0 && (
+          <div className="sh-bar ep-bar">
+            <div className="sh-filters" role="tablist" aria-label="Filtrer les propositions">
+              {FILTRES.map(([f, l, tone]) => {
+                const n = base.filter((p) => dansFiltre(p, f)).length
+                return (
+                  <button key={f} type="button" role="tab" aria-selected={filtre === f}
+                    className={`sh-filter ${filtre === f ? 'on' : ''} ${n === 0 ? 'empty' : ''}`} onClick={() => setFiltre(f)}>
+                    {tone && <i className={`sh-dot ${tone}`} aria-hidden="true" />}
+                    <span>{l}</span>
+                    <em>{n}</em>
+                  </button>
+                )
+              })}
+            </div>
+            <div className="sh-tools">
+              <label className="sh-search">
+                <Icon name="search" size={16} />
+                <input type="search" placeholder="Matière, classe, élève, quartier…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher une proposition" />
+              </label>
+              {matieres.length > 1 && (
+                <select className="ks-input sh-select" value={matiere} onChange={(e) => setMatiere(e.target.value)} aria-label="Matière">
+                  <option value="">Toutes les matières</option>
+                  {matieres.map((m) => <option key={m} value={m}>{m}</option>)}
+                </select>
+              )}
+              <select className="ks-input sh-select" value={tri} onChange={(e) => setTri(e.target.value as typeof tri)} aria-label="Trier">
+                <option value="statut">À traiter d’abord</option>
+                <option value="recentes">Plus récentes d’abord</option>
+                <option value="anciennes">Plus anciennes d’abord</option>
+              </select>
+              {filtresActifs && <button type="button" className="sh-reset" onClick={() => { setQ(''); setMatiere(''); setFiltre('toutes') }}>Effacer les filtres</button>}
+            </div>
+          </div>
+        )}
+
+        {list.length > 0 && visibles.length === 0 && (
+          <div className="ks-card cp-empty">
+            <b>Aucune proposition ne correspond</b>
+            <p className="ks-mu ks-sm">Modifiez la recherche ou choisissez un autre filtre.</p>
+          </div>
+        )}
+
         <div className="ep-list">
-          {actives.map((p) => (
+          {visibles.map((p) => ['refusee', 'expiree', 'annulee_admin'].includes(p.statut) ? (
+            <article key={p.id} className="ks-card ep-card ep-close">
+              <div className="ks-sp">
+                <div>
+                  <h2 className="ep-title">{p.demande.matiere}</h2>
+                  <span className="ks-mu ks-sm">{p.demande.classe_niveau} · {p.demande.modalite === 'en_ligne' ? 'En ligne' : p.demande.localisation_ville}</span>
+                </div>
+                <Bd s={status(p)} />
+              </div>
+              <span className="ks-sm ks-mu">{fcfa(p.tarif_horaire_propose)}/h · reçue le {new Date(p.date_envoi).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</span>
+            </article>
+          ) : (
             <article key={p.id} className={`ks-card ep-card ${p.statut === 'en_attente' ? 'new' : ''}`}>
               <div className="ks-sp">
                 <div>
@@ -170,23 +250,6 @@ export default function EnsPropositions() {
           ))}
         </div>
 
-        {autres.length > 0 && (
-          <>
-            <h2>Historique</h2>
-            <div className="ks-card cf-list">
-              {autres.map((p) => (
-                <div key={p.id} className="cf-row ep-hist">
-                  <div className="cf-month">
-                    <b>{p.demande.matiere}</b>
-                    <span>{p.demande.classe_niveau} · {p.demande.localisation_ville}</span>
-                  </div>
-                  <span className="ks-sm">{fcfa(p.tarif_horaire_propose)}/h</span>
-                  <Bd s={status(p)} />
-                </div>
-              ))}
-            </div>
-          </>
-        )}
       </Loadable>
 
       {refus && (

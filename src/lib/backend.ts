@@ -721,7 +721,24 @@ export type CompteRendu = {
   date_soumission: string | null
   created_at: string
   visible_famille: boolean
+  status?: RapportStatut
+  date_validation?: string | null
+  commentaires_validation?: string | null
 }
+export type RapportStatut = 'draft' | 'submitted' | 'under_review' | 'approved' | 'rejected' | 'revision_requested'
+export const RAPPORT_STATUT: Record<RapportStatut, { label: string; tone?: 'ok' | 'wn' | 'er' }> = {
+  draft: { label: 'Brouillon' },
+  submitted: { label: 'À relire', tone: 'wn' },
+  under_review: { label: 'En relecture', tone: 'wn' },
+  approved: { label: 'Validé', tone: 'ok' },
+  rejected: { label: 'Rejeté', tone: 'er' },
+  revision_requested: { label: 'Correction demandée', tone: 'er' },
+}
+// Admin : relecture des rapports transmis par les enseignants
+export const listRapportsAdmin = () => getAll<CompteRendu>('/reports')
+export const validerRapport = (id: number, commentaires?: string) => send<CompteRendu>('POST', `/reports/${id}/validate`, { commentaires: commentaires || null })
+export const rejeterRapport = (id: number, commentaires: string) => send<CompteRendu>('POST', `/reports/${id}/reject`, { commentaires })
+export const setRapportVisible = (id: number, visible_famille: boolean) => send<CompteRendu>('PUT', `/reports/${id}`, { visible_famille })
 // Cloisonné par le serveur : famille → ses missions, enseignant → les siens, admin → tout
 export const listComptesRendus = (query: { mission_id?: number }) => getAll<CompteRendu>('/reports', query)
 

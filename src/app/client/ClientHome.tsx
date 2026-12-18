@@ -1,5 +1,5 @@
 import { useCallback, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import '../space.css'
@@ -206,7 +206,13 @@ export default function ClientHome() {
     const id = await resolveFamilleId()
     return id ? getEncours(id).catch(() => null) : null
   })
-  const [mode, setMode] = useState<Mode>('list')
+  // /client?ajout=enfant ouvre directement la fiche d'un nouvel enfant (lien depuis « Pour qui ? »)
+  const [params, setParams] = useSearchParams()
+  const [mode, setModeEtat] = useState<Mode>(params.get('ajout') === 'enfant' ? 'child' : 'list')
+  const setMode = (m: Mode) => {
+    setModeEtat(m)
+    if (params.has('ajout')) setParams((p) => { p.delete('ajout'); return p }, { replace: true })
+  }
   const [retrait, setRetrait] = useState<Beneficiaire | null>(null)
   const [retire, setRetire] = useState<Beneficiaire | null>(null)
   const fermerToast = useCallback(() => setRetire(null), [])
@@ -234,7 +240,10 @@ export default function ClientHome() {
         title={<>Bonjour{prenom ? ` ${prenom}` : ''}</>}
         text={list.length === 0 ? 'Commençons par savoir qui va suivre les cours.' : 'Retrouvez ici le suivi des cours de votre famille.'}
         action={list.length > 0 && (
-          <Link to="/client/demande" className="ks-btn p ch-hero-cta"><Icon name="plus" size={18} /> Demander un cours</Link>
+          <div className="ch-hero-acts">
+            <button type="button" className="ks-btn ch-hero-add" onClick={() => setMode('child')}><Icon name="users" size={18} /> Ajouter un enfant</button>
+            <Link to="/client/demande" className="ks-btn p ch-hero-cta"><Icon name="plus" size={18} /> Demander un cours</Link>
+          </div>
         )}
       />
 

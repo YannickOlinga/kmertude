@@ -6,6 +6,7 @@ import TeacherSelectionSection from '../components/TeacherSelectionSection'
 import NearYouSection from '../components/NearYouSection'
 import FormSection from '../components/FormSection'
 import TestimonialSection from '../components/TestimonialSection'
+import TrustSection from '../components/TrustSection'
 import Footer from '../components/Footer'
 import LazyOnView from '../components/LazyOnView'
 import NewsletterSection from '../components/NewsletterSection'
@@ -32,6 +33,7 @@ export default function home() {
           
         </Suspense>
       </LazyOnView>
+      <Reveal><TrustSection /></Reveal>
       <Reveal><TestimonialSection /></Reveal>
       <LazyOnView fallback={<SectionPlaceholder height={500} />}>
         <Suspense fallback={<SectionPlaceholder height={500} />}>

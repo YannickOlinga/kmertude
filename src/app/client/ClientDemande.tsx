@@ -148,6 +148,10 @@ export default function ClientDemande() {
                       </button>
                     )
                   })}
+                  <Link to="/client?ajout=enfant" className="cd-who-add">
+                    <span className="cd-who-add-plus" aria-hidden="true"><Icon name="plus" size={16} /></span>
+                    <span><b>Ajouter un enfant</b><small>Nouvelle fiche élève</small></span>
+                  </Link>
                 </div>
                 {errEleve && <p className="cd-err" role="alert">Choisissez l’élève qui suivra les cours.</p>}
                 {chosen && benefs.length > 1 && <p className="ks-sm ks-mu cd-chosen">Niveau retenu : <b>{chosen.classe_niveau}</b></p>}

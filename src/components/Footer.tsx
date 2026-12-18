@@ -18,6 +18,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
     links: [
       ['Demander un cours', '/demande'],
       ['Devenir enseignant', '/devenir-enseignant'],
+      ['Blog', '/blog'],
       ['Espace famille', '/login'],
       ['Espace enseignant', '/login?profil=enseignant'],
     ],
@@ -59,8 +60,31 @@ export default function Footer() {
         <div className="ft-col">
           <h3>Paiement</h3>
           <ul className="ft-pay">
-            <li><span className="ft-chip mtn">MTN MoMo</span></li>
-            <li><span className="ft-chip orange">Orange Money</span></li>
+            <li>
+              {/* Logo MTN Mobile Money : ovale MTN sur fond jaune */}
+              <span className="ft-logo mtn" role="img" aria-label="MTN Mobile Money">
+                <svg viewBox="0 0 120 40" width="120" height="40" aria-hidden="true">
+                  <rect width="120" height="40" rx="7" fill="#ffcc00" />
+                  <ellipse cx="27" cy="20" rx="20" ry="12.5" fill="none" stroke="#1a1a1a" strokeWidth="2.6" />
+                  <text x="27" y="24.4" textAnchor="middle" fontFamily="Arial, Helvetica, sans-serif" fontWeight="900" fontSize="12.5" fill="#1a1a1a">MTN</text>
+                  <text x="54" y="18" fontFamily="Arial, Helvetica, sans-serif" fontWeight="800" fontSize="11" fill="#1a1a1a">Mobile</text>
+                  <text x="54" y="30" fontFamily="Arial, Helvetica, sans-serif" fontWeight="800" fontSize="11" fill="#1a1a1a">Money</text>
+                </svg>
+              </span>
+            </li>
+            <li>
+              {/* Logo Orange Money : carré orange, mot « orange » souligné */}
+              <span className="ft-logo orange" role="img" aria-label="Orange Money">
+                <svg viewBox="0 0 120 40" width="120" height="40" aria-hidden="true">
+                  <rect width="120" height="40" rx="7" fill="#000" />
+                  <rect x="6" y="6" width="28" height="28" fill="#ff7900" />
+                  <text x="9" y="27" fontFamily="Arial, Helvetica, sans-serif" fontWeight="700" fontSize="7.6" fill="#fff">orange</text>
+                  <rect x="9" y="29" width="13" height="1.6" fill="#fff" />
+                  <text x="41" y="18" fontFamily="Arial, Helvetica, sans-serif" fontWeight="800" fontSize="11" fill="#fff">Orange</text>
+                  <text x="41" y="30" fontFamily="Arial, Helvetica, sans-serif" fontWeight="800" fontSize="11" fill="#ff7900">Money</text>
+                </svg>
+              </span>
+            </li>
           </ul>
           <h3 className="ft-follow">Suivez-nous</h3>
           <div className="ft-social">

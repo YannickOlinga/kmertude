@@ -48,15 +48,8 @@
 .ft-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 
 .ft-pay { gap: 8px !important; }
-.ft-chip {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-}
-.ft-chip.mtn { background: #ffcc00; color: #1a1a1a; }
-.ft-chip.orange { background: #ff7900; color: #fff; }
+.ft-logo { display: inline-flex; border-radius: 7px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
+.ft-logo svg { display: block; width: 120px; height: 40px; }
 
 .ft-follow { margin-top: 24px !important; }
 .ft-social { display: flex; gap: 10px; }

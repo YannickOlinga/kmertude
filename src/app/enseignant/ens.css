@@ -437,3 +437,8 @@ a.eh-stat:hover { border-color: var(--v-ln2, #cfcfcf); background: var(--v-bg, #
 .ep-motif span { display: grid; gap: 2px; }
 .ep-motif small { color: var(--ks-mu); font-size: 12.5px; }
 .ep-carte { display: grid; gap: 12px; margin-bottom: 16px; padding: 16px; } .ep-carte h2 { margin: 0; }
+
+/* Propositions : barre de filtres et propositions closes (compactes, atténuées) */
+.ep-bar { margin-bottom: 14px; }
+.ep-card.ep-close { gap: 6px; padding: 14px 20px; opacity: .78; }
+.ep-card.ep-close .ep-title { font-size: 1rem; }

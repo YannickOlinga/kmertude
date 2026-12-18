@@ -223,6 +223,9 @@ export default function Navbar() {
                   </div>
                 )}
               </li>
+              <li className="nav-item">
+                <Link to="/blog" className="nav-link">BLOG</Link>
+              </li>
             </ul>
             )}
             {session && outils}
@@ -273,6 +276,7 @@ export default function Navbar() {
               <Link to="/au-lycee" onClick={closeMobileMenu}>Cours au lycée</Link>
               <Link to="/dans-superieur" onClick={closeMobileMenu}>Cours dans le supérieur</Link>
               <Link to="/pour-adultes" onClick={closeMobileMenu}>Pour adultes</Link>
+              <Link to="/blog" onClick={closeMobileMenu}>Blog</Link>
             </>
           )}
           <Link to={accountHref} onClick={closeMobileMenu} className={session ? 'mobile-user' : undefined}>
