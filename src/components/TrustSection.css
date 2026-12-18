@@ -26,3 +26,4 @@
   .trust-head h2 { font-size: 28px; }
   .trust-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 }
+.trust-credit { margin: 18px 0 0; text-align: center; color: #a0a8b3; font-size: .72rem; }

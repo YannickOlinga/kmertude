@@ -25,12 +25,12 @@ type Champ = keyof typeof EMPTY | 'cgu'
 // Panneau visuel : photo + message, selon l'écran et le profil choisi
 const PANNEAU: Record<'login' | Role, { photo: string; titre: string; points: [IconName, string][] }> = {
   login: {
-    photo: '/etudiante-campus.jpg',
+    photo: '/connexion.jpg',
     titre: 'Heureux de vous revoir.',
     points: [['book', 'Suivez les séances et les comptes rendus'], ['chat', 'Échangez avec l’enseignant'], ['receipt', 'Réglez vos factures par Mobile Money']],
   },
   famille: {
-    photo: '/etudiante.jpg',
+    photo: '/inscription.jpg',
     titre: 'Des enseignants qualifiés, suivis par notre équipe.',
     points: [['phone', 'Un conseiller vous rappelle et fixe le tarif avec vous'], ['pen', 'Un compte rendu après chaque séance'], ['wallet', 'Une facture par mois, payable par Mobile Money']],
   },
@@ -234,7 +234,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       {/* Panneau visuel (masqué en petit sur mobile) */}
       {/* Connexion : photo sans voile (texte posé sur une carte translucide) */}
       <aside className={`au-side ${mode === 'login' ? 'sans-voile' : ''}`}>
-        <img key={pan.photo} {...img(pan.photo, '(max-width: 900px) 100vw, 45vw')} alt="" className={`au-photo ${pan.photo === '/etudiante.jpg' ? 'portrait' : pan.photo === '/etudiante-campus.jpg' ? 'campus' : ''}`} />
+        <img key={pan.photo} {...img(pan.photo, '(max-width: 900px) 100vw, 45vw')} alt="" className={`au-photo ${pan.photo === '/inscription.jpg' ? 'portrait' : pan.photo === '/connexion.jpg' ? 'connexion' : ''}`} />
         <div className="au-side-in">
           <Logo tone="light" />
           <div className="au-pitch">

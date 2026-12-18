@@ -11,7 +11,7 @@ export default function TestimonialSection() {
         <div className="testimonial-card">
           <div className="testimonial-header-info">
             <div className="reviewer-info">
-              <span className="reviewer-name">Marie-Claire</span>
+              <span className="reviewer-name">Christelle Mbiya</span>
               <span className="review-date">il y a 2 jours</span>
             </div>
           </div>
@@ -24,7 +24,7 @@ export default function TestimonialSection() {
         <div className="testimonial-card">
           <div className="testimonial-header-info">
             <div className="reviewer-info">
-              <span className="reviewer-name">Jean-Pierre</span>
+              <span className="reviewer-name">Serge Tchakounté</span>
               <span className="review-date">il y a 1 semaine</span>
             </div>
           </div>
@@ -37,7 +37,7 @@ export default function TestimonialSection() {
         <div className="testimonial-card">
           <div className="testimonial-header-info">
             <div className="reviewer-info">
-              <span className="reviewer-name">Aïssatou</span>
+              <span className="reviewer-name">Aïssatou Hamadou</span>
               <span className="review-date">il y a 2 semaines</span>
             </div>
           </div>
