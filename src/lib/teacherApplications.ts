@@ -3,6 +3,7 @@
 // POST /documents-enseignants/upload. Voir submitApplication en bas de fichier.
 import { api } from './api'
 import { adoptSession } from './session'
+import { normaliserIdentifiant, normaliserMotDePasse } from './motDePasse'
 
 export type MomoOperator = 'mtn_momo' | 'orange_money'
 export type DocumentType = 'cni' | 'cv' | 'diplome' | 'justificatif_etudes' | 'casier_judiciaire' | 'autre'
@@ -113,9 +114,9 @@ export async function submitApplication(a: TeacherApplication, session: SubmitSe
     const res = await api<RegisterResponse>('/auth/register', {
       method: 'POST',
       body: JSON.stringify({
-        username: a.username.trim(),
-        email: a.email.trim(),
-        password: a.password,
+        username: normaliserIdentifiant(a.username),
+        email: normaliserIdentifiant(a.email),
+        password: normaliserMotDePasse(a.password),
         user_type: 'enseignant',
         first_name: a.first_name.trim(),
         last_name: a.last_name.trim(),

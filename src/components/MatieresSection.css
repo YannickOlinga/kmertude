@@ -1,0 +1,66 @@
+.mt { padding: 56px 20px 64px; background: #fff; }
+
+.mt-head { max-width: 640px; margin: 0 auto 24px; text-align: center; }
+.mt-head h2 { margin: 0 0 8px; font-family: 'Poppins', sans-serif; font-size: 32px; font-weight: 700; color: #333; }
+.mt-head p { margin: 0; color: #6b7280; font-size: 1rem; }
+
+/* Catégories : simples onglets texte */
+.mt-cats { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; max-width: 1080px; margin: 0 auto 24px; }
+.mt-cats button {
+  padding: 7px 14px; border: 0; border-radius: 999px; background: transparent;
+  color: #6b7280; font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: background .2s, color .2s;
+}
+.mt-cats button:hover { color: #1f2937; }
+.mt-cats button.on { background: #ecfdf3; color: var(--km-green-dark, #16a34a); }
+.mt-cats button:focus-visible { outline: 2px solid rgba(34, 197, 94, .5); outline-offset: 2px; }
+
+/* Cartes */
+.mt-grille {
+  list-style: none; margin: 0 auto; padding: 0; max-width: 1080px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+}
+.mt-carte {
+  display: flex; align-items: center; gap: 14px; height: 100%; box-sizing: border-box;
+  padding: 16px 18px; border: 1px solid #e8ebef; border-radius: 12px; background: #fff;
+  color: #1f2937; text-decoration: none; transition: border-color .2s;
+}
+.mt-carte:hover { border-color: var(--km-green, #22c55e); }
+.mt-carte:focus-visible { outline: 2px solid rgba(34, 197, 94, .5); outline-offset: 2px; }
+.mt-ico { flex: 0 0 auto; display: grid; color: var(--km-green-dark, #16a34a); }
+.mt-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mt-txt b { font-size: 1.02rem; font-weight: 600; line-height: 1.25; }
+.mt-txt small { color: #8a94a3; font-size: .85rem; }
+.mt-chevron { flex: 0 0 auto; color: #b3bac4; transition: transform .2s, color .2s; }
+.mt-carte:hover .mt-chevron { transform: translateX(3px); color: var(--km-green-dark, #16a34a); }
+
+.mt-autre {
+  display: block; width: fit-content; margin: 22px auto 0;
+  color: #6b7280; font-size: .92rem; font-weight: 600; text-decoration: none;
+}
+.mt-autre:hover { color: var(--km-green-dark, #16a34a); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-carte, .mt-chevron { transition: none; }
+  .mt-carte:hover .mt-chevron { transform: none; }
+}
+
+@media (max-width: 1024px) {
+  .mt-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  .mt { padding: 44px 0 52px; }
+  .mt-head { padding: 0 20px; }
+  .mt-head h2 { font-size: 26px; }
+  /* Catégories sur une ligne qui défile */
+  .mt-cats {
+    flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding: 0 20px 4px; margin-bottom: 16px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .mt-cats::-webkit-scrollbar { display: none; }
+  .mt-cats button { flex: 0 0 auto; min-height: 0; min-width: 0; }
+  .mt-grille { grid-template-columns: 1fr; gap: 8px; padding: 0 20px; }
+  .mt-carte { padding: 14px 16px; }
+  .mt-autre { padding: 0 20px; }
+}

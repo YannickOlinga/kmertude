@@ -36,8 +36,8 @@
 .lv-btn-dark:hover { background: #111; }
 .lv-btn-outline { border-color: #1a1a1a; background: transparent; color: #1a1a1a; }
 .lv-btn-outline:hover { background: #1a1a1a; color: #fff; }
-.lv-btn-pink { background: #e91e63; color: #fff; }
-.lv-btn-pink:hover { background: #c2185b; }
+.lv-btn-yellow { background: #f5b800; color: #1a1a1a; }
+.lv-btn-yellow:hover { background: #e0a800; }
 
 .lv-hand,
 .lv-hand-tag {
@@ -110,7 +110,7 @@
   left: 24px;
   bottom: -18px;
   padding: 4px 22px;
-  background: #fce4ec;
+  background: #fff4cc;
   font-size: 1.6rem;
   transform: rotate(-2deg);
 }
@@ -203,7 +203,7 @@
 .lv-class-cols h4 {
   margin: 0 0 12px;
   padding-bottom: 10px;
-  border-bottom: 3px solid #fce4ec;
+  border-bottom: 3px solid #fff4cc;
   font-size: 1rem;
 }
 .lv-class-cols ul { margin: 0; padding: 0; list-style: none; }
@@ -274,7 +274,7 @@
   justify-content: center;
   padding: clamp(28px, 5vw, 56px);
   border-radius: 0 20px 20px 0;
-  background: #fce4ec;
+  background: #fff4cc;
 }
 .lv-cta-text .lv-hand { font-size: 1.7rem; }
 .lv-cta-text h2 { margin: 4px 0 12px; font-size: clamp(1.5rem, 2.6vw, 2rem); }

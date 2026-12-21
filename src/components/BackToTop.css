@@ -22,7 +22,7 @@
 }
 .km-top.is-visible { opacity: 1; pointer-events: auto; transform: none; }
 .km-top:hover { background: var(--km-violet); transform: translateY(-3px); box-shadow: 0 10px 26px rgba(107, 70, 193, .35); }
-.km-top:focus-visible { outline: 3px solid var(--km-pink); outline-offset: 3px; }
+.km-top:focus-visible { outline: 3px solid var(--km-yellow); outline-offset: 3px; }
 
 @media (max-width: 560px) {
   .km-top { right: 14px; bottom: 14px; width: 46px; height: 46px; }

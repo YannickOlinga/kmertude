@@ -10,6 +10,7 @@ import './RequestFlow.css'
 import './TeacherSignupFlow.css'
 import { Illu } from './Illu'
 import { useReferentiels } from '../app/referentiels'
+import { normaliserMotDePasse } from '../lib/motDePasse'
 
 const STEPS = ['Identité', 'Compétences', 'Zone', 'Paiement', 'Documents', 'Compte'] as const
 
@@ -44,7 +45,7 @@ function validate(step: number, a: TeacherApplication): Errors {
   }
   if (step === 5) {
     if (!/^[a-zA-Z0-9._-]{3,50}$/.test(a.username.trim())) e.username = '3 à 50 caractères : lettres, chiffres, . _ -'
-    if (a.password.length < 8) e.password = '8 caractères minimum.'
+    if (normaliserMotDePasse(a.password).length < 8) e.password = '8 caractères minimum.'
     if (!a.consent) e.consent = 'Votre accord est nécessaire pour étudier votre dossier.'
     if (!a.cgu) e.cgu = 'Veuillez accepter les conditions pour continuer.'
   }

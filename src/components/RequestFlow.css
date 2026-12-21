@@ -151,11 +151,11 @@
   gap: 4px;
   margin-bottom: 20px;
   padding: 14px 16px;
-  border-left: 4px solid var(--km-pink);
+  border-left: 4px solid var(--km-yellow);
   border-radius: 8px;
-  background: var(--km-pink-light);
+  background: var(--km-yellow-light);
 }
-.rf-almost strong { font-size: 1.1rem; color: var(--km-pink-dark); }
+.rf-almost strong { font-size: 1.1rem; color: var(--km-yellow-ink); }
 .rf-almost span { font-size: .9rem; }
 
 .rf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
@@ -171,7 +171,7 @@
 }
 .rf-consent input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--km-violet); }
 
-.rf-error { margin: 6px 0 0; font-size: .8rem; font-weight: 600; color: var(--km-pink-dark); }
+.rf-error { margin: 6px 0 0; font-size: .8rem; font-weight: 600; color: var(--km-yellow-ink); }
 
 /* Boutons */
 .rf-actions {
@@ -199,8 +199,8 @@
 .rf-btn-primary:hover { background: var(--km-violet-dark); }
 .rf-btn-ghost { border-color: #1a1a1a; background: transparent; color: #1a1a1a; }
 .rf-btn-ghost:hover { background: #1a1a1a; color: #fff; }
-.rf-btn-pink { background: var(--km-pink); color: #fff; }
-.rf-btn-pink:hover { background: var(--km-pink-dark); }
+.rf-btn-yellow { background: var(--km-yellow); color: #1a1a1a; }
+.rf-btn-yellow:hover { background: var(--km-yellow-dark); }
 
 /* Confirmation */
 .rf-done { text-align: center; }
@@ -262,8 +262,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--km-pink);
-  color: #fff;
+  background: var(--km-yellow);
+  color: #1a1a1a;
   font-weight: 700;
 }
 .rf-next strong { font-size: .95rem; }

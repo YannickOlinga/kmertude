@@ -9,9 +9,10 @@
   --ks-ln: #e9e6ef;
   --ks-so: #f3effb;
   --ks-lav: #ddd3f3;
-  --ks-pk: var(--km-pink, #e91e63);
-  --ks-pkl: var(--km-pink-light, #fce4ec);
-  --ks-mark: #f8bbd0;
+  --ks-pk: var(--km-yellow, #f5b800);
+  --ks-pkl: var(--km-yellow-light, #fff4cc);
+  --ks-pk-on: #1a1a1a; /* texte posé sur --ks-pk */
+  --ks-mark: #ffe58a;
   --ks-title: 'Anton', 'Bebas Neue', 'Oswald', Impact, 'Arial Narrow', sans-serif;
   --ks-hand: 'Caveat', 'Comic Sans MS', cursive;
   --ks-sh: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(17, 17, 17, .06);
@@ -97,7 +98,7 @@
   flex: none;
   border-radius: 50%;
   background: var(--ks-pkl);
-  color: var(--km-pink-dark, #c2185b);
+  color: var(--km-yellow-ink, #8a6100);
   font-size: 13px;
   font-weight: 700;
 }
@@ -138,7 +139,7 @@
 .ks-side .ks-brand { margin: 0 10px 6px; }
 .ks-side a:not(.ks-brand) { color: rgba(255, 255, 255, .7); border-radius: 999px; }
 .ks-side a:not(.ks-brand):hover { background: rgba(255, 255, 255, .08); color: #fff; }
-.ks-side a.active { background: var(--ks-pk) !important; color: #fff !important; }
+.ks-side a.active { background: var(--ks-pk) !important; color: var(--ks-pk-on) !important; }
 .ks-side .ks-user > a { color: #fff; }
 .ks-side .ks-logout { color: rgba(255, 255, 255, .7); }
 .ks-side-tag {
@@ -231,7 +232,7 @@
 .ks .ks-btn.p:hover:not(:disabled) { background: var(--km-violet-dark, #5a3aa8); border-color: var(--km-violet-dark, #5a3aa8); }
 /* Bouton noir qui passe au rose, comme « Conseils » sur la homepage */
 .ks .ks-btn.dk { background: var(--ks-ink); border-color: var(--ks-ink); color: #fff; }
-.ks .ks-btn.dk:hover:not(:disabled) { background: var(--ks-pk); border-color: var(--ks-pk); }
+.ks .ks-btn.dk:hover:not(:disabled) { background: var(--ks-pk); border-color: var(--ks-pk); color: var(--ks-pk-on); }
 .ks-btn.ok { background: var(--km-green-dark, #16a34a); border-color: var(--km-green-dark, #16a34a); color: #fff; }
 .ks .ks-btn.ok:hover:not(:disabled) { background: #12813b; border-color: #12813b; }
 .ks-btn.er { border-color: var(--ks-er); color: var(--ks-er); }
@@ -356,8 +357,8 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 99px;
-  background: var(--ks-pk, #e91e63);
-  color: #fff;
+  background: var(--ks-pk, #f5b800);
+  color: var(--ks-pk-on, #1a1a1a);
   font-size: 11px;
   font-style: normal;
   font-weight: 700;

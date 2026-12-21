@@ -131,7 +131,7 @@
   color: #94a3b8;
   cursor: pointer;
 }
-.ssm-remove:hover { background: #fce4ec; color: #c2185b; }
+.ssm-remove:hover { background: #fff4cc; color: #8a6100; }
 
 @keyframes ssm-pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 

@@ -5,7 +5,7 @@ import { Field, Illu, Msg } from './ui'
 import { Icon } from './icons'
 import { ApiError } from '../lib/api'
 import { activer2FA, changerMotDePasse, demarrer2FA, desactiver2FA, statut2FA, type Statut2FA } from '../lib/backend'
-import { FORCE, force } from '../lib/motDePasse'
+import { FORCE, force, normaliserMotDePasse } from '../lib/motDePasse'
 import { refreshMe } from '../lib/session'
 import { errorMessage } from '../lib/useApi'
 import './profil-securite.css'
@@ -40,10 +40,10 @@ function MotDePasse() {
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (!f.actuel) return setMsg({ error: 'Saisissez votre mot de passe actuel.' })
-    if (f.nouveau.length < 8) return setMsg({ error: 'Le nouveau mot de passe doit contenir au moins 8 caractères.' })
+    if (normaliserMotDePasse(f.nouveau).length < 8) return setMsg({ error: 'Le nouveau mot de passe doit contenir au moins 8 caractères.' })
     if (f.nouveau.length > 64) return setMsg({ error: '64 caractères maximum.' })
-    if (f.nouveau === f.actuel) return setMsg({ error: 'Le nouveau mot de passe doit être différent de l’actuel.' })
-    if (f.nouveau !== f.confirmation) return setMsg({ error: 'Les deux nouveaux mots de passe ne correspondent pas.' })
+    if (normaliserMotDePasse(f.nouveau) === normaliserMotDePasse(f.actuel)) return setMsg({ error: 'Le nouveau mot de passe doit être différent de l’actuel.' })
+    if (normaliserMotDePasse(f.nouveau) !== normaliserMotDePasse(f.confirmation)) return setMsg({ error: 'Les deux nouveaux mots de passe ne correspondent pas.' })
     setBusy(true)
     setMsg({})
     try {
@@ -69,7 +69,7 @@ function MotDePasse() {
         </div>
         <ChampSecret label="Confirmer le nouveau mot de passe" value={f.confirmation} onChange={set('confirmation')} auto="new-password" />
       </div>
-      <p className="ks-mu ks-sm">8 caractères minimum. Mélangez majuscules, chiffres et symboles.</p>
+      <p className="ks-mu ks-sm">8 caractères minimum, sans espace. Les majuscules ne comptent pas : mélangez lettres, chiffres et symboles.</p>
       <Msg {...msg} />
       <button type="submit" className="ks-btn p" disabled={busy || !f.actuel || !f.nouveau}>{busy ? 'Modification…' : 'Modifier le mot de passe'}</button>
     </form>

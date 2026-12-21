@@ -6,9 +6,10 @@
 :root {
   --km-green: #22c55e;
   --km-green-dark: #16a34a;
-  --km-pink: #e91e63;
-  --km-pink-dark: #c2185b;
-  --km-pink-light: #fce4ec;
+  --km-yellow: #f5b800;
+  --km-yellow-dark: #e0a800;
+  --km-yellow-light: #fff4cc;
+  --km-yellow-ink: #8a6100; /* texte doré lisible sur fond blanc (contraste ≥ 4,5:1) */
   --km-violet: #6b46c1;
   --km-violet-dark: #5a3aa8;
   --km-violet-light: #f3effb;

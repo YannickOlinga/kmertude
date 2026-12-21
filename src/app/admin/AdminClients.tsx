@@ -14,6 +14,7 @@ import '../space.css'
 import './admin.css'
 import './client-fiche.css'
 import '../history.css'
+import { normaliserMotDePasse } from '../../lib/motDePasse'
 
 type Filtre = 'tous' | 'actifs' | 'demandes' | 'sans_eleve' | 'impayes' | 'inactifs'
 // [clé, libellé, couleur de la pastille]
@@ -35,7 +36,7 @@ function motDePasse() {
   const a = 'abcdefghjkmnpqrstuvwxyz'
   const n = '23456789'
   const pick = (s: string) => s[Math.floor(Math.random() * s.length)]
-  return `Km-${Array.from({ length: 4 }, () => pick(a)).join('')}${Array.from({ length: 4 }, () => pick(n)).join('')}`
+  return `km-${Array.from({ length: 4 }, () => pick(a)).join('')}${Array.from({ length: 4 }, () => pick(n)).join('')}`
 }
 
 // Création d'un compte famille par l'admin (ex. client qui a appelé) — l'admin reste connecté
@@ -86,14 +87,14 @@ function NouveauClient({ onClose, onCreated }: { onClose: () => void; onCreated:
         <Field required label="Email"><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} /></Field>
         <Field required label="Mot de passe provisoire">
           <span className="cf2-pass">
-            <input value={f.password} onChange={(e) => set('password', e.target.value)} />
+            <input value={f.password} onChange={(e) => set('password', normaliserMotDePasse(e.target.value))} autoCapitalize="none" />
             <button type="button" className="cf2-ibtn" title="Générer" aria-label="Générer un mot de passe" onClick={() => set('password', motDePasse())}><Icon name="refresh" size={15} /></button>
           </span>
         </Field>
         <Msg error={err} />
         <div className="ks-row">
           <button type="button" className="ks-btn" onClick={onClose}>Annuler</button>
-          <button type="submit" className="ks-btn p" disabled={busy || f.password.length < 8}>{busy ? 'Création…' : 'Créer le compte'}</button>
+          <button type="submit" className="ks-btn p" disabled={busy || normaliserMotDePasse(f.password).length < 8}>{busy ? 'Création…' : 'Créer le compte'}</button>
         </div>
       </form>
     </Modal>

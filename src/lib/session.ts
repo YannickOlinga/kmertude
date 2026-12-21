@@ -2,6 +2,7 @@
 // POST /auth/login, POST /auth/refresh, GET /auth/me, POST /auth/logout
 import { useSyncExternalStore } from 'react'
 import { api, ApiError, registerAuthHooks } from './api'
+import { normaliserIdentifiant, normaliserMotDePasse } from './motDePasse'
 
 export type UserType = 'famille' | 'enseignant' | 'administrateur'
 
@@ -108,21 +109,14 @@ export async function loginDeuxFacteurs(challenge: string, code: string) {
 export const renvoyerCodeConnexion = (challenge: string) =>
   api('/auth/login/2fa/resend', { method: 'POST', body: JSON.stringify({ challenge_token: challenge }) })
 
-// Identifiant saisi : seulement les espaces de début et de fin retirés (la casse est conservée)
-export const normaliserIdentifiant = (v: string) => v.trim()
+export { normaliserIdentifiant }
 
-// Connexion : on essaie TOUJOURS d'abord exactement ce qui a été saisi (identifiant sans espaces autour,
-// mot de passe intact). Seulement si le serveur refuse (401), on tente des variantes corrigées des erreurs
-// de saisie courantes : espaces au milieu de l'identifiant, majuscules, espaces collés au mot de passe.
+// Connexion : identifiant et mot de passe envoyés sans espaces et en minuscules (comme à l'inscription).
+// Repli unique sur la saisie brute, pour les comptes créés avant cette règle.
 export async function login(usernameOrEmail: string, password: string) {
-  const brut = usernameOrEmail.trim()
-  const compact = brut.replace(/\s+/g, '')
   const candidats: [string, string][] = [
-    [brut, password],
-    [compact, password],
-    [compact.toLowerCase(), password],
-    [brut, password.trim()],
-    [compact.toLowerCase(), password.trim()],
+    [normaliserIdentifiant(usernameOrEmail), normaliserMotDePasse(password)],
+    [usernameOrEmail.trim(), password],
   ]
   const vus = new Set<string>()
   const essais = candidats.filter(([u, pw]) => {
@@ -130,7 +124,7 @@ export async function login(usernameOrEmail: string, password: string) {
     if (!u || pw.length < 4 || vus.has(k)) return false
     vus.add(k)
     return true
-  }).slice(0, 3)
+  })
   if (essais.length === 0) throw new ApiError(401, 'Identifiant ou mot de passe incorrect.')
   for (const [u, pw] of essais) {
     try {
@@ -138,13 +132,17 @@ export async function login(usernameOrEmail: string, password: string) {
       if ('two_factor_required' in res && res.two_factor_required) throw new DeuxFacteursRequis(res.challenge_token, res.email_masque)
       return await openSession(res as AuthResponse)
     } catch (e) {
-      // 401 : mauvais couple → variante suivante ; 422 : format refusé (mot de passe trop court…) → même message
+      // 401 : mauvais couple → essai suivant ; 422 : format refusé (mot de passe trop court…) → même message
       if (e instanceof ApiError && (e.status === 401 || e.status === 422)) continue
       throw e
     }
   }
   throw new ApiError(401, 'Identifiant ou mot de passe incorrect.')
 }
+
+// Inscription : même normalisation que la connexion
+const normaliserCompte = <T extends { username: string; email: string; password: string }>(d: T): T =>
+  ({ ...d, username: normaliserIdentifiant(d.username), email: normaliserIdentifiant(d.email), password: normaliserMotDePasse(d.password) })
 
 export type FamilleRegistration = {
   username: string
@@ -159,7 +157,7 @@ export type FamilleRegistration = {
 export async function registerFamille(data: FamilleRegistration) {
   const res = await api<AuthResponse>('/auth/register', {
     method: 'POST',
-    body: JSON.stringify({ ...data, user_type: 'famille' }),
+    body: JSON.stringify({ ...normaliserCompte(data), user_type: 'famille' }),
   })
   return openSession(res)
 }
@@ -173,7 +171,7 @@ export type EnseignantRegistration = Omit<FamilleRegistration, 'nombre_enfants'>
 export async function registerEnseignant(data: EnseignantRegistration) {
   const res = await api<AuthResponse>('/auth/register', {
     method: 'POST',
-    body: JSON.stringify({ ...data, user_type: 'enseignant' }),
+    body: JSON.stringify({ ...normaliserCompte(data), user_type: 'enseignant' }),
   })
   return openSession(res)
 }

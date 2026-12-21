@@ -23,8 +23,8 @@
   padding: 0 5px;
   border: 2px solid var(--ks-card);
   border-radius: 99px;
-  background: var(--ks-pk, #e91e63);
-  color: #fff;
+  background: var(--ks-pk, #f5b800);
+  color: var(--ks-pk-on, #1a1a1a);
   font-size: 10px;
   font-weight: 700;
   line-height: 14px;
@@ -87,7 +87,7 @@
 .nb-item.unread .nb-txt b { font-weight: 700; }
 .nb-msg { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 13px; color: var(--ks-mu); }
 .nb-txt time { font-size: 11px; color: var(--ks-mu); }
-.nb-dot { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--ks-pk, #e91e63); }
+.nb-dot { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--ks-pk, #f5b800); }
 
 /* Toasts en bas à droite */
 .nb-toasts { position: fixed; right: 16px; bottom: 16px; z-index: 90; display: grid; gap: 8px; width: min(360px, calc(100vw - 32px)); }

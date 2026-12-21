@@ -271,7 +271,7 @@ function Confirmation({ request }: { request: StoredRequest }) {
 
       <div className="rf-actions rf-actions-center">
         <Link to="/" className="rf-btn rf-btn-ghost">Retour à l’accueil</Link>
-        <a href={`tel:${PHONE.replace(/\s/g, '')}`} className="rf-btn rf-btn-pink">Appeler un conseiller</a>
+        <a href={`tel:${PHONE.replace(/\s/g, '')}`} className="rf-btn rf-btn-yellow">Appeler un conseiller</a>
       </div>
     </div>
   )

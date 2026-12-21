@@ -50,7 +50,7 @@
   line-height: 1.35;
   color: #1a1a1a;
 }
-.hero-headline h1 span { color: var(--km-pink); }
+.hero-headline h1 span { padding: 2px 4px; color: #1a1a1a; background: #ffe58a; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 .hero-arrow {
   position: absolute;
@@ -58,7 +58,7 @@
   right: 26px;
   width: 36px;
   height: 72px;
-  color: var(--km-pink);
+  color: var(--km-yellow-dark);
   transform: translateY(-50%);
 }
 
@@ -194,7 +194,7 @@
 .hero-headline { animation: hero-in .9s cubic-bezier(.22, .9, .3, 1) both; }
 .hero-search { animation: hero-in .9s cubic-bezier(.22, .9, .3, 1) .2s both; }
 .hero-headline h1 span {
-  background: linear-gradient(transparent 62%, var(--km-pink-light) 62%) no-repeat 0 0 / 0% 100%;
+  background: linear-gradient(#ffe58a, #ffe58a) no-repeat 0 0 / 0% 100%;
   animation: hero-underline 1s ease .8s forwards;
 }
 .hero-arrow { animation: hero-bounce 2.2s ease-in-out 1.2s infinite; }

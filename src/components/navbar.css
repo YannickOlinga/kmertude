@@ -63,16 +63,16 @@
 }
 
 .navbar-phone {
-    background: #e91e63;
-    color: white !important;
+    background: #f5b800;
+    color: #1a1a1a !important;
     padding: 6px 12px;
     border-radius: 20px;
     font-weight: 500;
 }
 
 .navbar-phone:hover {
-    background: #c2185b;
-    color: white !important;
+    background: #e0a800;
+    color: #1a1a1a !important;
 }
 
 /* Main navigation */
@@ -689,16 +689,16 @@
 }
 
 .navbar-phone {
-    background: #e91e63;
-    color: white !important;
+    background: #f5b800;
+    color: #1a1a1a !important;
     padding: 6px 12px;
     border-radius: 20px;
     font-weight: 500;
 }
 
 .navbar-phone:hover {
-    background: #c2185b;
-    color: white !important;
+    background: #e0a800;
+    color: #1a1a1a !important;
 }
 
 /* Main navigation */
@@ -1012,9 +1012,9 @@
 }
 .navbar-tools .navbar-item:hover { color: #111; background: #fff; border-color: rgba(17, 17, 17, .22); }
 .navbar-tools .navbar-item .icon { color: #111; }
-.navbar-tools .navbar-phone { color: #fff !important; background: #e91e63; border-color: #e91e63; font-weight: 600; letter-spacing: .01em; }
+.navbar-tools .navbar-phone { color: #1a1a1a !important; background: #f5b800; border-color: #f5b800; font-weight: 600; letter-spacing: .01em; }
 .navbar-tools .navbar-phone .icon { color: #fff; }
-.navbar-tools .navbar-phone:hover { background: #c2185b; border-color: #c2185b; }
+.navbar-tools .navbar-phone:hover { background: #e0a800; border-color: #e0a800; }
 .navbar-tools .navbar-account a { color: #111 !important; }
 
 /* Utilisateur connecté : photo ou avatar + nom à la place de « Mon compte » */
@@ -1092,5 +1092,5 @@
 }
 /* Panneau mobile : langue et téléphone en tête */
 .mobile-panel-extra { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 20px; border-bottom: 1px solid rgba(0, 0, 0, .08); }
-.mobile-phone { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: #e91e63; color: #fff !important; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-.mobile-phone:hover { background: #c2185b; }
+.mobile-phone { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: #f5b800; color: #1a1a1a !important; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.mobile-phone:hover { background: #e0a800; }

@@ -76,7 +76,7 @@
   font-size: .7rem;
 }
 
-.dm-phone { display: flex; flex-direction: column; gap: 4px; background: var(--km-pink) !important; color: #fff; }
+.dm-phone { display: flex; flex-direction: column; gap: 4px; background: var(--km-yellow) !important; color: #1a1a1a; }
 .dm-phone span { font-size: .85rem; }
 .dm-phone a { color: #fff; font-size: 1.25rem; font-weight: 700; text-decoration: none; }
 .dm-phone small { font-size: .75rem; opacity: .9; }

@@ -37,6 +37,7 @@
   --ks-erb: var(--v-redb);
   --ks-pk: var(--v-ink);
   --ks-pkl: var(--v-bg);
+  --ks-pk-on: var(--v-bg);
   --ks-lav: var(--v-bg);
   font: 14px/1.5 'Geist', 'Inter', system-ui, -apple-system, sans-serif;
   font-feature-settings: 'ss01', 'cv11';
@@ -179,7 +180,7 @@
 .ks.ks-v .ks-btn.p, .ks.ks-v .ks-btn.ch-hero-cta { background: var(--km-violet, #6b46c1); border-color: var(--km-violet, #6b46c1); color: #fff; }
 .ks.ks-v .ks-btn.p:hover:not(:disabled), .ks.ks-v .ks-btn.ch-hero-cta:hover:not(:disabled) { background: var(--km-violet-dark, #5a3aa8); border-color: var(--km-violet-dark, #5a3aa8); }
 .ks.ks-v .ks-btn.dk { background: var(--v-ink); border-color: var(--v-ink); color: #fff; }
-.ks.ks-v .ks-btn.dk:hover:not(:disabled) { background: var(--km-pink, #e91e63); border-color: var(--km-pink, #e91e63); }
+.ks.ks-v .ks-btn.dk:hover:not(:disabled) { background: var(--km-yellow, #f5b800); border-color: var(--km-yellow, #f5b800); color: #1a1a1a; }
 .ks.ks-v .ks-btn.ok { background: var(--km-green-dark, #16a34a); border-color: var(--km-green-dark, #16a34a); color: #fff; }
 .ks.ks-v .ks-btn.ok:hover:not(:disabled) { background: #12813b; border-color: #12813b; }
 .ks.ks-v .ks-btn.er { color: var(--v-redt); }
@@ -420,7 +421,7 @@
 .ks.ks-v .tr-count { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: var(--v-mu); }
 .ks.ks-v .tr-dots i.on { background: var(--v-ink); }
 .ks.ks-v .tr-dots i.done { background: var(--v-ln2); }
-.ks.ks-v .tr-ov .ks-btn.dk:hover, .ks.ks-v .tr-root .ks-btn.dk:hover { background: var(--km-pink, #e91e63); border-color: var(--km-pink, #e91e63); }
+.ks.ks-v .tr-ov .ks-btn.dk:hover, .ks.ks-v .tr-root .ks-btn.dk:hover { background: var(--km-yellow, #f5b800); border-color: var(--km-yellow, #f5b800); color: #1a1a1a; }
 
 @keyframes v-pulse { 50% { box-shadow: 0 0 0 7px var(--v-amberb); } }
 @media (prefers-reduced-motion: reduce) { .ks.ks-v .eh-status-ico { animation: none; } }

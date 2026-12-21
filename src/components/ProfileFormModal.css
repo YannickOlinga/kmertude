@@ -96,7 +96,7 @@
   line-height: 1.25;
 }
 .pfm-lead { margin: 0 0 22px; font-size: 15px; font-weight: 600; line-height: 1.5; }
-.pfm-lead mark { background: #f8bbd0; color: inherit; padding: 1px 2px; }
+.pfm-lead mark { background: #ffe58a; color: inherit; padding: 1px 2px; }
 
 
 @keyframes pfm-fade { from { opacity: 0; } to { opacity: 1; } }

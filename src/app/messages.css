@@ -50,8 +50,8 @@
   height: 20px;
   padding: 0 6px;
   border-radius: 99px;
-  background: var(--ks-pk, #e91e63);
-  color: #fff;
+  background: var(--ks-pk, #f5b800);
+  color: var(--ks-pk-on, #1a1a1a);
   font-size: 11px;
   font-weight: 700;
   line-height: 20px;
@@ -73,7 +73,7 @@
 
 /* Photo / avatar illustré à la place de l'initiale */
 .ms-av-img { flex: none; }
-.ms-av-team { background: var(--ks-pk, #e91e63); }
+.ms-av-team { background: var(--ks-pk, #f5b800); }
 .ms-duo { position: relative; flex: none; display: inline-block; }
 .ms-duo > .ms-av-img:first-child { width: 100% !important; height: 100% !important; }
 .ms-duo .ms-duo-sub { position: absolute; right: -4px; bottom: -4px; box-shadow: 0 0 0 2px var(--ks-card); }

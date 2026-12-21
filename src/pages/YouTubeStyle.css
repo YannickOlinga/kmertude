@@ -72,7 +72,7 @@ body {
 }
 
 .logo-icon {
-  background-color: #e91e63;
+  background-color: #f5b800;
   padding: 6px;
   border-radius: 2px;
   display: flex;
@@ -178,8 +178,8 @@ body {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background-color: #e91e63;
-  color: #ffffff;
+  background-color: #f5b800;
+  color: #1a1a1a;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -2,6 +2,7 @@
 // Les listes sont filtrées côté serveur selon l'utilisateur connecté (famille / enseignant).
 import { api, apiBlob, ApiError } from './api'
 import type { User } from './session'
+import { normaliserIdentifiant, normaliserMotDePasse } from './motDePasse'
 
 const get = <T>(path: string, query?: Record<string, string | number | boolean | undefined>) =>
   api<T>(path, { auth: true, query })
@@ -58,12 +59,12 @@ export type UserUpdate = Partial<Pick<User, 'username' | 'email' | 'phone' | 'fi
 export const updateUser = (id: number, data: UserUpdate) => send<User>('PUT', `/users/${id}`, data)
 // Sécurité du compte : mot de passe et double authentification par e-mail
 export const changerMotDePasse = (current_password: string, new_password: string) =>
-  send<{ message: string }>('POST', '/auth/change-password', { current_password, new_password })
+  send<{ message: string }>('POST', '/auth/change-password', { current_password: normaliserMotDePasse(current_password), new_password: normaliserMotDePasse(new_password) })
 export type Statut2FA = { enabled: boolean; email_masque: string; disponible: boolean }
 export const statut2FA = () => get<Statut2FA>('/auth/2fa')
-export const demarrer2FA = (password: string) => send<{ email_masque: string }>('POST', '/auth/2fa/email/start', { password })
+export const demarrer2FA = (password: string) => send<{ email_masque: string }>('POST', '/auth/2fa/email/start', { password: normaliserMotDePasse(password) })
 export const activer2FA = (code: string) => send<Statut2FA>('POST', '/auth/2fa/email/enable', { code })
-export const desactiver2FA = (password: string) => send<Statut2FA>('POST', '/auth/2fa/email/disable', { password })
+export const desactiver2FA = (password: string) => send<Statut2FA>('POST', '/auth/2fa/email/disable', { password: normaliserMotDePasse(password) })
 // Notifications par e-mail et SMS : choix par catégorie
 export type CanalNotif = 'email' | 'sms'
 export type CategorieNotif = { cle: string; libelle: string; description: string; email: boolean; sms: boolean }
@@ -678,7 +679,7 @@ export const listPaymentsAdmin = (familleId: number) => getAll<PaymentAdmin>('/p
 
 // Création d'un compte famille par l'admin : n'ouvre PAS de session (l'admin reste connecté)
 export const createCompteFamille = (data: { username: string; email: string; password: string; first_name: string; last_name: string; phone: string }) =>
-  api<{ user: User }>('/auth/register', { method: 'POST', body: JSON.stringify({ ...data, user_type: 'famille', nombre_enfants: 0 }) })
+  api<{ user: User }>('/auth/register', { method: 'POST', body: JSON.stringify({ ...data, username: normaliserIdentifiant(data.username), email: normaliserIdentifiant(data.email), password: normaliserMotDePasse(data.password), user_type: 'famille', nombre_enfants: 0 }) })
 
 /* ---------- Matching (suivi des propositions) ---------- */
 // GET /propositions-missions (admin) — branche feat/propositions-liste-admin.

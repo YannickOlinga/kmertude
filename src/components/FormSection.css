@@ -95,14 +95,14 @@
 }
 
 .button.secondary {
-  background: #e91e63;
-  color: white;
+  background: #f5b800;
+  color: #1a1a1a;
 }
 
 .button.secondary:hover {
-  background: #c2185b;
+  background: #e0a800;
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(233, 30, 99, 0.3);
+  box-shadow: 0 8px 20px rgba(245, 184, 0, 0.3);
 }
 
 /* Responsive Design */
