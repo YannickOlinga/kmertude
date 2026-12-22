@@ -195,6 +195,13 @@ function CoursAVenir({ missions }: { missions: Mission[] }) {
 }
 
 // 2A — Onboarding & bénéficiaires
+const ETAPES: { icone: Parameters<typeof Icon>[0]['name']; titre: string; texte: string }[] = [
+  { icone: 'user', titre: 'Vous créez la fiche de l’élève', texte: 'Classe, établissement et matières à travailler.' },
+  { icone: 'pen', titre: 'Vous décrivez votre besoin', texte: 'Objectifs, disponibilités et lieu des cours.' },
+  { icone: 'phone', titre: 'Un conseiller vous rappelle', texte: 'Il affine la demande et vous propose un tarif.' },
+  { icone: 'cap', titre: 'Nous vous présentons l’enseignant', texte: 'Un profil vérifié, choisi pour votre enfant.' },
+]
+
 export default function ClientHome() {
   const session = useSession()
   const benefs = useApi(listBeneficiaires)
@@ -284,12 +291,19 @@ export default function ClientHome() {
                 <span className="ch-choice-go">Commencer →</span>
               </button>
             </div>
-            <ol className="ch-steps">
-              <li><b>1</b><span>Vous créez la fiche de l’élève</span></li>
-              <li><b>2</b><span>Vous décrivez votre besoin</span></li>
-              <li><b>3</b><span>Un conseiller vous rappelle et fixe le tarif</span></li>
-              <li><b>4</b><span>Nous vous présentons l’enseignant</span></li>
-            </ol>
+            <section className="ch-how" aria-labelledby="ch-how-t">
+              <h2 id="ch-how-t">Comment ça se passe ?</h2>
+              <ol className="ch-steps">
+                {ETAPES.map((e, i) => (
+                  <li key={e.titre}>
+                    <span className="ch-step-ico"><Icon name={e.icone} size={20} /></span>
+                    <span className="ch-step-n">Étape {i + 1}</span>
+                    <b>{e.titre}</b>
+                    <span className="ch-step-d">{e.texte}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
           </>
         ) : (
           <>

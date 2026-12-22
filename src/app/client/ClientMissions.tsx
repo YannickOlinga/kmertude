@@ -5,6 +5,7 @@ import MissionChat from '../MissionChat'
 import SeanceSheet from '../SeanceSheet'
 import MissionRapports from '../MissionRapports'
 import MesDemandes from './MesDemandes'
+import NoterEnseignant from './NoterEnseignant'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
@@ -12,7 +13,7 @@ import { initialesDe } from '../../lib/avatarEleve'
 import { Bd, CarteAjout, Field, Illu, Loadable, Modal, Msg, type Status } from '../ui'
 import {
   MISSION_STATUS, SEANCE_STATUT, confirmerSeance, contesterSeance, dateFr, fcfa, getPresentationEnseignant, heuresRestantes,
-  listComptesRendus, listCourses, listMissions, type Course,
+  listAvis, listComptesRendus, listCourses, listMissions, type Avis, type Course,
 } from '../../lib/backend'
 import { buildSheet, sheetPdf, telecharger } from '../../lib/seanceSheet'
 import { errorMessage, useApi } from '../../lib/useApi'
@@ -40,7 +41,9 @@ export default function ClientMissions() {
     const [missions, courses] = await Promise.all([listMissions(), listCourses()])
     const ids = [...new Set(missions.map((m) => m.enseignant_id))]
     const profs = new Map(await Promise.all(ids.map(async (id) => [id, await getPresentationEnseignant(id).catch(() => null)] as const)))
-    return { missions, courses, profs }
+    // Avis déjà donnés par la famille (un par mission)
+    const avis = missions.length ? await listAvis({ famille_id: missions[0]!.famille_id }).catch(() => [] as Avis[]) : []
+    return { missions, courses, profs, avis }
   })
   const [chat, setChat] = useState<{ id: number; title: string } | null>(null)
   const [contest, setContest] = useState<Course | null>(null)
@@ -190,9 +193,13 @@ export default function ClientMissions() {
                   </div>
                 </div>
 
-                <button type="button" className="ks-btn cm-chat" onClick={() => setChat({ id: m.id, title: eleve || m.matiere })}>
-                  <Icon name="chat" size={16} /> Écrire à {prof?.prenom ?? 'l’enseignant'}
-                </button>
+                <div className="cm-acts">
+                  <button type="button" className="ks-btn cm-chat" onClick={() => setChat({ id: m.id, title: eleve || m.matiere })}>
+                    <Icon name="chat" size={16} /> Écrire à {prof?.prenom ?? 'l’enseignant'}
+                  </button>
+                  <NoterEnseignant mission={m} prenom={prof?.prenom ?? 'l’enseignant'} onSaved={() => void data.reload()}
+                    avis={data.data?.avis.find((a) => a.mission_id === m.id) ?? null} />
+                </div>
 
                 <details className="cm-details">
                   <summary>Détails de la mission</summary>

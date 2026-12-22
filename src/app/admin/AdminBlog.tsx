@@ -115,11 +115,29 @@ function Editeur({ ed, categories, onClose, onSaved }: { ed: Edition; categories
   )
 }
 
+type Periode = '' | '7' | '30' | '90' | 'ancien'
+type Tri = 'recent' | 'ancien' | 'modifie' | 'az' | 'za' | 'court' | 'long'
+type Image = '' | 'avec' | 'sans'
+type Duree = '' | 'court' | 'moyen' | 'long'
+const PERIODES: [Periode, string][] = [['', 'Toutes les dates'], ['7', '7 derniers jours'], ['30', '30 derniers jours'], ['90', '3 derniers mois'], ['ancien', 'Plus de 3 mois']]
+const TRIS: [Tri, string][] = [['recent', 'Plus récents'], ['ancien', 'Plus anciens'], ['modifie', 'Modifiés récemment'], ['az', 'Titre A → Z'], ['za', 'Titre Z → A'], ['court', 'Lecture la plus courte'], ['long', 'Lecture la plus longue']]
+const DUREES: [Duree, string][] = [['', 'Toutes les durées'], ['court', 'Moins de 3 min'], ['moyen', '3 à 6 min'], ['long', 'Plus de 6 min']]
+const dateRef = (a: ArticleResume) => a.date_publication ?? a.updated_at
+const JOUR = 86_400_000
+
 function Console() {
   const data = useApi(() => adminListerArticles())
   const [ed, setEd] = useState<Edition | null>(null)
   const [q, setQ] = useState('')
   const [onglet, setOnglet] = useState<'tous' | 'publies' | 'brouillons'>('tous')
+  const [categorie, setCategorie] = useState('')
+  const [tag, setTag] = useState('')
+  const [periode, setPeriode] = useState<Periode>('')
+  const [image, setImage] = useState<Image>('')
+  const [duree, setDuree] = useState<Duree>('')
+  const [tri, setTri] = useState<Tri>('recent')
+  const filtres = Boolean(q.trim() || categorie || tag || periode || image || duree || tri !== 'recent' || onglet !== 'tous')
+  const effacer = () => { setQ(''); setCategorie(''); setTag(''); setPeriode(''); setImage(''); setDuree(''); setTri('recent'); setOnglet('tous') }
   const [info, setInfo] = useState('')
   const [chargement, setChargement] = useState<number | null>(null)
 
@@ -153,8 +171,34 @@ function Console() {
   }
   const tous = data.data?.articles ?? []
   const nq = q.trim().toLowerCase()
+  const maintenant = Date.now()
+  const agePeriode = (a: ArticleResume) => (maintenant - new Date(dateRef(a)).getTime()) / JOUR
   const list = tous.filter((a) => (onglet === 'tous' || (onglet === 'publies') === a.publie)
-    && (!nq || [a.titre, a.extrait, a.categorie ?? '', a.tags.join(' ')].join(' ').toLowerCase().includes(nq)))
+    && (!nq || [a.titre, a.extrait, a.categorie ?? '', a.auteur ?? '', a.tags.join(' ')].join(' ').toLowerCase().includes(nq))
+    && (!categorie || (categorie === '—' ? !a.categorie : a.categorie === categorie))
+    && (!tag || a.tags.some((t) => t.toLowerCase() === tag))
+    && (!periode || (periode === 'ancien' ? agePeriode(a) > 90 : agePeriode(a) <= Number(periode)))
+    && (!image || (image === 'avec') === Boolean(a.image_url))
+    && (!duree || (duree === 'court' ? a.temps_lecture < 3 : duree === 'moyen' ? a.temps_lecture >= 3 && a.temps_lecture <= 6 : a.temps_lecture > 6)))
+  list.sort((a, b) => {
+    switch (tri) {
+      case 'ancien': return dateRef(a).localeCompare(dateRef(b))
+      case 'modifie': return b.updated_at.localeCompare(a.updated_at)
+      case 'az': return a.titre.localeCompare(b.titre, 'fr')
+      case 'za': return b.titre.localeCompare(a.titre, 'fr')
+      case 'court': return a.temps_lecture - b.temps_lecture || a.titre.localeCompare(b.titre, 'fr')
+      case 'long': return b.temps_lecture - a.temps_lecture || a.titre.localeCompare(b.titre, 'fr')
+      default: return dateRef(b).localeCompare(dateRef(a))
+    }
+  })
+  // Listes des menus, avec le nombre d'articles
+  const compte = <K,>(cle: (a: ArticleResume) => K[]) => {
+    const m = new Map<K, number>()
+    for (const a of tous) for (const k of cle(a)) m.set(k, (m.get(k) ?? 0) + 1)
+    return m
+  }
+  const cats = [...compte((a) => [a.categorie || '—'])].sort((x, y) => (x[0] === '—' ? 1 : y[0] === '—' ? -1 : x[0].localeCompare(y[0], 'fr')))
+  const motsCles = [...compte((a) => [...new Set(a.tags.map((t) => t.toLowerCase()))])].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'fr'))
   return (
     <>
       <div className="ab-top">
@@ -172,10 +216,38 @@ function Console() {
             ))}
           </div>
           <div className="sh-tools">
-            <label className="sh-search"><Icon name="search" size={16} /><input type="search" placeholder="Titre, catégorie, mot-clé…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher un article" /></label>
+            <label className="sh-search"><Icon name="search" size={16} /><input type="search" placeholder="Titre, auteur, mot-clé…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher un article" /></label>
+            <select className="ks-input sh-select" value={tri} onChange={(e) => setTri(e.target.value as Tri)} aria-label="Trier">
+              {TRIS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </select>
           </div>
         </div>
-        {tous.length > 0 && list.length === 0 && <p className="ks-mu ks-sm">Aucun article ne correspond à la recherche.</p>}
+        <div className="sh-tools ab-filtres">
+          <select className="ks-input sh-select" value={categorie} onChange={(e) => setCategorie(e.target.value)} aria-label="Catégorie">
+            <option value="">Toutes les catégories</option>
+            {cats.map(([c, n]) => <option key={c} value={c}>{c === '—' ? 'Sans catégorie' : c} ({n})</option>)}
+          </select>
+          <select className="ks-input sh-select" value={tag} onChange={(e) => setTag(e.target.value)} aria-label="Mot-clé" disabled={!motsCles.length}>
+            <option value="">Tous les mots-clés</option>
+            {motsCles.map(([t, n]) => <option key={t} value={t}>{t} ({n})</option>)}
+          </select>
+          <select className="ks-input sh-select" value={periode} onChange={(e) => setPeriode(e.target.value as Periode)} aria-label="Date de publication">
+            {PERIODES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+          <select className="ks-input sh-select" value={duree} onChange={(e) => setDuree(e.target.value as Duree)} aria-label="Durée de lecture">
+            {DUREES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+          <select className="ks-input sh-select" value={image} onChange={(e) => setImage(e.target.value as Image)} aria-label="Image">
+            <option value="">Avec ou sans image</option>
+            <option value="avec">Avec image</option>
+            <option value="sans">Sans image</option>
+          </select>
+          {filtres && <button type="button" className="sh-reset" onClick={effacer}>Effacer les filtres</button>}
+        </div>
+        {tous.length > 0 && (
+          <p className="ks-mu ks-sm ab-compte">{list.length === tous.length ? `${tous.length} article${tous.length > 1 ? 's' : ''}` : `${list.length} sur ${tous.length} article${tous.length > 1 ? 's' : ''}`}</p>
+        )}
+        {tous.length > 0 && list.length === 0 && <p className="ks-mu ks-sm">Aucun article ne correspond à ces filtres.</p>}
         <ul className="ks-cards ab-list">
           <li><CarteAjout titre="Nouvel article" texte="Rédigez, prévisualisez puis publiez sur /blog" onClick={() => { setInfo(''); setEd({ id: null, f: VIDE, tags: '' }) }} /></li>
           {list.map((a) => (

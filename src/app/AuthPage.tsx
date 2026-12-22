@@ -4,7 +4,9 @@ import { Illu, Req, SelectOther } from './ui'
 import { Icon, type IconName } from './icons'
 import { useReferentiels } from './referentiels'
 import { DeuxFacteursRequis, HOME_BY_ROLE, login, loginDeuxFacteurs, normaliserIdentifiant, renvoyerCodeConnexion, registerEnseignant, registerFamille, useSession, type User } from '../lib/session'
-import { NIVEAUX_ETUDES, isCanonicalPhone, normalizePhone, parseFcfa } from '../lib/teacherApplications'
+import { NIVEAUX_ETUDES, parseFcfa } from '../lib/teacherApplications'
+import { composerTelephone, exempleTelephone, messageTelephone, PAYS_DEFAUT, telephoneValide } from '../lib/telephone'
+import IndicatifPays from '../components/IndicatifPays'
 import { isValidEmail } from '../lib/teacherRequests'
 import { errorMessage } from '../lib/useApi'
 import { FORCE, force, normaliserMotDePasse } from '../lib/motDePasse'
@@ -139,8 +141,11 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [pw, setPw] = useState('')
   const [role, setRole] = useState<Role>(params.get('profil') === 'enseignant' ? 'enseignant' : 'famille')
   const [f, setF] = useState(EMPTY)
+  const [paysTel, setPaysTel] = useState(PAYS_DEFAUT)
   const [userTouched, setUserTouched] = useState(false)
   const [cgu, setCgu] = useState(false)
+  // Inscription en deux étapes : 1. coordonnées, 2. compte (+ profil enseignant)
+  const [etape, setEtape] = useState<1 | 2>(1)
   const [errs, setErrs] = useState<Partial<Record<Champ, string>>>({})
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -176,7 +181,12 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       const m = errorMessage(x)
       // Email ou téléphone déjà utilisé par un autre compte : l'erreur s'affiche sous le champ concerné
       const champ: Champ | null = m === MSG_EMAIL_PRIS ? 'email' : m === MSG_TEL_PRIS ? 'phone' : m === MSG_USERNAME_PRIS && mode !== 'login' ? 'username' : null
-      if (champ) { const e = { [champ]: m }; setErrs((x) => ({ ...x, ...e })); focusErreur(e) } else setError(m)
+      if (champ) {
+        const e = { [champ]: m }
+        // Email ou téléphone : champs de la première étape, on y revient
+        if (champ === 'email' || champ === 'phone') setEtape(1)
+        setErrs((x) => ({ ...x, ...e })); focusErreur(e)
+      } else setError(m)
       setBusy(false)
     }
   }
@@ -191,13 +201,33 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     void run(() => login(id, pw))
   }
 
-  const submitRegister = (e: FormEvent) => {
-    e.preventDefault()
+  const erreursEtape1 = () => {
     const ers: typeof errs = {}
     if (f.first_name.trim().length < 2) ers.first_name = 'Prénom requis.'
     if (f.last_name.trim().length < 2) ers.last_name = 'Nom requis.'
     if (!isValidEmail(f.email)) ers.email = 'Adresse email invalide.'
-    if (!isCanonicalPhone(f.phone)) ers.phone = 'Numéro camerounais à 9 chiffres commençant par 6.'
+    if (!telephoneValide(paysTel, f.phone)) ers.phone = messageTelephone(paysTel)
+    return ers
+  }
+  const versEtape = (n: 1 | 2) => {
+    setEtape(n)
+    setError('')
+    window.setTimeout(() => {
+      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      formRef.current?.querySelector<HTMLElement>(n === 1 ? '#au-first_name' : '#au-username')?.focus({ preventScroll: true })
+    }, 0)
+  }
+
+  const submitRegister = (e: FormEvent) => {
+    e.preventDefault()
+    if (etape === 1) {
+      const ers = erreursEtape1()
+      setErrs(ers)
+      if (Object.keys(ers).length) { focusErreur(ers); return }
+      versEtape(2)
+      return
+    }
+    const ers: typeof errs = {}
     if (f.username.trim().length < 3) ers.username = '3 caractères minimum.'
     if (normaliserMotDePasse(f.password).length < 8) ers.password = '8 caractères minimum.'
     let tarif = 0
@@ -212,7 +242,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     if (Object.keys(ers).length) { focusErreur(ers); return }
     const base = {
       username: f.username.replace(/\s+/g, '').toLowerCase(), email: f.email.replace(/\s+/g, '').toLowerCase(), password: f.password,
-      first_name: f.first_name.trim(), last_name: f.last_name.trim(), phone: normalizePhone(f.phone),
+      first_name: f.first_name.trim(), last_name: f.last_name.trim(), phone: composerTelephone(paysTel, f.phone),
     }
     if (role === 'enseignant') {
       void run(() => registerEnseignant({ ...base, specialites: f.specialites.trim(), niveau_etudes: f.niveau_etudes.trim(), tarif_horaire: tarif }))
@@ -280,6 +310,21 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
               <h1>Créer un compte</h1>
               <p className="au-lead">Gratuit et sans engagement. Moins de 2 minutes.</p>
 
+              <ol className="au-steps" aria-label="Étapes de l’inscription">
+                {(['Vos coordonnées', role === 'enseignant' ? 'Compte et profil' : 'Votre compte'] as const).map((t, i) => {
+                  const n = (i + 1) as 1 | 2
+                  const etat = n < etape ? 'done' : n === etape ? 'on' : ''
+                  return (
+                    <li key={n} className={etat} aria-current={n === etape ? 'step' : undefined}>
+                      <span className="au-steps-n">{n < etape ? <Icon name="check" size={13} /> : n}</span>
+                      <span className="au-steps-t">{t}</span>
+                    </li>
+                  )
+                })}
+              </ol>
+
+              {etape === 1 && <>
+
               <div className="au-roles" role="radiogroup" aria-label="Je suis">
                 {([['famille', 'users', 'Parent ou apprenant', 'Je cherche des cours'], ['enseignant', 'cap', 'Enseignant', 'Je donne des cours']] as const).map(([r, ico, t, s]) => (
                   <button key={r} type="button" role="radio" aria-checked={role === r} className={`au-role ${role === r ? 'on' : ''}`} onClick={() => setRole(r)}>
@@ -306,10 +351,17 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
               </Champ>
               <Champ label="Téléphone" id="au-phone" err={errs.phone} hint="Pour être rappelé par un conseiller.">
                 <div className="au-input">
-                  <span className="au-prefix">+237</span>
-                  <input type="tel" {...aria('phone')} value={f.phone} onChange={(e) => set('phone', e.target.value)} autoComplete="tel" placeholder="6XX XX XX XX" inputMode="tel" />
+                  <IndicatifPays value={paysTel} onChange={setPaysTel} />
+                  <input type="tel" {...aria('phone')} value={f.phone} onChange={(e) => set('phone', e.target.value)} autoComplete="tel-national" placeholder={exempleTelephone(paysTel)} inputMode="tel" />
                 </div>
               </Champ>
+              <button type="submit" className="ks-btn p w au-submit">Continuer <Icon name="arrow" size={16} /></button>
+              </>}
+
+              {etape === 2 && <>
+              <button type="button" className="au-back" onClick={() => versEtape(1)}>
+                <Icon name="back" size={14} /> {f.first_name.trim() ? `${f.first_name.trim()} ${f.last_name.trim()}` : 'Vos coordonnées'} · <u>modifier</u>
+              </button>
               <Champ label="Nom d’utilisateur" id="au-username" err={errs.username} hint="Proposé à partir de votre nom, modifiable.">
                 <div className="au-input">
                   <Icon name="user" size={16} />
@@ -357,6 +409,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
               <button type="submit" className="ks-btn p w au-submit" disabled={busy}>
                 {busy ? <><span className="au-spin" aria-hidden="true" /> Création du compte…</> : role === 'enseignant' ? 'Créer mon compte enseignant' : 'Créer mon compte'}
               </button>
+              </>}
               <p className="au-foot">Déjà inscrit ? <Link to="/login">Se connecter</Link></p>
             </form>
           )}

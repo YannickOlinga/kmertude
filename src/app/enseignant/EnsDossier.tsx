@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import { Icon, type IconName } from '../icons'
@@ -10,19 +10,28 @@ import {
   DOCS_FACULTATIFS, DOCS_OBLIGATOIRES, DOCUMENT_LABEL, addZone, obligatoiresEnvoyes, slotDocument, deleteDocument, deleteZone, downloadDocument, getCoordonnees, listMesDocuments, listZones,
   saveCoordonnees, uploadDocument, type DocumentEnseignant, type DocumentType,
 } from '../../lib/backend'
-import { ACCEPTED_FILES, fileError, isCanonicalPhone, normalizePhone } from '../../lib/teacherApplications'
+import { ACCEPTED_FILES, fileError } from '../../lib/teacherApplications'
+import { composerTelephone, localCamerounais, MSG_MOMO, telephoneValide } from '../../lib/telephone'
+import { ChampTelephone } from '../../components/IndicatifPays'
 import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
 import './ens.css'
+import './zone-carte.css'
 
 type Tab = 'z' | 'm' | 'd'
+
+const ZoneCarte = lazy(() => import('./ZoneCarte'))
+const RAYON_MAX = 50
+const RAYONS_RAPIDES = [2, 5, 10, 20]
 
 function Zones({ enseignantId }: { enseignantId: number | undefined }) {
   const zones = useApi(() => (enseignantId ? listZones(enseignantId) : Promise.resolve([])), [enseignantId])
   const [adresse, setAdresse] = useState<Adresse>(EMPTY_ADRESSE)
-  const [rayon, setRayon] = useState('10')
+  const [rayon, setRayon] = useState(5)
+  const [focus, setFocus] = useState<number | null>(null)
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({})
   const [busy, setBusy] = useState(false)
+  const apercu = adresse.ville.trim() ? { ville: adresse.ville, arrondissement: adresse.arrondissement || null, quartier: adresse.quartier || null } : null
 
   const add = async (e: FormEvent) => {
     e.preventDefault()
@@ -35,7 +44,7 @@ function Zones({ enseignantId }: { enseignantId: number | undefined }) {
         ville: adresse.ville.trim(),
         commune_arrondissement: adresse.arrondissement.trim() || null,
         quartier: adresse.quartier.trim() || null,
-        rayon_km: Math.min(100, Math.max(1, Number.parseInt(rayon, 10) || 10)),
+        rayon_km: Math.min(RAYON_MAX, Math.max(1, Math.round(rayon))),
       })
       setAdresse(EMPTY_ADRESSE)
       setMsg({ ok: 'Zone ajoutée.' })
@@ -48,34 +57,68 @@ function Zones({ enseignantId }: { enseignantId: number | undefined }) {
   }
   const remove = async (id: number) => {
     if (!window.confirm('Supprimer cette zone ?')) return
-    try { await deleteZone(id); await zones.reload() } catch (x) { window.alert(errorMessage(x)) }
+    try { await deleteZone(id); if (focus === id) setFocus(null); await zones.reload() } catch (x) { window.alert(errorMessage(x)) }
   }
+  const pct = ((rayon - 1) / (RAYON_MAX - 1)) * 100
 
   return (
-    <>
+    <div className="zn">
+      <div className="zn-grid">
+        <form onSubmit={add} noValidate className="zn-form">
+          <h3>Ajouter une zone</h3>
+          <p className="ks-mu ks-sm">Choisissez le quartier de départ, puis réglez jusqu’où vous acceptez de vous déplacer.</p>
+          <AdresseFields value={adresse} onChange={setAdresse} repere={false} requis={['ville']} />
+
+          <div className="zn-rayon">
+            <div className="zn-rayon-head">
+              <label htmlFor="zn-rayon">Rayon de déplacement</label>
+              <output htmlFor="zn-rayon" className="zn-rayon-val">{rayon} km</output>
+            </div>
+            <input id="zn-rayon" type="range" min={1} max={RAYON_MAX} step={1} value={rayon}
+              onChange={(e) => setRayon(Number(e.target.value))} style={{ '--p': `${pct}%` } as CSSProperties}
+              aria-valuetext={`${rayon} kilomètres`} />
+            <div className="zn-rayon-scale" aria-hidden="true"><span>1 km</span><span>{RAYON_MAX / 2} km</span><span>{RAYON_MAX} km</span></div>
+            <div className="zn-rapides" role="group" aria-label="Rayons courants">
+              {RAYONS_RAPIDES.map((r) => (
+                <button key={r} type="button" className={rayon === r ? 'on' : ''} aria-pressed={rayon === r} onClick={() => setRayon(r)}>{r} km</button>
+              ))}
+            </div>
+          </div>
+
+          <Msg {...msg} />
+          <button type="submit" className="ks-btn p w" disabled={busy}>{busy ? 'Ajout…' : '＋ Ajouter la zone'}</button>
+        </form>
+
+        <div className="zn-map">
+          <Suspense fallback={<div className="ec-map zc-map" />}>
+            <ZoneCarte zones={zones.data ?? []} apercu={apercu} rayonKm={rayon} focus={focus} />
+          </Suspense>
+        </div>
+      </div>
+
+      <div className="zn-list-head">
+        <h3>Mes zones</h3>
+        {!!zones.data?.length && <span className="ks-mu ks-sm">{zones.data.length} zone{zones.data.length > 1 ? 's' : ''}</span>}
+      </div>
       <Loadable loading={zones.loading} error={zones.error} onRetry={zones.reload}>
-        {zones.data?.length === 0 && <p className="ks-mu ks-sm">Aucune zone : ajoutez les quartiers où vous pouvez vous déplacer.</p>}
+        {zones.data?.length === 0 && <p className="ks-mu ks-sm">Aucune zone pour l’instant : ajoutez les quartiers où vous pouvez vous déplacer.</p>}
         <div className="ed-zones">
           {zones.data?.map((z) => (
-            <div key={z.id} className="ed-zone">
-              <span className="ed-zone-pin" aria-hidden="true"><Icon name="pin" size={18} /></span>
-              <span className="ed-zone-txt">
-                <b>{z.quartier || z.commune_arrondissement || z.ville}</b>
-                <small>{[z.quartier && z.commune_arrondissement, z.ville].filter(Boolean).join(' · ')} · rayon {z.rayon_km ?? '—'} km</small>
-              </span>
+            <div key={z.id} className={`ed-zone${focus === z.id ? ' on' : ''}`}>
+              <button type="button" className="ed-zone-main" onClick={() => setFocus(z.id)} title="Voir sur la carte">
+                <span className="ed-zone-pin" aria-hidden="true"><Icon name="pin" size={18} /></span>
+                <span className="ed-zone-txt">
+                  <b>{z.quartier || z.commune_arrondissement || z.ville}</b>
+                  <small>{[z.quartier && z.commune_arrondissement, z.ville].filter(Boolean).join(' · ')}</small>
+                </span>
+                <span className="ed-zone-km">{z.rayon_km ?? '—'} km</span>
+              </button>
               <button type="button" className="ed-x" onClick={() => remove(z.id)} aria-label="Supprimer la zone" title="Supprimer"><Icon name="trash" size={15} /></button>
             </div>
           ))}
         </div>
       </Loadable>
-      <form onSubmit={add} noValidate className="ed-sub">
-        <h3>Ajouter une zone</h3>
-        <AdresseFields value={adresse} onChange={setAdresse} repere={false} requis={['ville']} />
-        <Field label="Rayon (km)"><input type="number" min={1} max={100} value={rayon} onChange={(e) => setRayon(e.target.value)} /></Field>
-        <Msg {...msg} />
-        <button type="submit" className="ks-btn p w" disabled={busy}>＋ Ajouter la zone</button>
-      </form>
-    </>
+    </div>
   )
 }
 
@@ -87,19 +130,19 @@ function MobileMoney({ onSaved }: { onSaved: () => void }) {
 
 function MobileMoneyForm({ initial, onSaved }: { initial: Awaited<ReturnType<typeof getCoordonnees>> | null; onSaved: () => void }) {
   const [op, setOp] = useState<'mtn_momo' | 'orange_money'>(initial?.operateur ?? 'mtn_momo')
-  const [num, setNum] = useState(initial?.numero_mobile_money ?? '')
+  const [num, setNum] = useState(localCamerounais(initial?.numero_mobile_money))
   const [nom, setNom] = useState(initial?.nom_titulaire_compte ?? '')
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({})
   const [busy, setBusy] = useState(false)
 
   const save = async (e: FormEvent) => {
     e.preventDefault()
-    if (!isCanonicalPhone(num)) { setMsg({ error: 'Numéro camerounais à 9 chiffres commençant par 6.' }); return }
+    if (!telephoneValide('CM', num)) { setMsg({ error: MSG_MOMO }); return }
     if (nom.trim().length < 2) { setMsg({ error: 'Nom du titulaire requis.' }); return }
     setBusy(true)
     setMsg({})
     try {
-      await saveCoordonnees({ operateur: op, numero_mobile_money: normalizePhone(num), nom_titulaire_compte: nom.trim() })
+      await saveCoordonnees({ operateur: op, numero_mobile_money: composerTelephone('CM', num), nom_titulaire_compte: nom.trim() })
       setMsg({ ok: 'Coordonnées enregistrées.' })
       onSaved()
     } catch (x) {
@@ -114,7 +157,7 @@ function MobileMoneyForm({ initial, onSaved }: { initial: Awaited<ReturnType<typ
       <p className="ks-mu ks-sm">Vos rémunérations sont versées sur ce numéro. Le nom du titulaire doit correspondre à votre identité.</p>
       {initial && <p className="ks-sm">{initial.est_verifie ? <Bd s={{ label: 'Numéro vérifié', tone: 'ok' }} /> : <Bd s={{ label: 'Vérification en attente', tone: 'wn' }} />}</p>}
       <Seg value={op} onChange={setOp} options={[['mtn_momo', 'MTN MoMo'], ['orange_money', 'Orange Money']]} />
-      <Field required label="Numéro"><input type="tel" value={num} onChange={(e) => setNum(e.target.value)} placeholder="+237 6XX XX XX XX" /></Field>
+      <Field required label="Numéro"><ChampTelephone fixe value={{ pays: 'CM', local: num }} onChange={(t) => setNum(t.local)} /></Field>
       <Field required label="Nom du titulaire du compte SIM"><input value={nom} onChange={(e) => setNom(e.target.value)} /></Field>
       <Msg {...msg} />
       <button type="submit" className="ks-btn p w" disabled={busy}>{busy ? 'Enregistrement…' : 'Enregistrer'}</button>

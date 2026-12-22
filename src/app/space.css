@@ -217,26 +217,59 @@
 }
 .ch-choice-go { margin-top: 6px; color: var(--ks-ac); font-weight: 700; font-size: 14px; }
 
+.ch-how { margin: 28px 0 0; }
+.ch-how h2 { margin: 0 0 14px; font-size: 16px; font-weight: 700; color: var(--ks-ink); }
 .ch-steps {
+  position: relative;
   list-style: none;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin: 22px 0 0;
+  gap: 14px;
+  margin: 0;
   padding: 0;
+  counter-reset: none;
 }
-.ch-steps li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--ks-mu); }
-.ch-steps b {
+/* Ligne de progression derrière les icônes */
+.ch-steps::before {
+  content: '';
+  position: absolute;
+  top: 38px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--km-yellow, #f5b800) 0 8px, transparent 8px 14px);
+  opacity: .7;
+}
+.ch-steps li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 14px 16px;
+  border: 1px solid var(--ks-ln);
+  border-radius: 14px;
+  background: var(--ks-card);
+  text-align: center;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.ch-steps li:hover { transform: translateY(-2px); border-color: var(--km-yellow, #f5b800); box-shadow: 0 8px 22px rgba(0, 0, 0, .06); }
+.ch-step-ico {
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  flex: none;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 4px;
   border-radius: 50%;
-  background: var(--km-green, #22c55e);
-  color: #fff;
-  font-size: 13px;
+  background: var(--km-yellow-light, #fff4cc);
+  color: var(--km-yellow-ink, #8a6100);
+  box-shadow: 0 0 0 5px var(--ks-card);
 }
+.ch-step-n { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--km-yellow-ink, #8a6100); }
+.ch-steps li > b { font-size: 14px; line-height: 1.3; color: var(--ks-ink); }
+.ch-step-d { font-size: 12.5px; line-height: 1.45; color: var(--ks-mu); }
 
 /* Formulaire bénéficiaire */
 .ch-form { max-width: 560px; margin: 0 auto; padding: 24px 26px; }
@@ -262,7 +295,10 @@
   .ch-stat b { font-size: 26px; }
   .ch-stat span { font-size: 11px; }
   .ch-onboard { grid-template-columns: 1fr; }
-  .ch-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ch-steps { grid-template-columns: 1fr; gap: 10px; }
+  .ch-steps::before { top: 30px; bottom: 30px; left: 36px; right: auto; width: 2px; height: auto; background: repeating-linear-gradient(180deg, var(--km-yellow, #f5b800) 0 8px, transparent 8px 14px); }
+  .ch-steps li { display: grid; grid-template-columns: 42px 1fr; column-gap: 14px; row-gap: 2px; align-items: start; padding: 14px 16px; text-align: left; }
+  .ch-step-ico { grid-row: 1 / span 3; margin: 0; }
   .ch-form { padding: 20px 16px; }
 }
 
@@ -661,3 +697,7 @@
 .cf-cards .cf-tile .cf-action .ks-btn { width: 100%; }
 .cf-cards .cf-tile.late { border-color: #f5c2c3; }
 .ch-grid .ks-add-card { min-height: 100%; }
+/* Carte mission (famille) : écrire et noter l'enseignant */
+.cm-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cm-acts .cm-chat { flex: 1 1 200px; width: auto; }
+.cm-noter { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 6px; }

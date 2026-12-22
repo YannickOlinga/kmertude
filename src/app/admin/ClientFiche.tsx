@@ -16,7 +16,8 @@ import {
   listMissionsAdmin, listPaymentsAdmin, rapprochementManuel, reactiverBeneficiaire, updateBeneficiaire, updateFamille, updateMission,
   type Beneficiaire, type DemandeAdmin, type Facture, type Mission, type MissionStatus, type Modalite,
 } from '../../lib/backend'
-import { isCanonicalPhone, normalizePhone } from '../../lib/teacherApplications'
+import { composerTelephone, localCamerounais, MSG_MOMO, telephoneValide } from '../../lib/telephone'
+import { ChampTelephone } from '../../components/IndicatifPays'
 import { lienTel } from '../../lib/securite'
 import type { User } from '../../lib/session'
 import { errorMessage, useApi } from '../../lib/useApi'
@@ -26,6 +27,9 @@ import './client-fiche.css'
 import DispoPicker from '../DispoPicker'
 import MissionRapports from '../MissionRapports'
 import { LienEleve, LienEnseignant } from './Liens'
+import ExportMenu from '../ExportMenu'
+import PartageMenu from '../PartageMenu'
+import { exporterFicheCsv, exporterFichePdf, type Fiche } from '../../lib/exportFiche'
 
 type Tab = 'eleves' | 'demandes' | 'missions' | 'factures' | 'paiements' | 'compte'
 const TABS: [Tab, string, IconName][] = [
@@ -464,7 +468,7 @@ function Factures({ familleId, factures, reload }: { familleId: number; factures
 function Paiements({ familleId, user }: { familleId: number; user: User }) {
   const pays = useApi(() => listPaymentsAdmin(familleId), [familleId])
   const [open, setOpen] = useState(false)
-  const [f, setF] = useState({ montant: '', op: 'mtn_momo' as 'mtn_momo' | 'orange_money', ref: '', note: '', tel: user.phone ?? '' })
+  const [f, setF] = useState({ montant: '', op: 'mtn_momo' as 'mtn_momo' | 'orange_money', ref: '', note: '', tel: localCamerounais(user.phone) })
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({})
   const [busy, setBusy] = useState(false)
   const submit = async (e: FormEvent) => {
@@ -472,13 +476,13 @@ function Paiements({ familleId, user }: { familleId: number; user: User }) {
     const montant = parseInt0(f.montant)
     if (montant < 100) { setMsg({ error: 'Montant minimum : 100 FCFA.' }); return }
     if (!f.ref.trim() || f.note.trim().length < 3) { setMsg({ error: 'Référence du SMS et note de rapprochement obligatoires.' }); return }
-    if (f.tel.trim() && !isCanonicalPhone(f.tel)) { setMsg({ error: 'Numéro payeur : 9 chiffres commençant par 6.' }); return }
+    if (f.tel.trim() && !telephoneValide('CM', f.tel)) { setMsg({ error: MSG_MOMO }); return }
     setBusy(true)
     setMsg({})
     try {
       const p = await rapprochementManuel({
         famille_id: familleId, montant, moyen_paiement: f.op, reference_sms_recu: f.ref.trim(), note_rapprochement: f.note.trim(),
-        numero_telephone_payeur: f.tel.trim() ? normalizePhone(f.tel) : null,
+        numero_telephone_payeur: f.tel.trim() ? composerTelephone('CM', f.tel) : null,
       })
       const ventil = p.allocations.map((a) => `${a.numero_facture ?? `#${a.facture_id}`} : ${fcfa(a.montant_alloue)}`).join(' · ')
       setMsg({ ok: `Paiement de ${fcfa(montant)} enregistré${ventil ? ` — ${ventil}` : ''}.` })
@@ -513,7 +517,7 @@ function Paiements({ familleId, user }: { familleId: number; user: User }) {
             <Seg value={f.op} onChange={(op) => setF({ ...f, op })} options={[['mtn_momo', 'MTN MoMo'], ['orange_money', 'Orange Money']]} />
             <div className="ks-g2">
               <Field required label="Montant reçu (FCFA)"><input inputMode="numeric" value={f.montant} onChange={(e) => setF({ ...f, montant: e.target.value })} /></Field>
-              <Field label="Numéro payeur (facultatif)"><input type="tel" value={f.tel} onChange={(e) => setF({ ...f, tel: e.target.value })} placeholder="+237 6XX XX XX XX" /></Field>
+              <Field label="Numéro payeur (facultatif)"><ChampTelephone fixe value={{ pays: 'CM', local: f.tel }} onChange={(t) => setF({ ...f, tel: t.local })} /></Field>
             </div>
             <Field required label="Référence du SMS reçu"><input value={f.ref} onChange={(e) => setF({ ...f, ref: e.target.value })} placeholder="Ex. MP2611.1234.A56789" /></Field>
             <Field required label="Note de rapprochement"><textarea rows={2} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Field>
@@ -609,6 +613,35 @@ export default function ClientFiche() {
     missions: d.missions.filter((m) => m.status === 'active').length, factures: facturesDues(d.factures).filter((f) => !f.est_soldee && f.montant_solde_du_fcfa > 0).length,
   } : {}
 
+  // Fiche exportable (PDF / CSV) : identité, chiffres clés, élèves, demandes, missions, factures
+  const fiche = (): Fiche | null => {
+    if (!r || !u) return null
+    const nom = u.full_name || u.username
+    return {
+      type: 'Fiche client', nom,
+      sousTitre: [u.email, u.phone, `Client depuis le ${dateFr(u.created_at)}`, u.is_active ? 'Compte actif' : 'Compte désactivé'].filter(Boolean).join(' · '),
+      tuiles: [
+        { label: 'Encours', valeur: enc ? fcfa(enc.encours_net) : '—', detail: enc ? `Plafond ${fcfa(enc.plafond_encours)}` : undefined },
+        { label: 'Reste à payer', valeur: fcfa(r.du), detail: r.enRetard ? 'Facture en retard' : undefined },
+        { label: 'Élèves', valeur: String(d?.eleves.filter((b) => b.is_active).length ?? r.nbBenefs) },
+        { label: 'Missions actives', valeur: String(d?.missions.filter((m) => m.status === 'active').length ?? r.missionsActives) },
+      ],
+      blocs: [
+        { titre: 'Compte', champs: [['Nom', nom], ['Identifiant', u.username], ['E-mail', u.email], ['Téléphone', u.phone ?? '—']] },
+        ...(d ? [
+          { titre: 'Élèves', entetes: ['Élève', 'Classe', 'Établissement', 'Statut'], vide: 'Aucun élève.',
+            lignes: d.eleves.map((b) => [`${b.prenom} ${b.nom}`, b.classe_niveau, b.etablissement_scolaire ?? '—', b.is_active ? 'Actif' : 'Archivé']) },
+          { titre: 'Demandes de cours', entetes: ['Réf.', 'Matière', 'Lieu', 'Statut'], vide: 'Aucune demande.',
+            lignes: d.demandes.map((x) => [`D-${x.id}`, `${x.matiere} · ${x.niveau}`, [x.localisation_quartier, x.localisation_ville].filter(Boolean).join(', '), DEMANDE_STATUT[x.statut]?.label ?? x.statut]) },
+          { titre: 'Missions', entetes: ['Matière', 'Élève', 'Début', 'Heures', 'Statut'], vide: 'Aucune mission.',
+            lignes: d.missions.map((m) => [m.matiere, m.beneficiaire ? `${m.beneficiaire.prenom} ${m.beneficiaire.nom}` : '—', dateFr(m.date_debut), `${m.nombre_heures_realisees} h`, MISSION_STATUS[m.status]?.label ?? m.status]) },
+          { titre: 'Factures', entetes: ['N°', 'Échéance', 'Montant', 'Reste dû', 'Statut'], vide: 'Aucune facture.',
+            lignes: facturesDues(d.factures).map((f) => [f.numero_facture, dateFr(f.date_echeance), fcfa(f.montant_total_fcfa), fcfa(f.montant_solde_du_fcfa), FACTURE_STATUT[f.statut]?.label ?? f.statut]) },
+        ] : []),
+      ],
+    }
+  }
+
   return (
     <AppShell wide>
       <Link to="/admin/clients" className="cf2-back"><Icon name="back" size={16} /> Tous les clients</Link>
@@ -629,6 +662,13 @@ export default function ClientFiche() {
                 <Bd s={u.is_active ? { label: 'Compte actif', tone: 'ok' } : { label: 'Désactivé', tone: 'er' }} />
                 {enc && !enc.peut_creer_demande && <Bd s={{ label: 'Bloqué : impayé', tone: 'er' }} />}
               </div>
+              <span className="cf2-actions">
+                <ExportMenu className="sm" desactive={fid != null && !d} raison="Fiche en cours de chargement" choix={[
+                  { label: 'Fiche PDF', aide: 'Mise en page, à imprimer ou envoyer', icone: 'receipt', action: () => { const f = fiche(); if (f) exporterFichePdf(f) } },
+                  { label: 'Tableur (CSV)', aide: 'Toutes les informations, pour Excel', icone: 'folder', action: () => { const f = fiche(); if (f) exporterFicheCsv(f) } },
+                ]} />
+                <PartageMenu className="sm" titre={`Fiche client — ${u.full_name || u.username}`} />
+              </span>
             </header>
 
             {fid == null ? (

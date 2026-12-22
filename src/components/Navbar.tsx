@@ -182,7 +182,7 @@ export default function Navbar() {
                 onMouseEnter={handleStagesMouseEnter} 
                 onMouseLeave={handleStagesMouseLeave}
               >
-                <a href="#" className="nav-link">STAGES EN PETITS GROUPES</a>
+                <Link to="/stages" className="nav-link">STAGES EN PETITS GROUPES</Link>
                 {isStagesDropdownOpen && (
                   <div className="dropdown-menu stages-dropdown">
                     <div className="dropdown-image-section">
@@ -190,34 +190,34 @@ export default function Navbar() {
                       <div className="dropdown-image-content">
                         <h3>Stages de perfectionnement</h3>
                         <p>Des stages intensifs pour booster vos connaissances et compétences</p>
-                        <button className="btn-tarif">DÉCOUVRIR LES STAGES</button>
+                        <button className="btn-tarif" type="button" onClick={() => navigate('/stages')}>DÉCOUVRIR LES STAGES</button>
                       </div>
                     </div>
                     <div className="dropdown-section">
                       <h3>Stages scolaires camerounais</h3>
                       <ul>
-                        <li><a href="#">Stage primaire</a></li>
-                        <li><a href="#">Stage collège</a></li>
-                        <li><a href="#">Stage lycée</a></li>
+                        <li><Link to="/stages/stage-primaire">Stage primaire</Link></li>
+                        <li><Link to="/stages/stage-college">Stage collège</Link></li>
+                        <li><Link to="/stages/stage-lycee">Stage lycée</Link></li>
                       </ul>
                     </div>
                     <div className="dropdown-section">
                       <h3>Stages vacances</h3>
                       <ul>
-                        <li><a href="#">Stage été</a></li>
-                        <li><a href="#">Stage Toussaint</a></li>
-                        <li><a href="#">Stage Noël</a></li>
-                        <li><a href="#">Stage Pâques</a></li>
-                        <li><a href="#">Stage Grandes Vacances</a></li>
+                        <li><Link to="/stages/stage-ete">Stage été</Link></li>
+                        <li><Link to="/stages/stage-toussaint">Stage Toussaint</Link></li>
+                        <li><Link to="/stages/stage-noel">Stage Noël</Link></li>
+                        <li><Link to="/stages/stage-paques">Stage Pâques</Link></li>
+                        <li><Link to="/stages/stage-grandes-vacances">Stage Grandes Vacances</Link></li>
                       </ul>
                     </div>
                     <div className="dropdown-section">
                       <h3>Préparation examens</h3>
                       <ul>
-                        <li><a href="#">BEPC</a></li>
-                        <li><a href="#">Probatoire</a></li>
-                        <li><a href="#">Baccalauréat</a></li>
-                        <li><a href="#">Concours d'entrée</a></li>
+                        <li><Link to="/stages/preparation-bepc">BEPC</Link></li>
+                        <li><Link to="/stages/preparation-probatoire">Probatoire</Link></li>
+                        <li><Link to="/stages/preparation-baccalaureat">Baccalauréat</Link></li>
+                        <li><Link to="/stages/preparation-concours">Concours d'entrée</Link></li>
                       </ul>
                     </div>
                   </div>

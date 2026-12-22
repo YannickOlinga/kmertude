@@ -70,6 +70,23 @@ export function avatarCompte(u: { id: number; avatar?: string | null }): string 
 export function memoriserAvatarCompte(id: number, v: string | null) {
   try { if (v) localStorage.setItem(CLE_COMPTE(id), v); else localStorage.removeItem(CLE_COMPTE(id)) } catch { /* quota / navigation privée */ }
 }
+// Photo choisie avant que l'API connaisse le champ : envoyée une fois au serveur pour être vue par tous
+let envoiEnCours = false
+export async function synchroniserAvatarCompte(
+  u: { id: number; avatar?: string | null },
+  envoyer: (v: string) => Promise<{ avatar?: string | null }>,
+): Promise<{ avatar?: string | null } | null> {
+  if (u.avatar !== null || envoiEnCours) return null // champ absent (API ancienne) ou déjà renseigné
+  let local: string | null = null
+  try { local = localStorage.getItem(CLE_COMPTE(u.id)) } catch { return null }
+  if (!local) return null
+  envoiEnCours = true
+  try {
+    const maj = await envoyer(local)
+    if (maj.avatar === local) localStorage.removeItem(CLE_COMPTE(u.id))
+    return maj
+  } catch { return null } finally { envoiEnCours = false }
+}
 export const graineCompte = (u: { first_name?: string | null; last_name?: string | null; username?: string; id: number }) =>
   `${u.first_name ?? ''} ${u.last_name ?? ''}`.trim() || u.username || String(u.id)
 export const initialesDe = (nom: string) => nom.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?'

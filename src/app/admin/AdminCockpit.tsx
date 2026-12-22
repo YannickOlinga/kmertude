@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
+import AdminCarte from './AdminCarte'
 import { Icon, type IconName } from '../icons'
 import { Illu, Loadable } from '../ui'
 import DossierReview from './DossierReview'
@@ -104,6 +105,8 @@ export default function AdminCockpit() {
         </span>
         <span className="ch-todo-go" aria-hidden="true">→</span>
       </Link>
+
+      <AdminCarte />
 
       {accords.data !== null && (
         <>

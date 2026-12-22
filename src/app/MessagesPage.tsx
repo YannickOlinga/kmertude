@@ -10,7 +10,7 @@ import {
   sendMessage, type Conversation, type Message, type Mission,
 } from '../lib/backend'
 import { useSession, type UserType } from '../lib/session'
-import { graineCompte, initialesDe } from '../lib/avatarEleve'
+import { avatarCompte, graineCompte, initialesDe } from '../lib/avatarEleve'
 import { NOTIF_EVENT, type AppNotification } from '../lib/notifications'
 import { errorMessage, useApi } from '../lib/useApi'
 import './messages.css'
@@ -99,10 +99,10 @@ async function loadThreads(role: UserType): Promise<Thread[]> {
     const ids = [...new Set(convs.map((c) => c.famille_id))]
     await Promise.all(ids.map(async (id) => {
       const f = await getFamille(id).catch(() => null)
-      people.set(`f${id}`, { nom: f?.user.full_name ?? 'Famille', avatar: f?.user.avatar ?? null, graine: f ? graineCompte(f.user) : `f${id}` })
+      people.set(`f${id}`, { nom: f?.user.full_name ?? 'Famille', avatar: f ? avatarCompte(f.user) : null, graine: f ? graineCompte(f.user) : `f${id}` })
     }))
     if (role === 'administrateur') {
-      for (const e of await listEnseignants().catch(() => [])) people.set(`e${e.id}`, { nom: e.user.full_name, avatar: e.user.avatar ?? null, graine: graineCompte(e.user) })
+      for (const e of await listEnseignants().catch(() => [])) people.set(`e${e.id}`, { nom: e.user.full_name, avatar: avatarCompte(e.user), graine: graineCompte(e.user) })
     }
   }
 

@@ -5,9 +5,16 @@ import 'leaflet/dist/leaflet.css'
 import { CENTRE_DEFAUT, geocoder, type Coord, type Lieu } from '../../lib/geocode'
 import './ens-carte.css'
 
+// proposition / élève : carte de l'enseignant ; enseignant / famille : carte du réseau (admin)
+export type TypePoint = 'proposition' | 'eleve' | 'enseignant' | 'famille'
+const CLASSE: Record<TypePoint, string> = { proposition: 'prop', eleve: 'eleve', enseignant: 'prof', famille: 'fam' }
+const ETIQUETTE: Record<TypePoint, string> = { proposition: 'Proposition en attente', eleve: 'Élève actuel', enseignant: 'Enseignant', famille: 'Famille' }
+const LIEN: Record<TypePoint, string> = { proposition: 'Voir la proposition →', eleve: 'Ouvrir le suivi →', enseignant: 'Ouvrir la fiche →', famille: 'Ouvrir la fiche →' }
+const TITRE: Record<TypePoint, string> = { proposition: 'Proposition', eleve: 'Élève', enseignant: 'Enseignant', famille: 'Famille' }
+
 export type PointCarte = {
   cle: string
-  type: 'proposition' | 'eleve'
+  type: TypePoint
   titre: string
   detail: string
   lien: string
@@ -17,12 +24,13 @@ export type PointCarte = {
 }
 
 // Pastilles : forme ET couleur différentes (losange orange = proposition, rond bleu = élève)
-const icone = (type: PointCarte['type'], nouveau: boolean) => L.divIcon({
-  className: 'ec-pin-wrap', html: `<span class="ec-pin ${type === 'proposition' ? 'prop' : 'eleve'}${nouveau ? ' ec-new' : ''}"></span>`,
+const icone = (type: TypePoint, nouveau: boolean) => L.divIcon({
+  className: 'ec-pin-wrap', html: `<span class="ec-pin ${CLASSE[type]}${nouveau ? ' ec-new' : ''}"></span>`,
   iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -12],
 })
-const ICONES = { proposition: icone('proposition', false), eleve: icone('eleve', false) }
-const ICONES_NOUVEAUX = { proposition: icone('proposition', true), eleve: icone('eleve', true) }
+const TYPES: TypePoint[] = ['proposition', 'eleve', 'enseignant', 'famille']
+const ICONES = Object.fromEntries(TYPES.map((t) => [t, icone(t, false)])) as Record<TypePoint, L.DivIcon>
+const ICONES_NOUVEAUX = Object.fromEntries(TYPES.map((t) => [t, icone(t, true)])) as Record<TypePoint, L.DivIcon>
 // Empreinte des points : la carte n'est redessinée que si la base a réellement changé
 const empreinte = (ps: PointCarte[]) => JSON.stringify(ps.map((p) => [p.cle, p.type, p.titre, p.detail, p.etiquette ?? '', p.lieu.ville, p.lieu.arrondissement ?? '', p.lieu.quartier ?? '']))
 // Fond OpenStreetMap ; désaturé (et inversé en mode sombre) en CSS pour rester sobre
@@ -49,8 +57,8 @@ function bulle(p: PointCarte, approx: boolean, aller: (to: string) => void) {
   const el = document.createElement('div')
   el.className = 'ec-pop'
   const tag = document.createElement('span')
-  tag.className = `ec-pop-tag ${p.type === 'proposition' ? 'prop' : 'eleve'}`
-  tag.textContent = p.etiquette ?? (p.type === 'proposition' ? 'Proposition en attente' : 'Élève actuel')
+  tag.className = `ec-pop-tag ${CLASSE[p.type]}`
+  tag.textContent = p.etiquette ?? ETIQUETTE[p.type]
   const b = document.createElement('b')
   b.textContent = p.titre
   const s = document.createElement('small')
@@ -59,7 +67,7 @@ function bulle(p: PointCarte, approx: boolean, aller: (to: string) => void) {
   lieu.textContent = [p.lieu.quartier, p.lieu.ville].filter(Boolean).join(', ') + (approx ? ' (position approximative)' : '')
   const a = document.createElement('a')
   a.href = p.lien
-  a.textContent = p.type === 'proposition' ? 'Voir la proposition →' : 'Ouvrir le suivi →'
+  a.textContent = LIEN[p.type]
   a.addEventListener('click', (e) => { e.preventDefault(); aller(p.lien) })
   el.append(tag, b, s, lieu, a)
   return el
@@ -174,7 +182,7 @@ export default function EnsCarte({ points, label = 'Carte des propositions en at
         places.forEach((pos, j) => {
           if (!pos) return
           const p = points[j]!
-          const mk = L.marker([pos.lat, pos.lng], { icon: (nouveaux.has(p.cle) ? ICONES_NOUVEAUX : ICONES)[p.type], title: `${p.type === 'proposition' ? 'Proposition' : 'Élève'} : ${p.titre}`, keyboard: true, riseOnHover: true })
+          const mk = L.marker([pos.lat, pos.lng], { icon: (nouveaux.has(p.cle) ? ICONES_NOUVEAUX : ICONES)[p.type], title: `${TITRE[p.type]} : ${p.titre}`, keyboard: true, riseOnHover: true })
             .bindPopup(bulle(p, !coords[j]!.precis, navigate), { closeButton: true, maxWidth: 260, cle: p.cle } as L.PopupOptions)
             .addTo(g)
           // La bulle ouverte avant la mise à jour reste ouverte

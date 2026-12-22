@@ -10,7 +10,8 @@ import {
   getCoordonneesEnseignant, getFamille, listBordereauxAdmin, listEnseignants, listFacturesAdmin, rapprochementManuel, validerBordereau,
   type Facture,
 } from '../../lib/backend'
-import { isCanonicalPhone, normalizePhone } from '../../lib/teacherApplications'
+import { composerTelephone, MSG_MOMO, telephoneValide } from '../../lib/telephone'
+import { ChampTelephone } from '../../components/IndicatifPays'
 import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
 import './admin.css'
@@ -53,13 +54,13 @@ function Rapprochement({ factures, onDone }: { factures: Facture[]; onDone: () =
     if (!fam || !m) { setMsg({ error: 'Client et montant requis.' }); return }
     if (sms.trim().length < 3) { setMsg({ error: 'Saisissez le code / la référence du SMS reçu.' }); return }
     if (note.trim().length < 3) { setMsg({ error: 'Note de rapprochement requise.' }); return }
-    if (tel && !isCanonicalPhone(tel)) { setMsg({ error: 'Numéro payeur invalide.' }); return }
+    if (tel.trim() && !telephoneValide('CM', tel)) { setMsg({ error: MSG_MOMO }); return }
     setBusy(true)
     setMsg({})
     try {
       const p = await rapprochementManuel({
         famille_id: fam, montant: m, moyen_paiement: op, reference_sms_recu: sms.trim(), note_rapprochement: note.trim(),
-        numero_telephone_payeur: tel ? normalizePhone(tel) : null,
+        numero_telephone_payeur: tel.trim() ? composerTelephone('CM', tel) : null,
       })
       setMsg({ ok: `Paiement rapproché (${p.reference_interne ?? `#${p.id}`}) : ${p.allocations.map((a) => `${a.numero_facture ?? a.facture_id} ← ${fcfa(a.montant_alloue)}`).join(', ') || 'versé en crédit'}.` })
       setMontant(''); setSms(''); setTel(''); setNote('')
@@ -87,7 +88,7 @@ function Rapprochement({ factures, onDone }: { factures: Facture[]; onDone: () =
         <Field required label="Montant (FCFA)"><input inputMode="numeric" value={montant} onChange={(e) => setMontant(e.target.value)} placeholder="45 000" /></Field>
         <Field required label="Code SMS reçu"><input value={sms} onChange={(e) => setSms(e.target.value)} placeholder="Ex. MP241124.1530.A12345" /></Field>
       </div>
-      <Field label="Numéro payeur (facultatif)"><input type="tel" value={tel} onChange={(e) => setTel(e.target.value)} placeholder="+237 6XX XX XX XX" /></Field>
+      <Field label="Numéro payeur (facultatif)"><ChampTelephone fixe value={{ pays: 'CM', local: tel }} onChange={(t) => setTel(t.local)} /></Field>
       <Field required label="Note de rapprochement"><textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex. paiement reçu sur le numéro agence" /></Field>
       </div>
 

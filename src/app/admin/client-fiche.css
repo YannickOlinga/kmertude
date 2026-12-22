@@ -93,3 +93,7 @@ p.ef-who { margin: 8px 0 0 !important; font-size: 13px; }
 .cf2-head .cf2-actions { margin-left: auto; }
 @media (max-width: 640px) { .ef-facts { grid-template-columns: 1fr; } .ef-facts > div:nth-child(odd):not(.full) { border-right: 0; } }
 .cf2-sub { margin: 18px 0 10px; font-size: 15px; }
+/* Avis des familles (fiche enseignant) */
+.ef-avis .cf2-main { gap: 4px; }
+.ef-avis-txt { display: block; color: var(--ks-ink); font-size: 13.5px; line-height: 1.5; quotes: "« " " »"; }
+.cf2-actions .xm-btn.sm { height: 32px; padding: 0 10px; font-size: 13px; }

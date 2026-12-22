@@ -491,3 +491,15 @@ a.ad-tcell-id:focus-visible { outline: none; border-radius: 6px; box-shadow: 0 0
   .ad-toolbar { flex-wrap: wrap; gap: 8px; }
   .ad-toolbar .ad-view { width: auto; }
 }
+
+/* Carte du réseau (cockpit) */
+.ad-carte { margin: 8px 0 24px; }
+.ad-carte .ec-map { height: 440px; }
+@media (max-width: 640px) { .ad-carte .ec-map { height: 340px; } }
+.ad-carte-attente { display: grid; place-items: center; color: var(--ks-mu); font-size: 13px; }
+.ad-carte-filtres { display: flex; flex-wrap: wrap; gap: 6px; }
+.ad-carte-filtres button { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border: 1px solid var(--ks-ln); border-radius: 999px; background: var(--ks-card); color: var(--ks-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ad-carte-filtres button.on { border-color: var(--ks-ink); box-shadow: 0 0 0 1px var(--ks-ink); }
+.ad-carte-filtres button span { color: var(--ks-mu); font-weight: 500; font-variant-numeric: tabular-nums; }
+.ad-carte-filtres .ec-pin { width: 11px; height: 11px; margin: 0; border-width: 2px; }
+.ad-carte-note { margin: 8px 0 0; }

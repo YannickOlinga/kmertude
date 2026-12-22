@@ -250,3 +250,16 @@
 .au-2fa-alt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 14px; }
 .ks.ks-v .au-2fa-alt .au-link { padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; }
 .ks.ks-v .au-2fa-alt .au-link:disabled { color: var(--au-mu); text-decoration: none; cursor: default; }
+.au-input .ip-vue { color: var(--au-ink); }
+
+/* Inscription en deux étapes : indicateur et retour à l'étape 1 */
+.au-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: -8px 0 22px; padding: 0; list-style: none; }
+.au-steps li { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 3px solid var(--au-ln); color: var(--au-mu); font-size: 13px; font-weight: 600; transition: border-color .25s ease, color .25s ease; }
+.au-steps li.on { border-top-color: var(--au-accent); color: var(--au-ink); }
+.au-steps li.done { border-top-color: var(--au-accent); color: var(--au-mu); }
+.au-steps-n { display: grid; flex: none; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--au-chip); color: var(--au-mu); font-size: 12px; font-weight: 700; }
+.au-steps li.on .au-steps-n, .au-steps li.done .au-steps-n { background: var(--au-accent); color: #fff; }
+.au-back { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: 0 0 18px; padding: 8px 12px; border: 1px solid var(--au-ln); border-radius: 999px; background: var(--au-field); color: var(--au-ink); font: inherit; font-size: 13px; cursor: pointer; }
+.au-back:hover { border-color: var(--au-ln-hover); }
+.au-back u { color: var(--au-accent-text); text-underline-offset: 2px; }
+.au-main form { scroll-margin-top: 24px; }

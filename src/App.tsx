@@ -20,6 +20,8 @@ const AuCollege = lazy(() => import('./pages/AuCollege.tsx'))
 const AuLycee = lazy(() => import('./pages/AuLycee.tsx'))
 const DansSuperieur = lazy(() => import('./pages/DansSuperieur.tsx'))
 const PourAdultes = lazy(() => import('./pages/PourAdultes.tsx'))
+const StagesIndex = lazy(() => import('./pages/stages/StagesIndex.tsx'))
+const StagePage = lazy(() => import('./pages/stages/StagePage.tsx'))
 const LegalPage = lazy(() => import('./pages/legal/LegalPage.tsx'))
 const AuthPage = lazy(() => import('./app/AuthPage.tsx'))
 const ProfilPage = lazy(() => import('./app/ProfilPage.tsx'))
@@ -149,6 +151,8 @@ function App() {
           <Route path="/au-lycee" element={<AuLycee />} />
           <Route path="/dans-superieur" element={<DansSuperieur />} />
           <Route path="/pour-adultes" element={<PourAdultes />} />
+          <Route path="/stages" element={<StagesIndex />} />
+          <Route path="/stages/:slug" element={<StagePage />} />
           {['mentions-legales', 'conditions-generales', 'donnees-personnelles', 'cookies'].map((slug) => (
             <Route key={slug} path={`/${slug}`} element={<LegalPage slug={slug} />} />
           ))}

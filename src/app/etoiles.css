@@ -1,0 +1,24 @@
+.et { display: inline-flex; align-items: center; gap: 1px; vertical-align: middle; }
+.et-svg .et-vide { fill: #e4e4e4; }
+.et-svg .et-plein { fill: #f5b800; }
+:root[data-theme="dark"] .et-svg .et-vide { fill: #3a3a3a; }
+.et-val { margin-left: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.et-saisie { display: grid; justify-items: center; gap: 6px; }
+.et-boutons { display: flex; gap: 4px; }
+.et-boutons button { padding: 2px; border: 0; border-radius: 8px; background: none; cursor: pointer; transition: transform .15s ease; }
+.et-boutons button:hover { transform: scale(1.12); }
+.et-boutons button:focus-visible { outline: 2px solid #f5b800; outline-offset: 2px; }
+.et-boutons button.on .et-plein { filter: drop-shadow(0 1px 2px rgba(224, 168, 0, .45)); }
+.et-libelle { min-height: 18px; color: var(--ks-mu, #666); font-size: 13px; font-weight: 600; }
+
+/* Formulaire de note (espace famille) */
+.na { display: grid; gap: 16px; }
+.na-lead { margin: 0; text-align: center; }
+.na-champ { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.na-champ small { color: var(--ks-mu, #777); font-weight: 400; }
+.na-champ textarea { width: 100%; min-height: 96px; padding: 10px 12px; border: 1px solid var(--ks-ln, #e5e5e5); border-radius: 10px; background: var(--ks-card, #fff); color: inherit; font: inherit; font-weight: 400; resize: vertical; }
+.na-compte { justify-self: end; }
+.na-info { margin: -6px 0 0; }
+.cm-note { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--ks-ln, #e5e5e5); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 12.5px; cursor: pointer; }
+.cm-note u { text-underline-offset: 2px; }
+.cm-note:hover { border-color: #f5b800; }

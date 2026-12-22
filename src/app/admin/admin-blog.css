@@ -39,3 +39,7 @@
   .ab-grid { grid-template-columns: 1fr; }
   .ab-acts-row { grid-column: 1 / -1; justify-content: flex-start; }
 }
+/* Filtres supplémentaires (catégorie, mot-clé, période, durée, image) */
+.ab-filtres { flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin: 10px 0 4px; }
+.ab-filtres .sh-select { max-width: 240px; }
+.ab-compte { margin: 6px 0 12px; }

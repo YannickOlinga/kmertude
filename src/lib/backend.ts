@@ -763,3 +763,13 @@ export type BilanPeriodique = {
 }
 // Famille : uniquement les bilans validés / publiés (filtré par le serveur)
 export const listBilans = (query: { beneficiaire_id?: number; mission_id?: number }) => getAll<BilanPeriodique>('/bilans-periodiques', query)
+
+// Avis des familles sur les enseignants : note en étoiles (1 à 5, stockée ×100) et commentaire facultatif
+export type Avis = {
+  id: number; famille_id: number; enseignant_id: number; mission_id: number | null
+  note_globale: number; note_sur_5: number; commentaire: string | null; created_at: string; est_visible: boolean
+}
+export const listAvis = (query: { enseignant_id?: number; famille_id?: number }) => get<Avis[]>('/reviews', { ...query, limit: 100 })
+export const creerAvis = (data: { famille_id: number; enseignant_id: number; mission_id: number; note_globale: number; commentaire?: string | null }) =>
+  send<Avis>('POST', '/reviews', data)
+export const modifierAvis = (id: number, data: { note_globale: number; commentaire: string | null }) => send<Avis>('PUT', `/reviews/${id}`, data)

@@ -5,7 +5,8 @@ import { Bd, Field, Illu, Loadable, Modal, Msg, type Status } from '../ui'
 import {
   FACTURE_STATUT, dateFr, fcfa, getEncours, initierMomo, listFactures, type Facture,
 } from '../../lib/backend'
-import { isCanonicalPhone, normalizePhone } from '../../lib/teacherApplications'
+import { composerTelephone, localCamerounais, MSG_MOMO, telephoneValide } from '../../lib/telephone'
+import { ChampTelephone } from '../../components/IndicatifPays'
 import { useSession } from '../../lib/session'
 import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
@@ -28,18 +29,18 @@ export default function ClientFactures() {
   })
   const [paying, setPaying] = useState<Facture | null>(null)
   const [op, setOp] = useState<Operateur>('mtn_momo')
-  const [phone, setPhone] = useState(session?.user.phone ?? '')
+  const [phone, setPhone] = useState(localCamerounais(session?.user.phone))
   const [err, setErr] = useState('')
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
 
   const pay = async () => {
     if (!paying) return
-    if (!isCanonicalPhone(phone)) { setErr('Numéro camerounais à 9 chiffres commençant par 6.'); return }
+    if (!telephoneValide('CM', phone)) { setErr(MSG_MOMO); return }
     setBusy(true)
     setErr('')
     try {
-      await initierMomo({ famille_id: paying.famille_id, montant: paying.montant_solde_du_fcfa, moyen_paiement: op, numero_telephone: normalizePhone(phone), facture_id: paying.id })
+      await initierMomo({ famille_id: paying.famille_id, montant: paying.montant_solde_du_fcfa, moyen_paiement: op, numero_telephone: composerTelephone('CM', phone), facture_id: paying.id })
       setSent(true)
       await data.reload()
     } catch (x) {
@@ -142,7 +143,7 @@ export default function ClientFactures() {
                   </button>
                 ))}
               </div>
-              <Field required label="Numéro qui paie"><input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+237 6XX XX XX XX" /></Field>
+              <Field required label="Numéro qui paie"><ChampTelephone fixe value={{ pays: 'CM', local: phone }} onChange={(t) => setPhone(t.local)} /></Field>
               <Msg error={err} />
               <div className="ks-row">
                 <button type="button" className="ks-btn" onClick={close}>Annuler</button>

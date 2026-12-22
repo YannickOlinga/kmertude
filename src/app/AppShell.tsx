@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { displayName, logout, useSession, type UserType } from '../lib/session'
-import { listConversations } from '../lib/backend'
+import { displayName, logout, updateStoredUser, useSession, type UserType } from '../lib/session'
+import { listConversations, updateUser } from '../lib/backend'
 import { BadgeCertifie } from './Certifie'
 import { Icon, type IconName } from './icons'
 import Tour from './Tour'
@@ -16,7 +16,7 @@ import './theme-acad.css'
 import ThemeToggle from './ThemeToggle'
 import LangToggle from './LangToggle'
 import { EleveAvatar } from './EleveAvatar'
-import { avatarCompte, graineCompte } from '../lib/avatarEleve'
+import { avatarCompte, graineCompte, synchroniserAvatarCompte } from '../lib/avatarEleve'
 
 const NAV: Record<UserType, [string, string, IconName][]> = {
   famille: [
@@ -61,6 +61,11 @@ function useUnread(enabled: boolean) {
 function UserBox({ side = false }: { side?: boolean }) {
   const session = useSession()
   const navigate = useNavigate()
+  const user = session?.user
+  useEffect(() => {
+    if (!user) return
+    void synchroniserAvatarCompte(user, (avatar) => updateUser(user.id, { avatar })).then((maj) => { if (maj) updateStoredUser(maj as typeof user) })
+  }, [user])
   if (!session) return null
   const name = displayName(session.user)
   const admin = session.user.user_type === 'administrateur'

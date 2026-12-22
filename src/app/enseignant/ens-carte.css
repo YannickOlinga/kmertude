@@ -1,5 +1,5 @@
 /* Carte de l'accueil enseignant : propositions (losange orange) et élèves actuels (rond bleu) */
-.ec { position: relative; }
+.ec { position: relative; isolation: isolate; }
 .ec-map {
   height: 360px;
   border: 1px solid var(--v-ln, #eee);
@@ -83,3 +83,10 @@
 @keyframes ec-live { to { box-shadow: 0 0 0 6px rgba(47, 179, 68, 0); } }
 @media (prefers-reduced-motion: reduce) { .ec-pin.ec-new, .ec-direct i { animation: none; } }
 .ep-carte-meta { display: inline-flex; align-items: center; gap: 12px; }
+
+/* Carte du réseau (admin) : enseignants = carré violet, familles = rond vert */
+.ec-pin.prof { border-radius: 4px; background: #6d4fd8; }
+.ec-pin.fam { border-radius: 50%; background: #1f9d55; }
+.leaflet-marker-icon:hover .ec-pin.prof, .leaflet-marker-icon:hover .ec-pin.fam { transform: scale(1.2); }
+.ec-pop-tag.prof { background: #5a3fc4; }
+.ec-pop-tag.fam { background: #17803f; }

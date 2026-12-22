@@ -290,3 +290,12 @@ table {
   }
 }
 
+
+/* Fenêtres modales : l'arrière-plan est flouté (et légèrement assombri) */
+.ks-ov,
+.tr-ov,
+.tr-root.no-target .tr-dim,
+.pfm-backdrop {
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+  backdrop-filter: blur(6px) saturate(120%);
+}

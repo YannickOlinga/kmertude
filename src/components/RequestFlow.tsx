@@ -7,6 +7,8 @@ import {
 } from '../lib/teacherRequests'
 import './RequestFlow.css'
 import { Illu } from './Illu'
+import { exempleTelephone } from '../lib/telephone'
+import IndicatifPays from './IndicatifPays'
 
 const STEPS = ['Profil', 'Lieu', 'Classe', 'Matières', 'Coordonnées'] as const
 const PHONE = '+237 622 244 994'
@@ -195,7 +197,10 @@ export default function RequestFlow({ initial, profileChosen = false, onCancel }
               </div>
               <div>
                 <label className="rf-label" htmlFor="rf-phone">Téléphone *</label>
-                <input id="rf-phone" className="rf-input" type="tel" placeholder="6 90 00 00 00" value={data.phone} onChange={(e) => set('phone', e.target.value)} autoComplete="tel" />
+                <div className="rf-input tel-rf">
+                  <IndicatifPays value="CM" fixe />
+                  <input id="rf-phone" type="tel" inputMode="tel" placeholder={exempleTelephone('CM')} value={data.phone} onChange={(e) => set('phone', e.target.value)} autoComplete="tel-national" />
+                </div>
                 {err('phone')}
               </div>
               <div>

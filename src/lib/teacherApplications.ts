@@ -4,6 +4,7 @@
 import { api } from './api'
 import { adoptSession } from './session'
 import { normaliserIdentifiant, normaliserMotDePasse } from './motDePasse'
+import { composerTelephone, PAYS_DEFAUT } from './telephone'
 
 export type MomoOperator = 'mtn_momo' | 'orange_money'
 export type DocumentType = 'cni' | 'cv' | 'diplome' | 'justificatif_etudes' | 'casier_judiciaire' | 'autre'
@@ -13,6 +14,8 @@ export type TeacherApplication = {
   last_name: string
   email: string
   phone: string
+  // Indicatif du pays du téléphone (code ISO, Cameroun par défaut)
+  pays_tel: string
   specialites: string[]
   niveaux_enseignes: string[]
   niveau_etudes: string
@@ -59,6 +62,7 @@ export const EMPTY_APPLICATION: TeacherApplication = {
   last_name: '',
   email: '',
   phone: '',
+  pays_tel: PAYS_DEFAUT,
   specialites: [],
   niveaux_enseignes: [],
   niveau_etudes: '',
@@ -120,7 +124,7 @@ export async function submitApplication(a: TeacherApplication, session: SubmitSe
         user_type: 'enseignant',
         first_name: a.first_name.trim(),
         last_name: a.last_name.trim(),
-        phone: normalizePhone(a.phone),
+        phone: composerTelephone(a.pays_tel, a.phone),
         // Le backend n'a pas de champ « niveaux enseignés » : on les ajoute aux spécialités
         specialites: `${a.specialites.join(', ')} — Niveaux : ${a.niveaux_enseignes.join(', ')}`,
         niveau_etudes: a.niveau_etudes,
@@ -138,7 +142,7 @@ export async function submitApplication(a: TeacherApplication, session: SubmitSe
       token,
       body: JSON.stringify({
         operateur: a.operateur,
-        numero_mobile_money: normalizePhone(a.numero_momo),
+        numero_mobile_money: composerTelephone('CM', a.numero_momo),
         nom_titulaire_compte: a.nom_titulaire_compte.trim(),
       }),
     })

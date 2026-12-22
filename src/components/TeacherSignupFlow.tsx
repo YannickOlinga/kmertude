@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ACCEPTED_FILES, DOCUMENTS, EMPTY_APPLICATION, NIVEAUX_ENSEIGNES, NIVEAUX_ETUDES, OTHER, SPECIALITES, VILLES,
-  fileError, formatFcfa, isCanonicalPhone, newSession, normalizePhone, parseFcfa, submitApplication,
+  fileError, formatFcfa, newSession, parseFcfa, submitApplication,
   type DocumentType, type TeacherApplication,
 } from '../lib/teacherApplications'
 import { isValidEmail } from '../lib/teacherRequests'
@@ -11,6 +11,8 @@ import './TeacherSignupFlow.css'
 import { Illu } from './Illu'
 import { useReferentiels } from '../app/referentiels'
 import { normaliserMotDePasse } from '../lib/motDePasse'
+import { chiffresLocaux, exempleTelephone, messageTelephone, MSG_MOMO, telephoneValide } from '../lib/telephone'
+import IndicatifPays from './IndicatifPays'
 
 const STEPS = ['Identité', 'Compétences', 'Zone', 'Paiement', 'Documents', 'Compte'] as const
 
@@ -22,7 +24,7 @@ function validate(step: number, a: TeacherApplication): Errors {
     if (a.first_name.trim().length < 2) e.first_name = 'Prénom requis.'
     if (a.last_name.trim().length < 2) e.last_name = 'Nom requis.'
     if (!isValidEmail(a.email)) e.email = 'Adresse email invalide.'
-    if (!isCanonicalPhone(a.phone)) e.phone = 'Numéro camerounais commençant par 6 (ex. 6 70 00 00 00).'
+    if (!telephoneValide(a.pays_tel, a.phone)) e.phone = messageTelephone(a.pays_tel)
   }
   if (step === 1) {
     if (a.specialites.length === 0) e.specialites = 'Choisissez au moins une matière.'
@@ -37,7 +39,7 @@ function validate(step: number, a: TeacherApplication): Errors {
     if (a.quartier.trim().length < 2) e.quartier = 'Indiquez au moins un quartier.'
   }
   if (step === 3) {
-    if (!isCanonicalPhone(a.numero_momo)) e.numero_momo = 'Numéro Mobile Money au format +2376XXXXXXXX.'
+    if (!telephoneValide('CM', a.numero_momo)) e.numero_momo = MSG_MOMO
     if (a.nom_titulaire_compte.trim().length < 3) e.nom_titulaire_compte = 'Nom du titulaire requis.'
   }
   if (step === 4) {
@@ -95,8 +97,8 @@ export default function TeacherSignupFlow() {
       // Préremplit le Mobile Money et le titulaire à partir de l'identité
       setData((d) => ({
         ...d,
-        phone: normalizePhone(d.phone),
-        numero_momo: d.numero_momo || normalizePhone(d.phone),
+        // Mobile Money : uniquement un numéro camerounais
+        numero_momo: d.numero_momo || (d.pays_tel === 'CM' ? chiffresLocaux('CM', d.phone) : ''),
         nom_titulaire_compte: d.nom_titulaire_compte || `${d.first_name.trim()} ${d.last_name.trim()}`,
       }))
     }
@@ -154,7 +156,11 @@ export default function TeacherSignupFlow() {
               </div>
               <div>
                 <label className="rf-label" htmlFor="ts-phone">Téléphone *</label>
-                <input id="ts-phone" className="rf-input" type="tel" placeholder="6 70 00 00 00" value={data.phone} onChange={(e) => set('phone', e.target.value)} onBlur={() => set('phone', normalizePhone(data.phone))} autoComplete="tel" />
+                <div className="rf-input tel-rf">
+                  <IndicatifPays value={data.pays_tel} onChange={(c) => set('pays_tel', c)} />
+                  <input id="ts-phone" type="tel" inputMode="tel" placeholder={exempleTelephone(data.pays_tel)} value={data.phone}
+                    onChange={(e) => set('phone', e.target.value)} onBlur={() => set('phone', chiffresLocaux(data.pays_tel, data.phone))} autoComplete="tel-national" />
+                </div>
                 {err('phone')}
               </div>
             </div>
@@ -267,7 +273,11 @@ export default function TeacherSignupFlow() {
             <div className="rf-grid ts-gap">
               <div>
                 <label className="rf-label" htmlFor="ts-momo">Numéro Mobile Money *</label>
-                <input id="ts-momo" className="rf-input" type="tel" placeholder="+237 6XX XX XX XX" value={data.numero_momo} onChange={(e) => set('numero_momo', e.target.value)} onBlur={() => set('numero_momo', normalizePhone(data.numero_momo))} />
+                <div className="rf-input tel-rf">
+                  <IndicatifPays value="CM" fixe />
+                  <input id="ts-momo" type="tel" inputMode="tel" placeholder={exempleTelephone('CM')} value={data.numero_momo}
+                    onChange={(e) => set('numero_momo', e.target.value)} onBlur={() => set('numero_momo', chiffresLocaux('CM', data.numero_momo))} />
+                </div>
                 {err('numero_momo')}
               </div>
               <div>

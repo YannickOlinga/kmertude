@@ -9,11 +9,12 @@ import { img } from '../lib/asset'
 import type { LevelData } from '../lib/levels'
 import './LevelPage.css'
 
-export default function LevelPage({ level }: { level: LevelData }) {
+// rubrique / eyebrow / offre : réutilisée par les pages stages (fil d'Ariane, accroche, demande en groupe)
+export default function LevelPage({ level, rubrique, eyebrow, offre }: { level: LevelData; rubrique?: { label: string; to: string }; eyebrow?: string; offre?: 'group' }) {
   const navigate = useNavigate()
   const [classId, setClassId] = useState(level.classes[0].id)
   const current = level.classes.find((c) => c.id === classId) ?? level.classes[0]
-  const contact = () => navigate(`/demande?profile=${level.profile}`)
+  const contact = () => navigate(`/demande?profile=${level.profile}${offre ? `&offer=${offre}` : ''}`)
 
   return (
     <>
@@ -26,14 +27,14 @@ export default function LevelPage({ level }: { level: LevelData }) {
             <nav className="lv-breadcrumb" aria-label="Fil d'Ariane">
               <Link to="/">Accueil</Link>
               <span aria-hidden="true">›</span>
-              <span>Votre niveau</span>
+              {rubrique ? <Link to={rubrique.to}>{rubrique.label}</Link> : <span>Votre niveau</span>}
               <span aria-hidden="true">›</span>
               <span aria-current="page">{level.label}</span>
             </nav>
 
             <div className="lv-hero-grid">
               <div className="lv-hero-text">
-                <span className="lv-eyebrow">Soutien scolaire {level.inLabel}</span>
+                <span className="lv-eyebrow">{eyebrow ?? `Soutien scolaire ${level.inLabel}`}</span>
                 <h1>{level.hero.title}</h1>
                 <p>{level.hero.lead}</p>
                 <div className="lv-actions">

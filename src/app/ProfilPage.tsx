@@ -5,7 +5,8 @@ import { Field, Loadable, Msg } from './ui'
 import { useEnseignant } from './enseignant/useEnseignant'
 import { updateEnseignant, updateUser, type Enseignant } from '../lib/backend'
 import { displayName, updateStoredUser, useSession, type User } from '../lib/session'
-import { isCanonicalPhone, normalizePhone } from '../lib/teacherApplications'
+import { composerTelephone, decomposerTelephone, messageTelephone, telephoneValide } from '../lib/telephone'
+import { ChampTelephone } from '../components/IndicatifPays'
 import { isValidEmail } from '../lib/teacherRequests'
 import { errorMessage } from '../lib/useApi'
 import { AvatarPicker } from './EleveAvatar'
@@ -49,13 +50,14 @@ function PhotoCompte({ user }: { user: User }) {
 }
 
 function Infos({ user }: { user: User }) {
-  const [f, setF] = useState({ first_name: user.first_name ?? '', last_name: user.last_name ?? '', email: user.email, phone: user.phone ?? '' })
+  const [f, setF] = useState({ first_name: user.first_name ?? '', last_name: user.last_name ?? '', email: user.email })
+  const [tel, setTel] = useState(() => decomposerTelephone(user.phone))
   const { msg, busy, submit } = useForm(async () => {
     if (!isValidEmail(f.email)) throw new Error('Adresse email invalide.')
-    if (f.phone && !isCanonicalPhone(f.phone)) throw new Error('Numéro camerounais à 9 chiffres commençant par 6.')
+    if (tel.local.trim() && !telephoneValide(tel.pays, tel.local)) throw new Error(messageTelephone(tel.pays))
     updateStoredUser(await updateUser(user.id, {
       first_name: f.first_name.trim() || null, last_name: f.last_name.trim() || null,
-      email: f.email.trim(), phone: f.phone ? normalizePhone(f.phone) : null,
+      email: f.email.trim(), phone: tel.local.trim() ? composerTelephone(tel.pays, tel.local) : null,
     }))
     return 'Informations enregistrées.'
   })
@@ -67,7 +69,7 @@ function Infos({ user }: { user: User }) {
         <Field label="Nom"><input value={f.last_name} onChange={(e) => setF({ ...f, last_name: e.target.value })} /></Field>
       </div>
       <Field label="Email"><input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
-      <Field label="Téléphone"><input type="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder="+237 6XX XX XX XX" /></Field>
+      <Field label="Téléphone"><ChampTelephone value={tel} onChange={setTel} /></Field>
       <Msg {...msg} />
       <button type="submit" className="ks-btn p" disabled={busy}>Enregistrer</button>
     </form>

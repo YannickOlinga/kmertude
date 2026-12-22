@@ -48,7 +48,7 @@
 /* Éléments pleins couleur « encre » : l'encre devient claire → texte sombre (style « bouton blanc ») */
 :root[data-theme="dark"] .ks.ks-v :is(
   .ad-filters button.on, .ad-req, .ad-score.hi, .ad-tav, .cf2-head-av, .es-chips button.on, .ks-btn.dk,
-  .ks-seg button.on, .ad-cand-av, .cd-block h2 span:not(.ks-req):not(.ks-sr), .cd-stepper button:hover, .cd-who-av, .ch-av, .ch-steps b,
+  .ks-seg button.on, .ad-cand-av, .cd-block h2 span:not(.ks-req):not(.ks-sr), .cd-stepper button:hover, .cd-who-av, .ch-av,
   .ch-todo-ico, .cm-av, .ed-req, .ks-avatar, .ks-msg.mine, .sh-filter.on, .sp-tabs button.on .sp-tab-ico,
   .eh-check li.done .eh-tick, .su-dots i.on
 ) { color: #0a0a0a !important; }
@@ -114,3 +114,5 @@
 :root[data-theme="dark"] .ks.ks-v .kl-dark .kl-title { color: #ededed; }
 :root[data-theme="dark"] .ks.ks-v .kl-dark .kl-sub { color: #a1a1a1; }
 :root[data-theme="dark"] .ks.ks-v .kl-dark .kl-icon::before { background: #111111; }
+:root[data-theme="dark"] .ks .ch-step-ico { background: rgba(245, 184, 0, .16); color: #ffd24d; }
+:root[data-theme="dark"] .ks .ch-step-n { color: #ffd24d; }

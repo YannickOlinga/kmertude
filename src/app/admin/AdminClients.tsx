@@ -8,7 +8,8 @@ import { avatarCompte, graineCompte, initialesDe } from '../../lib/avatarEleve'
 import { Bd, CarteAjout, Field, Loadable, Modal, Msg } from '../ui'
 import { loadClients, type ClientRow } from './clientsData'
 import { createCompteFamille, fcfa } from '../../lib/backend'
-import { isCanonicalPhone, normalizePhone } from '../../lib/teacherApplications'
+import { composerTelephone, messageTelephone, TEL_VIDE, telephoneValide, type Tel } from '../../lib/telephone'
+import { ChampTelephone } from '../../components/IndicatifPays'
 import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
 import './admin.css'
@@ -41,7 +42,8 @@ function motDePasse() {
 
 // Création d'un compte famille par l'admin (ex. client qui a appelé) — l'admin reste connecté
 function NouveauClient({ onClose, onCreated }: { onClose: () => void; onCreated: (userId: number) => void }) {
-  const [f, setF] = useState({ first_name: '', last_name: '', phone: '', email: '', password: motDePasse() })
+  const [f, setF] = useState({ first_name: '', last_name: '', email: '', password: motDePasse() })
+  const [tel, setTel] = useState<Tel>({ ...TEL_VIDE })
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState<{ id: number; login: string } | null>(null)
@@ -49,11 +51,11 @@ function NouveauClient({ onClose, onCreated }: { onClose: () => void; onCreated:
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (f.first_name.trim().length < 2 || f.last_name.trim().length < 2) { setErr('Prénom et nom obligatoires.'); return }
-    if (!isCanonicalPhone(f.phone)) { setErr('Téléphone : 9 chiffres commençant par 6 (+237 6XX XX XX XX).'); return }
+    if (!telephoneValide(tel.pays, tel.local)) { setErr(messageTelephone(tel.pays)); return }
     if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) { setErr('Email invalide.'); return }
     setBusy(true)
     setErr('')
-    const phone = normalizePhone(f.phone)
+    const phone = composerTelephone(tel.pays, tel.local)
     const username = `${f.first_name}.${f.last_name}`.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[^a-z0-9.]/g, '').slice(0, 40) + phone.slice(-3)
     try {
       const res = await createCompteFamille({ username, email: f.email.trim(), password: f.password, first_name: f.first_name.trim(), last_name: f.last_name.trim(), phone })
@@ -83,7 +85,7 @@ function NouveauClient({ onClose, onCreated }: { onClose: () => void; onCreated:
           <Field required label="Prénom"><input value={f.first_name} onChange={(e) => set('first_name', e.target.value)} autoFocus /></Field>
           <Field required label="Nom"><input value={f.last_name} onChange={(e) => set('last_name', e.target.value)} /></Field>
         </div>
-        <Field required label="Téléphone"><input type="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+237 6XX XX XX XX" /></Field>
+        <Field required label="Téléphone"><ChampTelephone value={tel} onChange={setTel} /></Field>
         <Field required label="Email"><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} /></Field>
         <Field required label="Mot de passe provisoire">
           <span className="cf2-pass">
