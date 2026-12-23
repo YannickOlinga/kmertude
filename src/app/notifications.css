@@ -40,7 +40,7 @@
   display: flex;
   flex-direction: column;
   width: min(380px, calc(100vw - 24px));
-  max-height: min(560px, calc(100vh - 90px));
+  max-height: min(560px, calc(100vh / var(--z, 1) - 90px));
   border: 1px solid var(--ks-ln);
   border-radius: 14px;
   background: var(--ks-card);
@@ -113,14 +113,14 @@
   .ks-side .nb-panel {
     position: fixed; top: auto; right: auto; bottom: 12px; left: calc(var(--side-w, 248px) + 12px);
     width: min(400px, calc(100vw - var(--side-w, 248px) - 24px));
-    max-height: min(560px, calc(100vh - 24px));
+    max-height: min(560px, calc(100vh / var(--z, 1) - 24px));
     transform-origin: bottom left;
     animation-name: nb-in-side;
   }
 }
 
 @media (max-width: 768px) {
-  .nb-panel { position: fixed; top: 64px; right: 12px; left: 12px; width: auto; max-height: calc(100vh - 160px); }
+  .nb-panel { position: fixed; top: 64px; right: 12px; left: 12px; width: auto; max-height: calc(100vh / var(--z, 1) - 160px); }
   .nb-toasts { right: 12px; left: 12px; bottom: 84px; width: auto; }
 }
 

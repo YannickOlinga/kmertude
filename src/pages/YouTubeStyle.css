@@ -194,7 +194,7 @@ body {
   left: 0;
   top: 56px;
   width: 240px;
-  height: calc(100vh - 56px);
+  height: calc(100vh / var(--z, 1) - 56px);
   background-color: #ffffff;
   overflow-y: auto;
   z-index: 2019;
@@ -251,7 +251,7 @@ body {
 /* Main Content */
 .youtube-main { 
   padding-top: 56px;
-  min-height: 100vh;
+  min-height: calc(100vh / var(--z, 1));
   background-color: #f9f9f9;
 }
 

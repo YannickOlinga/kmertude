@@ -38,6 +38,24 @@
   --km-violet-light: #eef6f1;
 }
 
+/* ---------- Échelle globale selon l'écran ----------
+   Le site est dessiné pour un grand écran (≥ 1600 × 900). Sur les portables et les écrans
+   avec le zoom système de Windows (125 %, 150 %), tout paraissait trop gros : on réduit
+   l'ensemble du rendu avec un zoom proportionnel, selon la largeur ET la hauteur disponibles.
+   La règle la plus petite qui s'applique l'emporte. Tablettes et mobiles (≤ 1024 px) ont leurs propres styles.
+   Les hauteurs « plein écran » (100vh) sont divisées par --z pour rester pleine hauteur. */
+:root { --z: 1; }
+@media (min-width: 1025px) and (max-width: 1599.98px), (min-width: 1025px) and (max-height: 899.98px) {
+  :root { --z: .92; }
+}
+@media (min-width: 1025px) and (max-width: 1439.98px), (min-width: 1025px) and (max-height: 799.98px) {
+  :root { --z: .85; }
+}
+@media (min-width: 1025px) and (max-width: 1279.98px), (min-width: 1025px) and (max-height: 679.98px) {
+  :root { --z: .8; }
+}
+html { zoom: var(--z); }
+
 /* Global Responsive Styles */
 * {
   box-sizing: border-box;

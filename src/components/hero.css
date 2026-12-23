@@ -2,7 +2,8 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 700px;
+  /* Tient dans l'écran sous la barre de navigation (≈ 130 px), entre 480 et 700 px */
+  min-height: clamp(480px, calc(100vh / var(--z, 1) - 130px), 700px);
   overflow: hidden;
   isolation: isolate;
   font-family: 'Gabarito', sans-serif;

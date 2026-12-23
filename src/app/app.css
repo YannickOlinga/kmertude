@@ -23,7 +23,7 @@
   --ks-okb: #e1f3e8;
   --ks-wnb: #fcefd6;
   --ks-erb: #fae3e0;
-  min-height: 100vh;
+  min-height: calc(100vh / var(--z, 1));
   display: flex;
   flex-direction: column;
   background: var(--ks-bg);
@@ -133,7 +133,7 @@
   color: #fff;
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: calc(100vh / var(--z, 1));
   box-sizing: border-box;
 }
 .ks-side .ks-brand { margin: 0 10px 6px; }

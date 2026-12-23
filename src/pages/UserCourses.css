@@ -1,7 +1,7 @@
 /* User Courses Page */
 
 .user-courses {
-  min-height: 100vh;
+  min-height: calc(100vh / var(--z, 1));
   background: #f8f9fa;
 }
 

@@ -1,7 +1,7 @@
 body {
     background-color: #ffffff;
     color: #000;
-    height: 100vh;
+    height: calc(100vh / var(--z, 1));
     width: 100vw;
     margin: 0;
     padding: 0;

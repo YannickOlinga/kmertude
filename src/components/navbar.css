@@ -434,7 +434,7 @@
         right: -100%;
         width: 85%;
         max-width: 320px;
-        height: 100vh;
+        height: calc(100vh / var(--z, 1));
         background: white;
         flex-direction: column;
         gap: 0;
@@ -855,7 +855,7 @@
   top: 0;
   right: -100%;
   width: min(88vw, 340px);
-  height: 100vh;
+  height: calc(100vh / var(--z, 1));
   background: #ffffff;
   z-index: 1002;
   box-shadow: -10px 0 30px rgba(15, 23, 42, 0.15);

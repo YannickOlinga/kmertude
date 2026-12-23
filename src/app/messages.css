@@ -2,14 +2,14 @@
 .ms {
   display: grid;
   grid-template-columns: 340px minmax(0, 1fr);
-  height: calc(100vh - 140px);
+  height: calc(100vh / var(--z, 1) - 140px);
   min-height: 480px;
   overflow: hidden;
   border: 1px solid var(--ks-ln);
   border-radius: 16px;
   background: var(--ks-card);
 }
-.ks-admin .ms { height: calc(100vh - 84px); }
+.ks-admin .ms { height: calc(100vh / var(--z, 1) - 84px); }
 
 /* ---------- Liste ---------- */
 .ms-list { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--ks-ln); }
@@ -184,7 +184,7 @@
 
 /* ---------- Mobile : liste OU conversation ---------- */
 @media (max-width: 768px) {
-  .ms { grid-template-columns: 1fr; height: calc(100vh - 56px - 64px - 36px); min-height: 0; border-radius: 12px; }
+  .ms { grid-template-columns: 1fr; height: calc(100vh / var(--z, 1) - 56px - 64px - 36px); min-height: 0; border-radius: 12px; }
   .ms.has-open .ms-list, .ms:not(.has-open) .ms-thread { display: none; }
   .ms-list { border-right: 0; }
   .ms-back { display: grid; }
