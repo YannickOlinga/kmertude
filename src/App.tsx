@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react'
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom'
 import { trackPage } from './lib/analytics'
 import CookieBanner from './components/CookieBanner.tsx'
 import Home from './pages/home.tsx'
@@ -63,6 +63,19 @@ function PageTracker() {
   return null
 }
 
+// Nouvelle page ouverte par un lien ou un bouton : on repart du haut.
+// Sauf retour/avance du navigateur (il restaure la position) et liens vers une ancre (#villes…),
+// gérés par la section visée.
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+  const type = useNavigationType()
+  useEffect(() => {
+    if (type === 'POP' || hash) return
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [pathname, hash, type])
+  return null
+}
+
 // Ancienne URL de connexion : renvoie vers /login en conservant les paramètres
 function LegacyAuthRedirect() {
   const { search } = useLocation()
@@ -96,6 +109,7 @@ function App() {
   return (
     <Router basename={import.meta.env.BASE_URL}>
       <PageTracker />
+      <ScrollToTop />
       <CookieBanner />
       {/* Assistant du site (bulle en bas à droite), chargé à part pour ne pas alourdir la page */}
       <Suspense fallback={null}><Chatbot /></Suspense>
