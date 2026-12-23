@@ -11,7 +11,7 @@ const NOMS: [cle: string, nom: string][] = [
   ['dschang', 'Dschang'], ['ebolowa', 'Ebolowa'], ['edea', 'Edéa'], ['garoua', 'Garoua'], ['kribi', 'Kribi'],
   ['kumba', 'Kumba'], ['limbe', 'Limbé'], ['maroua', 'Maroua'], ['ngaoundere', 'Ngaoundéré'], ['yaounde', 'Yaoundé'],
 ]
-const GRANDES = ['yaounde', 'douala']
+const GRANDES = ['yaounde', 'douala', 'bafoussam']
 const lien = (nom: string) => `/demande?city=${encodeURIComponent(nom)}`
 
 // Même projection pour le contour et les villes : 40 unités par degré, longitudes resserrées à 7° N
@@ -82,8 +82,10 @@ export default function ContactCarteSection() {
               <Link key={cle} to={lien(nom)} className={`km-carte-ville${GRANDES.includes(cle) ? ' grande' : ''}`} aria-label={nom}>
                 <circle className="zone" cx={x} cy={y} r="11" />
                 <circle className="point" cx={x} cy={y} r={GRANDES.includes(cle) ? 9 : 5.5} />
-                {/* Douala : nom posé côté mer, ses voisines sont trop proches */}
-                <text x={cle === 'douala' ? x - 8 : x} y={cle === 'douala' ? y + 32 : y - 15} textAnchor={cle === 'douala' ? 'end' : 'middle'}>{nom}</text>
+                {/* Douala : nom posé côté mer ; Bafoussam : à droite (Bamenda et Dschang sont juste au-dessus et à gauche) */}
+                {cle === 'douala' ? <text x={x - 8} y={y + 32} textAnchor="end">{nom}</text>
+                  : cle === 'bafoussam' ? <text x={x + 15} y={y + 6} textAnchor="start">{nom}</text>
+                  : <text x={x} y={y - 15} textAnchor="middle">{nom}</text>}
               </Link>
             )
           })}
