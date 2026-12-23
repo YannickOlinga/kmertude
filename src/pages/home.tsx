@@ -7,7 +7,6 @@ import NearYouSection from '../components/NearYouSection'
 import FormSection from '../components/FormSection'
 import TestimonialSection from '../components/TestimonialSection'
 import TrustSection from '../components/TrustSection'
-import MatieresSection from '../components/MatieresSection'
 import Footer from '../components/Footer'
 import LazyOnView from '../components/LazyOnView'
 import NewsletterSection from '../components/NewsletterSection'
@@ -24,7 +23,6 @@ export default function home() {
     <div>
       <Navbar />
       <Hero />
-      <Reveal><MatieresSection /></Reveal>
       <Reveal><TeacherSelectionSection /></Reveal>
       <Reveal><AcadomiaInspiredSection /></Reveal>
       <Reveal><NearYouSection /></Reveal>
