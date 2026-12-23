@@ -127,6 +127,7 @@ export function requestFromParams(params: URLSearchParams): Partial<TeacherReque
   const offer = params.get('offer')
   if (offer === 'group') out.format = 'stage'
   if (offer === 'individual') out.format = 'domicile'
+  if (offer === 'online') out.format = 'en-ligne'
   const city = params.get('city')
   if (city) out.city = city
   const level = params.get('level')
