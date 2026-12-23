@@ -3,6 +3,18 @@
 // Pour ajouter une traduction : ajouter une ligne ici, rien d'autre à changer.
 
 export const EN: Record<string, string> = {
+  'Skillway en chiffres': 'Skillway in figures',
+  'pour vous présenter un enseignant, en moyenne': 'to introduce you to a teacher, on average',
+  'minimum pour tous nos enseignants': 'minimum for all our teachers',
+  'Bac+3': 'Bachelor',
+  'niveaux': 'levels',
+  'du primaire aux adultes': 'from primary school to adults',
+  'le bilan personnalisé et le rappel d’un conseiller': 'for the personalised assessment and an advisor’s call back',
+  'Parlons-en ensemble': 'Let’s talk about it',
+  'Me faire rappeler': 'Call me back',
+  'Envoyer un message': 'Send a message',
+  'Sélectionner une ville': 'Select a city',
+  'Carte du Cameroun : choisissez votre ville': 'Map of Cameroon: choose your city',
   'Numéro Mobile Money camerounais : 9 chiffres commençant par 6 (ex. 6 70 00 00 00).': 'Cameroonian Mobile Money number: 9 digits starting with 6 (e.g. 6 70 00 00 00).',
   'Numéro camerounais uniquement': 'Cameroonian numbers only',
   'Numéro camerounais à 9 chiffres commençant par 6 (ex. 6 70 00 00 00).': 'Cameroonian number: 9 digits starting with 6 (e.g. 6 70 00 00 00).',

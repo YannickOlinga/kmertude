@@ -157,3 +157,6 @@
   .testimonial-card { flex: 0 0 min(84%, 340px); scroll-snap-align: center; box-shadow: 0 4px 14px rgba(0, 0, 0, .06); }
   .testimonial-card:hover { transform: none; }
 }
+
+/* Guillemets roses */
+.testimonial-quote { display: block; margin: 0 0 12px; color: var(--sw-framboise, #e5487f); }

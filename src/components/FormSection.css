@@ -179,3 +179,14 @@
     font-size: 14px;
   }
 }
+
+/* Boutons des cartes : toute la largeur, alignés en bas ; au survol, fond clair, contour et texte vert forêt */
+.service-card { display: flex; flex-direction: column; }
+.service-card p { flex: 1; }
+.service-card .button.primary {
+  width: 100%; min-height: 54px; border: 2px solid #0b3d2e; border-radius: 6px;
+  font-family: var(--sw-titre); font-size: 1rem; letter-spacing: .02em;
+  transition: background .35s ease, color .35s ease;
+}
+.service-card .button.primary::before, .service-card .button.primary::after { content: none; }
+.service-card .button.primary:is(:hover, :focus-visible) { background: #d3e8dc; color: #0b3d2e; transform: none; box-shadow: none; }

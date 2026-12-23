@@ -26,7 +26,7 @@ export default function TrustSection() {
   return (
     <section className="trust" aria-labelledby="trust-title">
       <div className="trust-head">
-        <h2 id="trust-title">Ils nous font confiance</h2>
+        <h2 id="trust-title" className="km-ecrit">Ils nous font confiance</h2>
         <p>Familles, élèves et enseignants avancent avec Skillway partout au Cameroun.</p>
       </div>
       <ul className="trust-list" ref={defile} {...c.liste}>

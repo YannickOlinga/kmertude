@@ -24,6 +24,7 @@
   --sw-grad-vert: linear-gradient(0deg, #0b7a41, #35c46f);
   --sw-grad-jaune: linear-gradient(0deg, #f09a00, #ffcb2e);
   --sw-titre: 'Gabarito', Arial, sans-serif;
+  --sw-main: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; /* titres manuscrits du site public */
   --sw-texte: 'Figtree', Arial, sans-serif;
   /* Anciens jetons, conservés pour les composants existants (l'ancien violet devient le vert forêt) */
   --km-green: #17a35a;

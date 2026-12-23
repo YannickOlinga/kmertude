@@ -8,7 +8,7 @@ export default function FormSection() {
   return (
     <section className="form-section">
       <div className="form-section-header">
-        <h2>Découvrir l'offre Skillway !</h2>
+        <h2 className="km-ecrit">Découvrir l'offre Skillway !</h2>
       </div>
       <div className="cards-container">
         <div className="service-card">

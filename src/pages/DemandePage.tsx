@@ -25,7 +25,7 @@ export default function DemandePage() {
         <div className="dm-wrap">
           <header className="dm-head">
             <span className="dm-eyebrow">Demande d’enseignant</span>
-            <h1>Trouvons ensemble le bon enseignant</h1>
+            <h1 className="km-ecrit km-ecrit-g">Trouvons ensemble le bon enseignant</h1>
             <p>Répondez à quelques questions : un conseiller pédagogique vous rappelle avec un bilan et un devis personnalisés.</p>
           </header>
 

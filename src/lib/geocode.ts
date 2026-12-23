@@ -7,7 +7,7 @@ export type Coord = { lat: number; lng: number }
 export type Lieu = { ville: string; arrondissement?: string | null; quartier?: string | null }
 
 // Centres-villes : repli immédiat quand le quartier est introuvable ou que le service ne répond pas
-const VILLES: Record<string, Coord> = {
+export const VILLES: Record<string, Coord> = {
   yaounde: { lat: 3.848, lng: 11.5021 },
   douala: { lat: 4.0511, lng: 9.7679 },
   bafoussam: { lat: 5.4781, lng: 10.4176 },

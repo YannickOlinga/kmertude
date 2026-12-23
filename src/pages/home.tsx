@@ -2,6 +2,8 @@ import { Suspense } from 'react'
 import Navbar from '../components/Navbar'
 import Hero from '../components/hero'
 import AcadomiaInspiredSection from '../components/AcadomiaInspiredSection'
+import ChiffresSection from '../components/ChiffresSection'
+import ContactCarteSection from '../components/ContactCarteSection'
 import TeacherSelectionSection from '../components/TeacherSelectionSection'
 import NearYouSection from '../components/NearYouSection'
 import FormSection from '../components/FormSection'
@@ -23,6 +25,7 @@ export default function home() {
     <div>
       <Navbar />
       <Hero />
+      <Reveal><ChiffresSection /></Reveal>
       <Reveal><TeacherSelectionSection /></Reveal>
       <Reveal><AcadomiaInspiredSection /></Reveal>
       <Reveal><NearYouSection /></Reveal>
@@ -34,6 +37,7 @@ export default function home() {
         </Suspense>
       </LazyOnView>
       <Reveal><TrustSection /></Reveal>
+      <Reveal><ContactCarteSection /></Reveal>
       <Reveal><TestimonialSection /></Reveal>
       <LazyOnView fallback={<SectionPlaceholder height={500} />}>
         <Suspense fallback={<SectionPlaceholder height={500} />}>

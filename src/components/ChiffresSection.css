@@ -1,0 +1,12 @@
+.km-chiffres { padding: clamp(36px, 5vw, 60px) 24px 8px; background: #fff; }
+.km-chiffres ul {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px;
+  max-width: 1180px; margin: 0 auto; padding: 0; list-style: none; text-align: center;
+}
+.km-chiffres strong {
+  display: block; margin-bottom: 8px; white-space: nowrap;
+  font-family: var(--sw-titre); font-size: clamp(2.4rem, 4.4vw, 3.4rem); font-weight: 700; line-height: 1; color: var(--sw-foret);
+}
+.km-chiffres small { font-size: .38em; font-weight: 600; }
+.km-chiffres span { display: block; max-width: 220px; margin: 0 auto; font-size: 1rem; line-height: 1.4; color: #4b5563; }
+@media (max-width: 768px) { .km-chiffres ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; } }

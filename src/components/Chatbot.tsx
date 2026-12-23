@@ -75,6 +75,15 @@ export default function Chatbot() {
     return () => document.removeEventListener('keydown', touche)
   }, [ouvert])
 
+  // Ouverture depuis la page (bouton « Envoyer un message ») : l'événement est annulé quand l'assistant le prend en charge
+  const disponible = Boolean(config)
+  useEffect(() => {
+    if (!disponible) return
+    const ouvrir = (e: Event) => { e.preventDefault(); setOuvert(true) }
+    window.addEventListener('km:assistant', ouvrir)
+    return () => window.removeEventListener('km:assistant', ouvrir)
+  }, [disponible])
+
   // Back-office : l'admin teste le bot depuis sa page dédiée
   if (!config || pathname.startsWith('/admin')) return null
 

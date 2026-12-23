@@ -16,8 +16,7 @@ export default function TeacherSelectionSection() {
     <section className="km-teacher" aria-labelledby="km-teacher-title">
       <div className="km-teacher-inner">
         <header className="km-teacher-header">
-          <h2 id="km-teacher-title">L’accompagnement Skillway</h2>
-          <span className="km-teacher-underline" aria-hidden="true" />
+          <h2 id="km-teacher-title" className="km-ecrit km-ecrit-g">L’accompagnement Skillway</h2>
         </header>
 
         <div className="km-teacher-grid">

@@ -32,7 +32,7 @@ export default function NearYouSection() {
           </p>
 
           <div className="km-near-body">
-            <h2 id="km-near-title">Proches de chez vous</h2>
+            <h2 id="km-near-title" className="km-ecrit">Proches de chez vous</h2>
             <p className="km-near-sub">Nos enseignants disponibles sous 4 jours</p>
             <form className="km-near-form" role="search" onSubmit={handleSubmit}>
               <label htmlFor="km-near-city" className="km-near-sr">Votre ville ou code postal</label>

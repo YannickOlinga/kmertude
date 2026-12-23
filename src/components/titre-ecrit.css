@@ -1,0 +1,27 @@
+/* Titres manuscrits du site public : écriture à la main et petit trait de feutre centré dessous */
+.km-ecrit,
+.lv-title {
+  font-family: var(--sw-main) !important;
+  font-size: clamp(2.8rem, 4.4vw, 3.3rem) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.1 !important;
+  color: var(--sw-foret) !important;
+}
+.km-ecrit::after,
+.lv-title::after {
+  content: '';
+  display: block;
+  width: 58px;
+  height: 12px;
+  margin: 6px auto 0;
+  background: var(--sw-framboise);
+  -webkit-mask: var(--km-trait) center / contain no-repeat;
+  mask: var(--km-trait) center / contain no-repeat;
+}
+.km-ecrit,
+.lv-title {
+  --km-trait: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 12'%3E%3Cpath d='M3 8.5C17 4 36 2.5 55 4.5' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+/* Titre aligné à gauche : le trait suit */
+.km-ecrit-g::after { margin-left: 4px; }

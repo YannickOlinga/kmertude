@@ -1,0 +1,48 @@
+.km-contact { padding: 40px 24px; background: var(--km-violet-light, #eef6f1); }
+.km-contact-inner {
+  display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 380px); justify-content: center; align-items: center;
+  gap: clamp(32px, 9vw, 130px); max-width: 1180px; margin: 0 auto;
+}
+.km-contact-actions { display: grid; gap: 12px; }
+.km-contact-actions h2 { margin: 0 0 14px; }
+
+.km-contact .km-contact-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 52px; padding: 12px 20px; border: 2px solid transparent; border-radius: 8px;
+  background: #fff; color: var(--sw-foret); box-shadow: 0 2px 8px rgba(11, 61, 46, .1);
+  font-family: var(--sw-titre); font-size: 1.05rem; font-weight: 600; text-decoration: none; cursor: pointer;
+  transition: background .3s ease, color .3s ease, border-color .3s ease;
+}
+.km-contact .km-contact-btn:hover { background: #d3e8dc; border-color: var(--sw-foret); transform: none; box-shadow: none; }
+.km-contact .km-contact-btn.tel { background: var(--sw-rose-fonce); color: #fff; }
+.km-contact .km-contact-btn.tel:hover { background: var(--sw-rose-pale); border-color: var(--sw-rose-fonce); color: var(--sw-rose-encre); }
+.km-contact .km-contact-btn:focus-visible { outline: 3px solid var(--sw-feuille); outline-offset: 2px; }
+
+.km-contact-ville { display: grid; gap: 6px; margin-top: 6px; font-size: .95rem; font-weight: 600; color: var(--sw-foret); }
+.km-contact-ville select {
+  width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid #a9c4b6; border-radius: 8px;
+  background: #fff; color: var(--sw-foret); font-size: 1rem; cursor: pointer;
+}
+
+.km-carte { display: block; width: 100%; height: auto; max-height: 470px; overflow: visible; }
+.km-carte-ombre { fill: #b9d6c6; }
+.km-carte-pays { fill: #d3e8dc; stroke: var(--sw-foret); stroke-width: 2.5; stroke-linejoin: round; }
+.km-carte-ville { cursor: pointer; outline: none; }
+.km-carte-ville .zone { fill: transparent; }
+.km-carte-ville .point { fill: var(--sw-feuille); transition: fill .2s ease; }
+.km-carte-ville text {
+  font-family: var(--sw-titre); font-size: 18px; font-weight: 600; fill: var(--sw-foret);
+  stroke: #fff; stroke-width: 5px; paint-order: stroke; stroke-linejoin: round;
+  opacity: 0; pointer-events: none; transition: opacity .2s ease;
+}
+.km-carte-ville.grande text, .km-carte-ville:is(:hover, :focus-visible) text { opacity: 1; }
+/* Au survol d'une ville, les noms fixes s'effacent pour ne pas se chevaucher */
+.km-carte:has(.km-carte-ville:is(:hover, :focus-visible)) .grande:not(:hover, :focus-visible) text { opacity: 0; }
+.km-carte-ville:is(:hover, :focus-visible) .point { fill: var(--sw-framboise); }
+.km-carte-ville:focus-visible .zone { stroke: var(--sw-foret); stroke-width: 2; }
+
+@media (max-width: 768px) {
+  .km-contact { padding: 40px 20px; }
+  .km-contact-inner { grid-template-columns: minmax(0, 1fr); }
+  .km-carte { max-height: 380px; }
+}

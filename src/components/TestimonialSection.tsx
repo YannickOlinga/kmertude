@@ -17,7 +17,7 @@ export default function TestimonialSection() {
   return (
     <section className="testimonial-section">
       <div className="testimonial-header">
-        <h2>Ce qu’ils en disent</h2>
+        <h2 className="km-ecrit">Ce qu’ils en disent</h2>
       </div>
 
       <div className="testimonials-container" ref={defile} {...c.liste}>
@@ -29,6 +29,10 @@ export default function TestimonialSection() {
                 <span className="review-date">{a.date}</span>
               </div>
             </div>
+            {/* Guillemets roses : on voit d'un coup d'œil que quelqu'un parle */}
+            <svg className="testimonial-quote" viewBox="0 0 34 24" width="34" height="24" aria-hidden="true">
+              <path d="M7.5 0A7.5 7.5 0 0 0 7 15c-.3 3-2 5.3-4.6 6.7L4 24c6.5-2.7 11-8.3 11-16A7.5 7.5 0 0 0 7.5 0zM26.5 0A7.5 7.5 0 0 0 26 15c-.3 3-2 5.3-4.6 6.7L23 24c6.5-2.7 11-8.3 11-16A7.5 7.5 0 0 0 26.5 0z" fill="currentColor" />
+            </svg>
             <h3 className="testimonial-title">{a.titre}</h3>
             <p className="testimonial-text">{a.texte}</p>
           </div>
