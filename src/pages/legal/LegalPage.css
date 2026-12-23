@@ -3,13 +3,13 @@
   --lg-ink: #111;
   --lg-mu: #5d6670;
   --lg-ln: #e6ebef;
-  --lg-green: #22c55e;
-  --lg-green-d: #15803d;
+  --lg-green: #17a35a;
+  --lg-green-d: #0b7a41;
   --lg-green-l: #ecfbf1;
   padding-bottom: 72px;
   background: #f6f9fb;
   color: var(--lg-ink);
-  font-family: 'Montserrat', 'Poppins', system-ui, sans-serif;
+  font-family: 'Gabarito', system-ui, sans-serif;
 }
 
 /* En-tête */
@@ -22,8 +22,8 @@
 }
 .lg-hero h1 {
   margin: 16px 0 12px;
-  font-family: 'Anton', 'Montserrat', sans-serif; font-weight: 400;
-  font-size: clamp(2rem, 4.6vw, 3.2rem); line-height: 1.05; letter-spacing: .01em; text-transform: uppercase;
+  font-family: 'Gabarito', Arial, sans-serif; font-weight: 600;
+  font-size: clamp(2rem, 4.6vw, 3.2rem); line-height: 1.05; letter-spacing: .01em; text-transform: none;
 }
 .lg-hero h1::after { content: ''; display: block; width: 56px; height: 5px; margin-top: 14px; border-radius: 99px; background: var(--lg-green); }
 .lg-intro { max-width: 760px; margin: 0; color: #2b3138; font-size: 16.5px; line-height: 1.65; }

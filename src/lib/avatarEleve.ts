@@ -9,7 +9,7 @@ export type Teinte = { nom: string; bg: string; ink: string }
 export const TEINTES: Teinte[] = [
   { nom: 'Bleu ciel', bg: '#cfe8fb', ink: '#1d4b73' },
   { nom: 'Menthe', bg: '#cdeedd', ink: '#1b5a3d' },
-  { nom: 'Lavande', bg: '#e2dbf7', ink: '#47368a' },
+  { nom: 'Lavande', bg: '#dcefe3', ink: '#47368a' },
   { nom: 'Pêche', bg: '#fde0cc', ink: '#83401a' },
   { nom: 'Rose poudré', bg: '#f8d7e5', ink: '#87304f' },
   { nom: 'Jaune beurre', bg: '#f6ebbd', ink: '#665112' },
@@ -34,7 +34,7 @@ export const AVATARS: AvatarDef[] = [
   { id: 'eleve-1', nom: 'Cheveux courts', peau: '#8d5a3b', cheveux: '#1f1410', coiffure: 'court', haut: '#3b82c4', fond: '#cfe8fb' },
   { id: 'eleve-2', nom: 'Couettes', peau: '#6b4226', cheveux: '#1a110c', coiffure: 'couettes', haut: '#e46a9a', fond: '#f8d7e5' },
   { id: 'eleve-3', nom: 'Afro', peau: '#a86b45', cheveux: '#2a1a12', coiffure: 'afro', haut: '#2f9e6b', fond: '#cdeedd' },
-  { id: 'eleve-4', nom: 'Tresses', peau: '#5a3620', cheveux: '#1a110c', coiffure: 'tresses', haut: '#7c5ce6', fond: '#e2dbf7' },
+  { id: 'eleve-4', nom: 'Tresses', peau: '#5a3620', cheveux: '#1a110c', coiffure: 'tresses', haut: '#7c5ce6', fond: '#dcefe3' },
   { id: 'eleve-5', nom: 'Casquette', peau: '#c08457', cheveux: '#2a1a12', coiffure: 'casquette', haut: '#e0803a', fond: '#fde0cc', accent: '#d9534f' },
   { id: 'eleve-6', nom: 'Chignon', peau: '#8d5a3b', cheveux: '#1f1410', coiffure: 'chignon', haut: '#c9a227', fond: '#f6ebbd' },
   { id: 'eleve-7', nom: 'Bandeau', peau: '#6b4226', cheveux: '#1a110c', coiffure: 'bandeau', haut: '#2a9d9d', fond: '#cdeeee', accent: '#f08bb3' },

@@ -51,7 +51,7 @@ export default function NewsletterSection() {
             <g transform="rotate(-16 120 50)">
               <rect x="82" y="22" width="78" height="52" rx="5" fill="#fff" stroke="#1a1a1a" strokeWidth="3" />
               <path d="M82 26l39 28 39-28" fill="none" stroke="#1a1a1a" strokeWidth="3" strokeLinejoin="round" />
-              <text x="121" y="58" textAnchor="middle" fontSize="22" fontWeight="700" fill="#6b46c1">@</text>
+              <text x="121" y="58" textAnchor="middle" fontSize="22" fontWeight="700" fill="#0b3d2e">@</text>
             </g>
           </svg>
 
@@ -97,7 +97,7 @@ export default function NewsletterSection() {
 
             <p className="nl-legal">
               <span aria-hidden="true">*</span> Champs obligatoires<br />
-              En soumettant ce formulaire, j’accepte que Kmertude utilise mon email uniquement pour m’envoyer sa newsletter. Désinscription possible à tout moment.
+              En soumettant ce formulaire, j’accepte que Skillway utilise mon email uniquement pour m’envoyer sa newsletter. Désinscription possible à tout moment.
             </p>
           </div>
         </div>

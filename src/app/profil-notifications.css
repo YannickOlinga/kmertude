@@ -18,10 +18,10 @@
 .pn-table tr:last-child th, .pn-table tr:last-child td { border-bottom: 0; }
 .pn-switch { position: relative; display: inline-block; width: 40px; min-width: 0; height: 24px; min-height: 0; padding: 0; border: 0; border-radius: 999px; background: var(--ks-ln, #d9d9d9); cursor: pointer; transition: background-color .2s ease; vertical-align: middle; }
 .pn-switch i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); transition: transform .2s ease; }
-.pn-switch.on { background: var(--a-trait, #6cc847); }
+.pn-switch.on { background: var(--a-trait, #17a35a); }
 .pn-switch.on i { transform: translateX(16px); }
 .pn-switch:disabled { cursor: not-allowed; opacity: .45; }
-.pn-switch:focus-visible { outline: 2px solid var(--a-trait, #6cc847); outline-offset: 2px; }
+.pn-switch:focus-visible { outline: 2px solid var(--a-trait, #17a35a); outline-offset: 2px; }
 .pn-pied { margin: 0 !important; }
 @media (max-width: 560px) {
   .pn-canaux { grid-template-columns: 1fr; }

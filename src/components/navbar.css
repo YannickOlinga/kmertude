@@ -12,7 +12,7 @@
     position: sticky;
     top: 0;
     z-index: 1001;
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Figtree', sans-serif;
     transition: all 0.3s ease;
 }
 
@@ -63,7 +63,7 @@
 }
 
 .navbar-phone {
-    background: #f5b800;
+    background: #ffd23f;
     color: #1a1a1a !important;
     padding: 6px 12px;
     border-radius: 20px;
@@ -71,7 +71,7 @@
 }
 
 .navbar-phone:hover {
-    background: #e0a800;
+    background: #f7b500;
     color: #1a1a1a !important;
 }
 
@@ -116,7 +116,7 @@
 .logo-icon {
     width: 20px;
     height: 20px;
-    background: linear-gradient(135deg, #22c55e, #16a34a);
+    background: #0b7a41;
     border-radius: 50%;
     position: relative;
 }
@@ -166,11 +166,11 @@
 }
 
 .nav-link:hover {
-    color: #16a34a;
+    color: #0b7a41;
 }
 
 .navbar.scrolled .nav-link:hover {
-    color: #16a34a;
+    color: #0b7a41;
 }
 
 .nav-link::after {
@@ -180,7 +180,7 @@
     left: 0;
     width: 0;
     height: 2px;
-    background: #6b46c1;
+    background: #0b3d2e;
     transition: width 0.3s ease;
 }
 
@@ -236,7 +236,7 @@
 }
 
 .dropdown-image-content h3 {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Figtree', sans-serif;
     font-size: 18px;
     font-weight: 600;
     color: rgba(255, 255, 255, 0.8);
@@ -244,7 +244,7 @@
 }
 
 .dropdown-image-content p {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Figtree', sans-serif;
     font-size: 14px;
     color: white;
     margin: 0 0 15px 0;
@@ -256,12 +256,12 @@
 }
 
 .btn-tarif {
-    background: #6b46c1;
+    background: #0b3d2e;
     color: white;
     border: none;
     padding: 10px 20px;
     border-radius: 25px;
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Figtree', sans-serif;
     font-weight: 600;
     font-size: 14px;
     cursor: pointer;
@@ -271,12 +271,12 @@
 }
 
 .btn-tarif:hover {
-    background: #5a3aa8;
+    background: #072a20;
     transform: translateY(-2px);
 }
 
 .dropdown-section h3 {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Figtree', sans-serif;
     font-size: 16px;
     font-weight: 600;
     color: rgba(255, 255, 255, 0.8);
@@ -294,7 +294,7 @@
 }
 
 .dropdown-section a {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Figtree', sans-serif;
     font-size: 14px;
     color: #000000;
     text-decoration: none;
@@ -302,16 +302,16 @@
 }
 
 .dropdown-section a:hover {
-    color: #22c55e;
+    color: #17a35a;
 }
 
 .btn-tarif {
-    background: #6b46c1;
+    background: #0b3d2e;
     color: white;
     border: none;
     padding: 12px 24px;
     border-radius: 8px;
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Figtree', sans-serif;
     font-weight: 600;
     font-size: 14px;
     cursor: pointer;
@@ -320,7 +320,7 @@
 }
 
 .btn-tarif:hover {
-    background: #5a3aa8;
+    background: #072a20;
 }
 
 .dropdown-image-section {
@@ -337,7 +337,7 @@
 }
 
 .image-text h4 {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Figtree', sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: rgba(255, 255, 255, 0.8);
@@ -345,14 +345,14 @@
 }
 
 .image-text p {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Figtree', sans-serif;
     font-size: 12px;
     color: white;
     margin: 0;
 }
 
 .stages-methodo-box {
-    background: #6b46c1;
+    background: #0b3d2e;
     color: white;
     padding: 20px;
     border-radius: 8px;
@@ -363,7 +363,7 @@
 }
 
 .stages-methodo-box h3 {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Figtree', sans-serif;
     font-size: 16px;
     font-weight: 600;
     color: white;
@@ -371,7 +371,7 @@
 }
 
 .stages-methodo-box p {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Figtree', sans-serif;
     font-size: 14px;
     color: white;
     margin: 0;
@@ -393,7 +393,7 @@
     display: block;
     width: 25px;
     height: 3px;
-    background: #333;
+    background: #0b3d2e;
     margin: 5px 0;
     transition: 0.3s;
     border-radius: 2px;
@@ -500,7 +500,7 @@
     
     .nav-link:hover {
         background: #f8f9fa;
-        color: #6b46c1;
+        color: #0b3d2e;
     }
     
     .mobile-submenu {
@@ -540,7 +540,7 @@
     .dropdown-section h3 {
         font-size: 14px;
         margin-bottom: 15px;
-        color: #6b46c1;
+        color: #0b3d2e;
         font-weight: 600;
     }
     
@@ -561,7 +561,7 @@
     }
     
     .dropdown-section a:hover {
-        color: #6b46c1;
+        color: #0b3d2e;
         background: #f8f9fa;
     }
     
@@ -594,7 +594,7 @@
         margin: 15px 0 0 0;
         font-size: 14px;
         padding: 12px 20px;
-        background: #6b46c1;
+        background: #0b3d2e;
         color: white;
         text-decoration: none;
         border-radius: 6px;
@@ -603,7 +603,7 @@
     }
     
     .btn-tarif:hover {
-        background: #5a3aa8;
+        background: #072a20;
     }
     
     .overlay {
@@ -689,7 +689,7 @@
 }
 
 .navbar-phone {
-    background: #f5b800;
+    background: #ffd23f;
     color: #1a1a1a !important;
     padding: 6px 12px;
     border-radius: 20px;
@@ -697,7 +697,7 @@
 }
 
 .navbar-phone:hover {
-    background: #e0a800;
+    background: #f7b500;
     color: #1a1a1a !important;
 }
 
@@ -742,7 +742,7 @@
 .logo-icon {
     width: 20px;
     height: 20px;
-    background: linear-gradient(135deg, #22c55e, #16a34a);
+    background: #0b7a41;
     border-radius: 50%;
     position: relative;
 }
@@ -784,7 +784,7 @@
 }
 
 .nav-link:hover {
-    color: #6b46c1;
+    color: #0b3d2e;
 }
 
 .nav-link::after {
@@ -794,7 +794,7 @@
     left: 0;
     width: 0;
     height: 2px;
-    background: #6b46c1;
+    background: #0b3d2e;
     transition: width 0.3s ease;
 }
 
@@ -882,7 +882,7 @@
   border: 1px solid #86efac;
   border-radius: 999px;
   background: #f0fdf4;
-  color: #16a34a;
+  color: #0b7a41;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -990,7 +990,7 @@
     font-weight: 600;
 }
 .navbar:not(.scrolled) .nav-link:hover {
-    color: #16a34a;
+    color: #0b7a41;
 }
 
 /* Ville, téléphone et compte : pilules de même hauteur, sur la ligne du logo */
@@ -1012,9 +1012,9 @@
 }
 .navbar-tools .navbar-item:hover { color: #111; background: #fff; border-color: rgba(17, 17, 17, .22); }
 .navbar-tools .navbar-item .icon { color: #111; }
-.navbar-tools .navbar-phone { color: #1a1a1a !important; background: #f5b800; border-color: #f5b800; font-weight: 600; letter-spacing: .01em; }
+.navbar-tools .navbar-phone { color: #1a1a1a !important; background: #ffd23f; border-color: #ffd23f; font-weight: 600; letter-spacing: .01em; }
 .navbar-tools .navbar-phone .icon { color: #fff; }
-.navbar-tools .navbar-phone:hover { background: #e0a800; border-color: #e0a800; }
+.navbar-tools .navbar-phone:hover { background: #f7b500; border-color: #f7b500; }
 .navbar-tools .navbar-account a { color: #111 !important; }
 
 /* Utilisateur connecté : photo ou avatar + nom à la place de « Mon compte » */
@@ -1025,7 +1025,7 @@
 
 /* Une seule ligne : logo, liens, pilules et bouton ne se coupent jamais */
 .navbar-container { max-width: 1280px; }
-.navbar-main .kl-title, .navbar-main .nav-link, .navbar-menu > button { white-space: nowrap; }
+.navbar-main .nav-link, .navbar-menu > button { white-space: nowrap; }
 .navbar-main { gap: 24px; }
 .navbar-menu { gap: 20px; }
 .navbar-menu .nav-links { gap: 24px; }
@@ -1084,13 +1084,48 @@
   .navbar .mobile-menu-btn span { width: 22px; height: 2.5px; margin: 2.5px 0; }
   .navbar .mobile-menu-btn.active span:nth-child(1) { transform: translateY(5px) rotate(45deg); }
   .navbar .mobile-menu-btn.active span:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
-  .navbar .mobile-menu-btn:focus-visible { outline: 2px solid #6cc847; outline-offset: 2px; }
+  .navbar .mobile-menu-btn:focus-visible { outline: 2px solid #17a35a; outline-offset: 2px; }
 }
 @media (max-width: 380px) {
   .navbar .navbar-container { padding: 0 12px; }
-  .navbar .navbar-logo .kl-title { font-size: 20px; }
+  .navbar .navbar-logo .kl-full { height: 36px; }
 }
 /* Panneau mobile : langue et téléphone en tête */
 .mobile-panel-extra { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 20px; border-bottom: 1px solid rgba(0, 0, 0, .08); }
-.mobile-phone { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: #f5b800; color: #1a1a1a !important; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-.mobile-phone:hover { background: #e0a800; }
+.mobile-phone { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: #ffd23f; color: #1a1a1a !important; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.mobile-phone:hover { background: #f7b500; }
+
+/* ---------- Menus déroulants (charte Skillway) ----------
+   Le panneau est blanc : tous les textes passent en vert forêt (ils étaient blancs, donc invisibles).
+   Sur ordinateur, il est centré sous toute la barre au lieu de l'élément survolé (il débordait à droite). */
+@media (min-width: 993px) {
+    .navbar-container { position: relative; }
+    .nav-item.dropdown { position: static; }
+    .nav-item.dropdown .dropdown-menu,
+    .nav-item.dropdown .dropdown-menu.stages-dropdown {
+        width: min(1200px, calc(100vw - 40px));
+        margin-top: 0;
+    }
+    /* Pont invisible entre le lien et le panneau : le survol ne se perd pas dans l'espace */
+    .nav-item.dropdown .dropdown-menu::before {
+        content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 24px;
+    }
+}
+.dropdown-menu { color: var(--sw-foret, #0b3d2e); }
+.dropdown-image-content h3,
+.dropdown-section h3 {
+    font-family: var(--sw-titre);
+    font-weight: 600;
+    color: var(--sw-foret, #0b3d2e);
+}
+.dropdown-section h3 { font-size: 15px; }
+.dropdown-image-content p { color: rgba(11, 61, 46, .75); }
+.dropdown-section a { color: var(--sw-foret, #0b3d2e); }
+.dropdown-section a:hover,
+.dropdown-section a:focus-visible {
+    color: var(--sw-feuille, #17a35a);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.image-text h4 { color: var(--sw-foret, #0b3d2e); }
+.image-text p { color: rgba(11, 61, 46, .75); }

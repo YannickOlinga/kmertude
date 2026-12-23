@@ -11,7 +11,7 @@
   border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ks-mu, #666); cursor: pointer;
 }
 .dp-del:hover { border-color: var(--v-ln, #e5e5e5); background: var(--v-bg2, #f5f5f5); color: var(--v-redt, #c62828); }
-.dp-del:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(107, 70, 193, .3); }
+.dp-del:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(11, 61, 46, .3); }
 .ks.ks-v .dp-add { display: inline-flex; align-items: center; gap: 6px; }
 .dp-add span { font-size: 16px; line-height: 1; }
 .dp-acts { display: flex; flex-wrap: wrap; gap: 8px; }

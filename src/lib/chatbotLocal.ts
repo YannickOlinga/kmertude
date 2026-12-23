@@ -5,8 +5,8 @@ import type { ChatbotConfig, ChatbotReponse, ChatbotResultat } from './chatbot'
 
 export const CONFIG_LOCALE: ChatbotConfig = {
   actif: true,
-  nom: 'Assistant Kmertude',
-  message_accueil: 'Bonjour 👋 Je suis l’assistant de Kmertude. Je peux vous renseigner sur nos cours particuliers, nos stages ou le fonctionnement du service. Que puis-je faire pour vous ?',
+  nom: 'Assistant Skillway',
+  message_accueil: 'Bonjour 👋 Je suis l’assistant de Skillway. Je peux vous renseigner sur nos cours particuliers, nos stages ou le fonctionnement du service. Que puis-je faire pour vous ?',
   suggestions: [
     'Comment fonctionnent les cours particuliers ?',
     'Comment devenir enseignant ?',
@@ -116,7 +116,7 @@ export function corriger(mot: string, vocabulaire: Set<string> | Map<string, num
 
 const mots_ = (t: string) => new Set(t.split(' '))
 const SALUTATIONS = mots_('bonjour bonsoir salut slt bjr bsr coucou cc hello helo hi hey yo wesh hola re allo alo morning evening')
-const POLITESSE = mots_('a toi vous tous tout le monde la team equipe kmertude assistant bot madame monsieur svp stp there good afternoon les amis chers')
+const POLITESSE = mots_('a toi vous tous tout le monde la team equipe kmertude skillway assistant bot madame monsieur svp stp there good afternoon les amis chers')
 const MERCI = mots_('merci thanks thank thx mrc')
 const OK = mots_('ok okay oki super parfait top cool genial dac daccord nickel compris entendu beaucoup bcp you bien tres d accord much')
 const REFLEXION = mots_('reflechi reflechie reflechis reflechit reflechir hesite hesiter hesitation')
@@ -133,14 +133,14 @@ type Genre = 'salutation' | 'cava' | 'merci' | 'aurevoir' | 'identite' | 'reflex
 // Plusieurs formulations pour ne pas se répéter, et peu de questions suggérées (mêmes textes que le serveur)
 const CONVERSATION: Record<Genre, [string[], number]> = {
   salutation: [[
-    'Bonjour ! Ravi de vous accueillir 😊 Qu’aimeriez-vous savoir sur Kmertude ?',
-    'Bonjour et bienvenue ! Je suis là pour répondre à vos questions sur nos cours et le fonctionnement de Kmertude. Je vous écoute.',
+    'Bonjour ! Ravi de vous accueillir 😊 Qu’aimeriez-vous savoir sur Skillway ?',
+    'Bonjour et bienvenue ! Je suis là pour répondre à vos questions sur nos cours et le fonctionnement de Skillway. Je vous écoute.',
     'Bonjour ! Comment puis-je vous aider aujourd’hui ?',
   ], 2],
   cava: [['Très bien, merci de demander 😊 Dites-moi si je peux vous aider en quoi que ce soit.', 'Ça va très bien, merci ! En quoi puis-je vous être utile ?'], 0],
   merci: [['Avec plaisir ! N’hésitez pas si vous avez une autre question.', 'Je vous en prie, ravi d’avoir pu vous aider 😊', 'Avec plaisir, je reste là si besoin !'], 0],
   aurevoir: [['À bientôt, et bonne continuation ! Si besoin, un conseiller reste joignable au +237 622 244 994, du lundi au samedi de 8 h à 19 h.', 'Au revoir et à très vite 👋 Bonne journée à vous !'], 0],
-  identite: [['Je suis l’assistant virtuel de Kmertude. Je réponds à partir des informations du site, et si vous préférez échanger avec une personne, un conseiller est joignable au +237 622 244 994.'], 0],
+  identite: [['Je suis l’assistant virtuel de Skillway. Je réponds à partir des informations du site, et si vous préférez échanger avec une personne, un conseiller est joignable au +237 622 244 994.'], 0],
   reflexion: [[
     'Bien sûr, prenez tout votre temps 😊 Si vous hésitez, sachez qu’un conseiller pédagogique peut vous aider à y voir plus clair, gratuitement et sans engagement, au +237 622 244 994.',
     'Pas de souci, rien ne presse ! Je reste disponible si une question vous vient.',
@@ -277,7 +277,7 @@ export async function repondreLocal(question: string): Promise<ChatbotReponse> {
     const cle = `${p.url}|${p.section}`
     if (vus.has(cle)) continue
     vus.add(cle)
-    resultats.push({ titre: p.titre || 'Kmertude', section: p.section, extrait: extrait(p.contenu, requete), url: p.url })
+    resultats.push({ titre: p.titre || 'Skillway', section: p.section, extrait: extrait(p.contenu, requete), url: p.url })
   }
   return { id: -1, type: 'contenu', reponse: auHasard(INTROS_CONTENU), lien: null, resultats }
 }

@@ -6,7 +6,7 @@
     position: relative; flex: none; width: 8px; height: 8px; min-width: 0; min-height: 0; padding: 0;
     border: 0; border-radius: 99px; background: #cfd5dd; cursor: pointer; transition: width .25s ease, background .25s ease;
   }
-  .km-dots button.on { width: 22px; background: var(--km-green, #22c55e); }
+  .km-dots button.on { width: 22px; background: var(--km-green, #17a35a); }
   .km-dots button::after { content: ''; position: absolute; inset: -10px -4px; } /* zone de toucher plus grande */
 }
 @media (prefers-reduced-motion: reduce) { .km-dots button { transition: none; } }

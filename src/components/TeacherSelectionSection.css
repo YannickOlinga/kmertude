@@ -2,7 +2,7 @@
   padding: clamp(48px, 7vw, 90px) 24px;
   background: #fff;
   color: #111;
-  font-family: 'Montserrat', 'Poppins', sans-serif;
+  font-family: 'Gabarito', sans-serif;
 }
 
 .km-teacher-inner {
@@ -13,12 +13,12 @@
 .km-teacher-header { margin-bottom: clamp(28px, 4vw, 48px); }
 .km-teacher-header h2 {
   margin: 0;
-  font-family: 'Anton', 'Bebas Neue', 'Oswald', Impact, 'Arial Narrow', sans-serif;
+  font-family: 'Gabarito', Arial, sans-serif;
   font-size: clamp(1.9rem, 4vw, 2.6rem);
   font-weight: 700;
   letter-spacing: .02em;
   line-height: 1.1;
-  text-transform: uppercase;
+  text-transform: none;
   color: #111;
 }
 .km-teacher-underline {
@@ -46,7 +46,7 @@
 }
 .km-teacher-copy mark {
   padding: 2px 4px;
-  background: #ffe58a;
+  background: #ffe57a;
   color: inherit;
   font-weight: 700;
 }

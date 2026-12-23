@@ -9,6 +9,6 @@
 }
 .di button:hover:not(:disabled) { border-color: var(--v-ln2, #cfcfcf); background: var(--v-bg2, #f5f5f5); }
 .di button:active:not(:disabled) { background: var(--v-ln, #e5e5e5); }
-.di button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(107, 70, 193, .3); }
+.di button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(11, 61, 46, .3); }
 .di button:disabled { opacity: .4; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { .di button { transition: none; } }

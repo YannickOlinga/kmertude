@@ -218,7 +218,7 @@ export default function RequestFlow({ initial, profileChosen = false, onCancel }
             <label className="rf-consent">
               <input type="checkbox" checked={data.consent} onChange={(e) => set('consent', e.target.checked)} />
               <span>
-                J’accepte d’être recontacté(e) par un conseiller Kmertude au sujet de ma demande
+                J’accepte d’être recontacté(e) par un conseiller Skillway au sujet de ma demande
                 (<Link to="/donnees-personnelles" target="_blank">données personnelles</Link>). *
               </span>
             </label>

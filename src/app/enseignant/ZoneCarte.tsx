@@ -8,8 +8,8 @@ import './zone-carte.css'
 
 const TUILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-const COULEUR_ZONE = '#6d4fd8'
-const COULEUR_APERCU = '#e0a800'
+const COULEUR_ZONE = '#0b3d2e'
+const COULEUR_APERCU = '#f7b500'
 // Déplacements et zooms animés : courts, sans à-coup
 const ZOOM_DOUX = { animate: true, duration: 0.6, easeLinearity: 0.2 }
 

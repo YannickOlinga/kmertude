@@ -55,7 +55,7 @@
 .ct-more:hover { border-color: var(--v-ln2, #cfcfcf); background: var(--v-bg2, #f5f5f5); }
 .ct-more:hover svg { transform: translateX(2px); }
 .ct-more svg { transition: transform .15s ease; }
-.ct-more:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(107, 70, 193, .3); }
+.ct-more:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(11, 61, 46, .3); }
 @media (max-width: 560px) {
   .ct-res { grid-template-columns: auto minmax(0, 1fr); }
   .ct-more { grid-column: 1 / -1; justify-content: center; }

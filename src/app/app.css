@@ -2,22 +2,22 @@
    Mobile-first 360–414 px : barre de navigation en bas ; desktop : onglets en haut ; admin : sidebar. */
 .ks {
   /* DA de la homepage : encre noire, aplats lavande / rose pâle, accents rose et violet */
-  --ks-bg: #faf9fc;
+  --ks-bg: #f7f8f5;
   --ks-card: #fff;
-  --ks-ink: #111;
+  --ks-ink: #0b3d2e;
   --ks-mu: #5f5f6b;
-  --ks-ln: #e9e6ef;
-  --ks-so: #f3effb;
-  --ks-lav: #ddd3f3;
-  --ks-pk: var(--km-yellow, #f5b800);
+  --ks-ln: #e4e8e2;
+  --ks-so: #eef6f1;
+  --ks-lav: #cfe6d8;
+  --ks-pk: var(--km-yellow, #ffd23f);
   --ks-pkl: var(--km-yellow-light, #fff4cc);
   --ks-pk-on: #1a1a1a; /* texte posé sur --ks-pk */
-  --ks-mark: #ffe58a;
-  --ks-title: 'Anton', 'Bebas Neue', 'Oswald', Impact, 'Arial Narrow', sans-serif;
-  --ks-hand: 'Caveat', 'Comic Sans MS', cursive;
+  --ks-mark: #ffe57a;
+  --ks-title: 'Gabarito', Arial, sans-serif;
+  --ks-hand: 'Gabarito', Arial, sans-serif;
   --ks-sh: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(17, 17, 17, .06);
-  --ks-ac: var(--km-violet, #6b46c1);
-  --ks-ok: #1e8e5a;
+  --ks-ac: var(--km-violet, #0b3d2e);
+  --ks-ok: #0b7a41;
   --ks-wn: #b36b00;
   --ks-er: #c0392b;
   --ks-okb: #e1f3e8;
@@ -28,11 +28,11 @@
   flex-direction: column;
   background: var(--ks-bg);
   color: var(--ks-ink);
-  font: 15px/1.45 'Montserrat', 'Poppins', system-ui, sans-serif;
+  font: 15px/1.45 'Gabarito', system-ui, sans-serif;
 }
 .ks a { color: var(--ks-ac); }
 .ks h1 { font-size: 22px; margin: 0 0 12px; letter-spacing: -.01em; }
-/* Titres de section : Anton majuscule + barre noire, comme sur la homepage */
+/* Titres de section : Gabarito + barre noire, comme sur la homepage */
 .ks h2 {
   margin: 30px 0 14px;
   font-family: var(--ks-title);
@@ -191,7 +191,7 @@
   .ks-admin { flex-direction: column; }
   .ks-side { width: auto; height: auto; position: sticky; top: 0; z-index: 20; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 4px; padding: 10px 12px; }
   .ks-side .ks-brand { margin: 0 8px 0 0; }
-  .ks-side .ks-brand .kl-sub { display: none; }
+  .ks-side .ks-brand .kl-full { height: 32px; } /* 120 px de large minimum (charte p. 7) */
   .ks-side-tag { display: none; }
   .ks-side a:not(.ks-brand) { padding: 8px 10px; }
   .ks-side a:not(.ks-brand) span { display: none; }
@@ -229,11 +229,11 @@
 .ks-btn:hover:not(:disabled) { border-color: var(--ks-ink); }
 .ks-btn.p:hover:not(:disabled), .ks-btn.ok:hover:not(:disabled), .ks-btn.dk:hover:not(:disabled) { transform: translateY(-2px); }
 .ks-btn.p, .ks .ks-btn.p { background: var(--ks-ac); border-color: var(--ks-ac); color: #fff; }
-.ks .ks-btn.p:hover:not(:disabled) { background: var(--km-violet-dark, #5a3aa8); border-color: var(--km-violet-dark, #5a3aa8); }
+.ks .ks-btn.p:hover:not(:disabled) { background: var(--km-violet-dark, #072a20); border-color: var(--km-violet-dark, #072a20); }
 /* Bouton noir qui passe au rose, comme « Conseils » sur la homepage */
 .ks .ks-btn.dk { background: var(--ks-ink); border-color: var(--ks-ink); color: #fff; }
 .ks .ks-btn.dk:hover:not(:disabled) { background: var(--ks-pk); border-color: var(--ks-pk); color: var(--ks-pk-on); }
-.ks-btn.ok { background: var(--km-green-dark, #16a34a); border-color: var(--km-green-dark, #16a34a); color: #fff; }
+.ks-btn.ok { background: var(--km-green-dark, #0b7a41); border-color: var(--km-green-dark, #0b7a41); color: #fff; }
 .ks .ks-btn.ok:hover:not(:disabled) { background: #12813b; border-color: #12813b; }
 .ks-btn.er { border-color: var(--ks-er); color: var(--ks-er); }
 .ks-btn.w { width: 100%; }
@@ -279,7 +279,7 @@
 .ks-f input:focus, .ks-f select:focus, .ks-f textarea:focus, .ks-input:focus {
   outline: none;
   border-color: var(--ks-ac);
-  box-shadow: 0 0 0 3px rgba(107, 70, 193, .15);
+  box-shadow: 0 0 0 3px rgba(11, 61, 46, .15);
 }
 .ks-f input.oth { margin-top: 6px; border-style: dashed; }
 .ks-check { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 0 0 10px; }
@@ -319,7 +319,7 @@
 }
 .ks-bigcard:hover { transform: translateY(-2px); box-shadow: var(--ks-sh); }
 .ks-bigcard:hover, .ks-bigcard.on { border-color: var(--ks-ink); }
-.ks-bigcard.on { background: var(--km-violet-light, #f3effb); }
+.ks-bigcard.on { background: var(--km-violet-light, #eef6f1); }
 .ks-bigcard b { display: block; font-size: 15px; margin-bottom: 2px; }
 
 .ks-table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -357,7 +357,7 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 99px;
-  background: var(--ks-pk, #f5b800);
+  background: var(--ks-pk, #ffd23f);
   color: var(--ks-pk-on, #1a1a1a);
   font-size: 11px;
   font-style: normal;
@@ -385,7 +385,7 @@
 }
 .ks-x:hover { border-color: var(--ks-ln, #e5e5e5); background: var(--ks-so, #f5f5f5); color: var(--ks-ink, #171717); }
 .ks-x:active { transform: scale(.94); }
-.ks-x:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(107, 70, 193, .35); }
+.ks-x:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(11, 61, 46, .35); }
 .ks.ks-v .ks-x:hover { border-color: var(--v-ln); background: var(--v-bg2); color: var(--v-ink); }
 /* Tutoriel : croix dans le coin de la carte, et dans l'en-tête des étapes */
 .ks-x.tr-x { position: absolute; top: 12px; right: 12px; margin: 0; color: rgba(0, 0, 0, .55); }
@@ -397,7 +397,7 @@
 :root[data-theme="dark"] .ks.ks-v .ks-x.tr-x:hover { border-color: var(--v-ln2); background: var(--v-bg2); color: var(--v-ink); }
 
 
-/* Nom du compte : texte tronqué, badge (équipe Kmertude) hors de la zone coupée pour garder son info-bulle */
+/* Nom du compte : texte tronqué, badge (équipe Skillway) hors de la zone coupée pour garder son info-bulle */
 .ks-user .ks-uname { display: inline-flex; align-items: center; min-width: 0; overflow: visible; }
 .ks-user .ks-uname-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ks-side .ks-uname { overflow: visible; }

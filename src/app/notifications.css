@@ -23,7 +23,7 @@
   padding: 0 5px;
   border: 2px solid var(--ks-card);
   border-radius: 99px;
-  background: var(--ks-pk, #f5b800);
+  background: var(--ks-pk, #ffd23f);
   color: var(--ks-pk-on, #1a1a1a);
   font-size: 10px;
   font-weight: 700;
@@ -57,7 +57,7 @@
 .nb-head-sub .nb-link { white-space: nowrap; }
 .nb-live { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--ks-mu); }
 .nb-live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #b0b0b0; }
-.nb-live.on::before { background: #28a745; box-shadow: 0 0 0 3px rgba(40, 167, 69, .15); }
+.nb-live.on::before { background: #17a35a; box-shadow: 0 0 0 3px rgba(40, 167, 69, .15); }
 .nb-link { padding: 0; border: 0; background: none; color: var(--ks-ink); font: inherit; font-size: 12px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .nb-list { flex: 1; min-height: 0; overflow-y: auto; padding: 6px; }
 .nb-state { margin: 0; padding: 16px; font-size: 13px; color: var(--ks-mu); }
@@ -87,7 +87,7 @@
 .nb-item.unread .nb-txt b { font-weight: 700; }
 .nb-msg { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 13px; color: var(--ks-mu); }
 .nb-txt time { font-size: 11px; color: var(--ks-mu); }
-.nb-dot { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--ks-pk, #f5b800); }
+.nb-dot { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--ks-pk, #ffd23f); }
 
 /* Toasts en bas à droite */
 .nb-toasts { position: fixed; right: 16px; bottom: 16px; z-index: 90; display: grid; gap: 8px; width: min(360px, calc(100vw - 32px)); }
@@ -146,7 +146,7 @@
 .nb-todo { display: grid; gap: 2px; padding: 8px 10px; border-bottom: 1px solid var(--ks-ln, #eee); }
 .nb-todo-t { padding: 2px 6px 4px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ks-mu, #666); }
 .nb-todo-i { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border: 0; border-radius: 8px; background: none; color: var(--ks-ink, #111); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
-.nb-todo-i:hover { background: var(--a-accent-l, #e3f5d8); }
+.nb-todo-i:hover { background: var(--a-accent-l, #e3f5ea); }
 .nb-todo-i span { flex: 1; }
 .nb-todo-i b { min-width: 22px; padding: 1px 7px; border-radius: 99px; background: #e5484d; color: #fff; font-size: 12px; text-align: center; }
 .nb-filtres { display: flex; gap: 4px; padding: 8px 12px 0; }

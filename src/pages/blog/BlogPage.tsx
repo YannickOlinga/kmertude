@@ -48,7 +48,7 @@ function Liste() {
     <main className="bl-page">
       <header className="bl-hero">
         <div className="bl-in">
-          <span className="bl-eyebrow">Le blog Kmertude</span>
+          <span className="bl-eyebrow">Le blog Skillway</span>
           <h1>Conseils, méthodes et actualités scolaires</h1>
           <p>Des idées concrètes pour accompagner les élèves, du primaire au supérieur, et réussir les examens camerounais.</p>
         </div>
@@ -96,8 +96,8 @@ function Lecture({ slug }: { slug: string }) {
   const autres = useApi(() => listerArticles({ limit: 4 }).catch(() => null), [])
   const a = art.data
   useEffect(() => {
-    if (a) document.title = `${a.titre} · Blog Kmertude`
-    return () => { document.title = 'kmertude' }
+    if (a) document.title = `${a.titre} · Blog Skillway`
+    return () => { document.title = 'Skillway' }
   }, [a])
   if (art.loading) return <main className="bl-page"><div className="bl-in bl-read"><div className="bl-skel bl-skel-t" /></div></main>
   if (!a) {

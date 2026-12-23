@@ -6,9 +6,9 @@ import './carrousel.css'
 // Avis de familles (exemples d'illustration : à remplacer par de vrais avis avant le lancement).
 // Sur mobile, les avis deviennent un carrousel (voir useCarrousel).
 const AVIS = [
-  { nom: 'Christelle Mbiya', date: 'il y a 2 jours', titre: 'Super prof et super méthode', texte: 'Ma fille est en Terminale et avait beaucoup de mal avec la philosophie. Nous avons trouvé un prof super compétent qui a su la mettre en confiance et lui donner une méthode. Les résultats sont là. Merci Kmertude !' },
-  { nom: 'Serge Tchakounté', date: 'il y a 1 semaine', titre: 'Excellente prise en charge', texte: 'Mon fils en 3ème avait beaucoup de difficultés en mathématiques. Le prof que Kmertude nous a trouvé est patient et pédagogue. Les progrès sont visibles après seulement quelques semaines. Je recommande vivement !' },
-  { nom: 'Aïssatou Hamadou', date: 'il y a 2 semaines', titre: 'Stage de vacances réussi', texte: 'Ma fille a suivi un stage de préparation au BEPC pendant les vacances. Le format intensif lui a beaucoup plu et elle se sent beaucoup plus confiante pour l’examen. Merci à l’équipe Kmertude !' },
+  { nom: 'Christelle Mbiya', date: 'il y a 2 jours', titre: 'Super prof et super méthode', texte: 'Ma fille est en Terminale et avait beaucoup de mal avec la philosophie. Nous avons trouvé un prof super compétent qui a su la mettre en confiance et lui donner une méthode. Les résultats sont là. Merci Skillway !' },
+  { nom: 'Serge Tchakounté', date: 'il y a 1 semaine', titre: 'Excellente prise en charge', texte: 'Mon fils en 3ème avait beaucoup de difficultés en mathématiques. Le prof que Skillway nous a trouvé est patient et pédagogue. Les progrès sont visibles après seulement quelques semaines. Je recommande vivement !' },
+  { nom: 'Aïssatou Hamadou', date: 'il y a 2 semaines', titre: 'Stage de vacances réussi', texte: 'Ma fille a suivi un stage de préparation au BEPC pendant les vacances. Le format intensif lui a beaucoup plu et elle se sent beaucoup plus confiante pour l’examen. Merci à l’équipe Skillway !' },
 ]
 
 export default function TestimonialSection() {

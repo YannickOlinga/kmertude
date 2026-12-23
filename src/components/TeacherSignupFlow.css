@@ -33,7 +33,7 @@
 .ts-doc-actions { display: flex; flex: none; align-items: center; gap: 10px; }
 .ts-upload { position: relative; padding: 10px 18px; font-size: .85rem; }
 .ts-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.ts-upload:focus-within { box-shadow: 0 0 0 3px rgba(107, 70, 193, .25); }
+.ts-upload:focus-within { box-shadow: 0 0 0 3px rgba(11, 61, 46, .25); }
 .ts-remove {
   min-height: 0;
   padding: 0;
@@ -67,7 +67,7 @@
   transform: translateY(-50%);
   cursor: pointer;
 }
-.ts-password button:hover { background: #e4dcf5; box-shadow: none; transform: translateY(-50%); }
+.ts-password button:hover { background: #dcefe3; box-shadow: none; transform: translateY(-50%); }
 
 .ts-banner {
   display: inline-block;

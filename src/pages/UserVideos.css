@@ -92,12 +92,12 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #22c55e;
+  background: #17a35a;
   border-radius: 10px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #16a34a;
+  background: #0b3d2e;
 }
 
 /* Loading animation */

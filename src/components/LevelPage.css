@@ -1,7 +1,7 @@
 .lv-page {
   background: #fff;
   color: #1a1a1a;
-  font-family: 'Montserrat', 'Poppins', sans-serif;
+  font-family: 'Gabarito', sans-serif;
 }
 
 .lv-wrap {
@@ -32,23 +32,23 @@
   cursor: pointer;
   transition: background .2s, color .2s, border-color .2s;
 }
-.lv-btn-dark { background: #333; color: #fff; }
-.lv-btn-dark:hover { background: #111; }
-.lv-btn-outline { border-color: #1a1a1a; background: transparent; color: #1a1a1a; }
-.lv-btn-outline:hover { background: #1a1a1a; color: #fff; }
-.lv-btn-yellow { background: #f5b800; color: #1a1a1a; }
-.lv-btn-yellow:hover { background: #e0a800; }
+.lv-btn-dark { background: #0b3d2e; color: #fff; }
+.lv-btn-dark:hover { background: #072a20; }
+.lv-btn-outline { border-color: #0b3d2e; background: transparent; color: #0b3d2e; }
+.lv-btn-outline:hover { background: #0b3d2e; color: #fff; }
+.lv-btn-yellow { background: #ffd23f; color: #0b3d2e; }
+.lv-btn-yellow:hover { background: #f7b500; }
 
 .lv-hand,
 .lv-hand-tag {
-  font-family: 'Caveat', 'Comic Sans MS', cursive;
+  font-family: 'Gabarito', Arial, sans-serif;
   font-weight: 600;
 }
 
 /* Hero */
 .lv-hero {
   padding: 24px 0 64px;
-  background: linear-gradient(#f3effb 0 72%, #fff 72%);
+  background: linear-gradient(#eef6f1 0 72%, #fff 72%);
 }
 
 .lv-breadcrumb {
@@ -60,7 +60,7 @@
   color: #666;
 }
 .lv-breadcrumb a { color: #666; text-decoration: none; }
-.lv-breadcrumb a:hover { color: #16a34a; text-decoration: underline; }
+.lv-breadcrumb a:hover { color: #0b7a41; text-decoration: underline; }
 .lv-breadcrumb [aria-current] { color: #1a1a1a; font-weight: 600; }
 
 .lv-hero-grid {
@@ -75,7 +75,7 @@
   margin-bottom: 16px;
   padding: 6px 14px;
   border-radius: 999px;
-  background: #22c55e;
+  background: #0b7a41;
   color: #fff;
   font-size: .75rem;
   font-weight: 700;
@@ -176,13 +176,13 @@
   cursor: pointer;
   transition: background .2s, color .2s;
 }
-.lv-tab:hover { background: #f3effb; }
-.lv-tab.active { background: #1a1a1a; color: #fff; }
+.lv-tab:hover { background: #eef6f1; }
+.lv-tab.active { background: #0b3d2e; color: #fff; }
 
 .lv-class-panel {
   padding: clamp(24px, 4vw, 44px);
   border-radius: 20px;
-  background: #f3effb;
+  background: #eef6f1;
   text-align: center;
 }
 .lv-class-panel h3 { margin: 0 0 10px; font-size: clamp(1.3rem, 2.4vw, 1.7rem); }
@@ -217,7 +217,7 @@
   content: '✓';
   position: absolute;
   left: 0;
-  color: #22c55e;
+  color: #17a35a;
   font-weight: 700;
 }
 
@@ -244,7 +244,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #16a34a;
+  color: #0b7a41;
   font: inherit;
   font-size: .92rem;
   font-weight: 700;
@@ -311,7 +311,7 @@
 }
 
 @media (max-width: 760px) {
-  .lv-hero { background: #f3effb; }
+  .lv-hero { background: #eef6f1; }
   .lv-hero-grid,
   .lv-cta-grid { grid-template-columns: 1fr; }
   .lv-cta-grid img { min-height: 220px; border-radius: 20px 20px 0 0; }

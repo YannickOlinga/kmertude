@@ -45,7 +45,7 @@ export default function LegalPage({ slug }: { slug: string }) {
   const active = useSectionActive(ids)
 
   useEffect(() => { window.scrollTo({ top: 0 }) }, [slug])
-  useEffect(() => { if (doc) document.title = `${doc.title} · Kmertude` }, [doc])
+  useEffect(() => { if (doc) document.title = `${doc.title} · Skillway` }, [doc])
 
   if (!doc) return <Navigate to="/" replace />
 

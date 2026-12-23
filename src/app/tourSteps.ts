@@ -24,7 +24,7 @@ export type TourScript = {
 export const TOURS: Record<UserType, TourScript> = {
   famille: {
     intro: {
-      title: 'Bienvenue sur Kmertude',
+      title: 'Bienvenue sur Skillway',
       lead: 'Un conseiller vous accompagne à chaque étape. Voici comment ça marche :',
       flow: [
         ['users', 'Vous créez la fiche de l’élève'],
@@ -48,7 +48,7 @@ export const TOURS: Record<UserType, TourScript> = {
   enseignant: {
     intro: {
       title: 'Bienvenue dans l’équipe',
-      lead: 'Kmertude vous envoie des missions près de chez vous. Voici le parcours :',
+      lead: 'Skillway vous envoie des missions près de chez vous. Voici le parcours :',
       flow: [
         ['folder', 'Vous complétez votre dossier'],
         ['checkCircle', 'Notre équipe certifie votre profil'],

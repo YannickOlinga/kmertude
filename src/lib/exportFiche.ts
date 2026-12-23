@@ -36,7 +36,7 @@ export function exporterFichePdf(f: Fiche) {
     <h1>${h(f.nom)}</h1>${f.sousTitre ? `<p class="sub">${h(f.sousTitre)}</p>` : ''}
     <div class="tiles">${f.tuiles.map((t) => `<div class="tile"><span>${h(t.label)}</span><b>${h(t.valeur)}</b>${t.detail ? `<small>${h(t.detail)}</small>` : ''}</div>`).join('')}</div>
     ${blocs}
-    <footer>Document confidentiel — usage interne de l’équipe Kmertude.</footer>
+    <footer>Document confidentiel — usage interne de l’équipe Skillway.</footer>
   </body></html>`)
 }
 

@@ -5,16 +5,16 @@
   --v-bg: #fafafa;
   --v-bg2: #f2f2f2;
   --v-card: #fff;
-  --v-ink: #171717;
+  --v-ink: #0b3d2e; /* vert forêt de la charte : texte et boutons principaux */
   --v-ink2: #4d4d4d;
   --v-mu: #8f8f8f;
   --v-ln: #ebebeb;
   --v-ln2: #c9c9c9;
   --v-blue: #0070f3;
-  --v-green: #28a745;
-  --v-greent: #297c3b;
+  --v-green: #17a35a;
+  --v-greent: #0b7a41;
   --v-greenb: #ebfaef;
-  --v-amber: #f5a623;
+  --v-amber: #f7b500;
   --v-ambert: #a35200;
   --v-amberb: #fff4e5;
   --v-red: #e5484d;
@@ -39,7 +39,7 @@
   --ks-pkl: var(--v-bg);
   --ks-pk-on: var(--v-bg);
   --ks-lav: var(--v-bg);
-  font: 14px/1.5 'Geist', 'Inter', system-ui, -apple-system, sans-serif;
+  font: 14px/1.5 'Figtree', system-ui, -apple-system, sans-serif;
   font-feature-settings: 'ss01', 'cv11';
   -webkit-font-smoothing: antialiased;
   color: var(--v-ink);
@@ -177,11 +177,11 @@
 .ks.ks-v .ks-btn.sm { height: 32px; padding: 0 12px; font-size: 13px; }
 .ks.ks-v .ks-btn.w { display: flex; width: 100%; }
 /* Couleurs des boutons = page d'accueil : violet (action principale), noir → rose (secondaire), vert (confirmer) */
-.ks.ks-v .ks-btn.p, .ks.ks-v .ks-btn.ch-hero-cta { background: var(--km-violet, #6b46c1); border-color: var(--km-violet, #6b46c1); color: #fff; }
-.ks.ks-v .ks-btn.p:hover:not(:disabled), .ks.ks-v .ks-btn.ch-hero-cta:hover:not(:disabled) { background: var(--km-violet-dark, #5a3aa8); border-color: var(--km-violet-dark, #5a3aa8); }
+.ks.ks-v .ks-btn.p, .ks.ks-v .ks-btn.ch-hero-cta { background: var(--km-violet, #0b3d2e); border-color: var(--km-violet, #0b3d2e); color: #fff; }
+.ks.ks-v .ks-btn.p:hover:not(:disabled), .ks.ks-v .ks-btn.ch-hero-cta:hover:not(:disabled) { background: var(--km-violet-dark, #072a20); border-color: var(--km-violet-dark, #072a20); }
 .ks.ks-v .ks-btn.dk { background: var(--v-ink); border-color: var(--v-ink); color: #fff; }
-.ks.ks-v .ks-btn.dk:hover:not(:disabled) { background: var(--km-yellow, #f5b800); border-color: var(--km-yellow, #f5b800); color: #1a1a1a; }
-.ks.ks-v .ks-btn.ok { background: var(--km-green-dark, #16a34a); border-color: var(--km-green-dark, #16a34a); color: #fff; }
+.ks.ks-v .ks-btn.dk:hover:not(:disabled) { background: var(--km-yellow, #ffd23f); border-color: var(--km-yellow, #ffd23f); color: #1a1a1a; }
+.ks.ks-v .ks-btn.ok { background: var(--km-green-dark, #0b7a41); border-color: var(--km-green-dark, #0b7a41); color: #fff; }
 .ks.ks-v .ks-btn.ok:hover:not(:disabled) { background: #12813b; border-color: #12813b; }
 .ks.ks-v .ks-btn.er { color: var(--v-redt); }
 .ks.ks-v .ks-btn.er:hover:not(:disabled) { background: var(--v-redb); border-color: #f5c2c3; }
@@ -364,7 +364,7 @@
 .ks.ks-v .es-sent .ch-todo-ico { background: var(--v-greent); }
 .ks.ks-v .es-chips button { border: 1px solid var(--v-ln); border-radius: 6px; font-weight: 500; }
 .ks.ks-v .es-chips button:hover { border-color: var(--v-ln2); }
-.ks.ks-v .es-chips button.on { background: var(--km-violet, #6b46c1); border-color: var(--km-violet, #6b46c1); }
+.ks.ks-v .es-chips button.on { background: var(--km-violet, #0b3d2e); border-color: var(--km-violet, #0b3d2e); }
 .ks.ks-v .es-contact > div { border: 1px solid var(--v-ln); border-radius: 8px; background: var(--v-bg); }
 .ks.ks-v .es-contact small { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--v-mu); }
 .ks.ks-v .es-contact-ico { border: 1px solid var(--v-ln); color: var(--v-ink); }
@@ -412,7 +412,7 @@
 
 /* Tutoriel dans le même esprit */
 .ks.ks-v .tr-card { background: var(--v-card); border: 1px solid var(--v-ln); border-radius: 12px; box-shadow: 0 16px 48px rgba(0, 0, 0, .14); }
-.ks.ks-v .tr-card h2 { font-family: 'Geist', system-ui, sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -.04em; text-transform: none; }
+.ks.ks-v .tr-card h2 { font-family: 'Figtree', system-ui, sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -.04em; text-transform: none; }
 .ks.ks-v .tr-hand { padding: 0; background: none; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; text-transform: uppercase; color: var(--v-mu); }
 .ks.ks-v .tr-flow li { border: 1px solid var(--v-ln); border-radius: 8px; background: var(--v-bg); font-weight: 500; }
 .ks.ks-v .tr-hole { box-shadow: 0 0 0 2px var(--v-ink), 0 0 0 9999px rgba(0, 0, 0, .5); border-radius: 8px; }
@@ -421,7 +421,7 @@
 .ks.ks-v .tr-count { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: var(--v-mu); }
 .ks.ks-v .tr-dots i.on { background: var(--v-ink); }
 .ks.ks-v .tr-dots i.done { background: var(--v-ln2); }
-.ks.ks-v .tr-ov .ks-btn.dk:hover, .ks.ks-v .tr-root .ks-btn.dk:hover { background: var(--km-yellow, #f5b800); border-color: var(--km-yellow, #f5b800); color: #1a1a1a; }
+.ks.ks-v .tr-ov .ks-btn.dk:hover, .ks.ks-v .tr-root .ks-btn.dk:hover { background: var(--km-yellow, #ffd23f); border-color: var(--km-yellow, #ffd23f); color: #1a1a1a; }
 
 @keyframes v-pulse { 50% { box-shadow: 0 0 0 7px var(--v-amberb); } }
 @media (prefers-reduced-motion: reduce) { .ks.ks-v .eh-status-ico { animation: none; } }
@@ -583,13 +583,13 @@
 .ks.ks-v .ch-add { border: 1px dashed var(--v-ln2); border-radius: 12px; color: #666; font-weight: 500; }
 .ks.ks-v .ch-add:hover { border-color: var(--v-ink); background: var(--v-card); color: var(--v-ink); }
 .ks.ks-v .ch-add span { border: 1px solid var(--v-ln); background: var(--v-card); color: var(--v-ink); }
-.ks.ks-v .ch-self button { color: var(--km-violet, #6b46c1); text-underline-offset: 3px; }
+.ks.ks-v .ch-self button { color: var(--km-violet, #0b3d2e); text-underline-offset: 3px; }
 
 /* Accueil : premier passage (choix enfant / adulte + étapes) */
 .ks.ks-v .ch-choice { border: 1px solid var(--v-ln); border-radius: 12px; box-shadow: none; }
 .ks.ks-v .ch-choice:hover { border-color: var(--v-ink); transform: none; box-shadow: 0 0 0 1px var(--v-ink); }
 .ks.ks-v .ch-choice-ico { border-radius: 8px; }
-.ks.ks-v .ch-choice-go { color: var(--km-violet, #6b46c1); font-weight: 500; }
+.ks.ks-v .ch-choice-go { color: var(--km-violet, #0b3d2e); font-weight: 500; }
 
 /* Formulaire de fiche élève */
 .ks.ks-v .ch-form { border-radius: 12px; }
@@ -626,7 +626,7 @@
 .ks.ks-v .nb-link { margin: -5px 0; padding: 3px 6px; color: var(--v-ink2, var(--ks-ink)); text-decoration: underline; text-underline-offset: 2px; }
 .ks.ks-v .nb-head .nb-link { margin: -4px -8px -4px 0; padding: 4px 8px; font-size: 12px; text-decoration: none; color: var(--v-blue, #0070f3); }
 .ks.ks-v .nb-link:hover { background: var(--v-bg2); color: var(--v-ink); text-decoration: none; }
-.ks.ks-v .nb-link:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(107, 70, 193, .3); }
+.ks.ks-v .nb-link:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(11, 61, 46, .3); }
 @media (prefers-reduced-motion: reduce) { .ks.ks-v .cd-cancel, .ks.ks-v .nb-link, .ks.ks-v .cd-cancel svg { transition: none; } }
 
 /* Missions (famille) */
@@ -656,8 +656,8 @@
 .ks.ks-v .ch-ask {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   min-height: 48px; padding: 7px 7px 7px 14px;
-  border-radius: 10px; background: #6b46c1; color: #fff; text-decoration: none;
-  box-shadow: 0 1px 2px rgba(107, 70, 193, .25), inset 0 1px 0 rgba(255, 255, 255, .12);
+  border-radius: 10px; background: #0b3d2e; color: #fff; text-decoration: none;
+  box-shadow: 0 1px 2px rgba(11, 61, 46, .25), inset 0 1px 0 rgba(255, 255, 255, .12);
   transition: background-color .15s ease, box-shadow .15s ease, transform .15s ease;
 }
 .ks.ks-v .ch-ask-txt { display: grid; min-width: 0; line-height: 1.2; }
@@ -668,10 +668,10 @@
   border-radius: 8px; background: rgba(255, 255, 255, .16);
   transition: transform .2s cubic-bezier(.3, .7, .4, 1), background-color .15s ease;
 }
-.ks.ks-v .ch-ask:hover { background: #5b39ad; box-shadow: 0 6px 16px rgba(107, 70, 193, .28), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.ks.ks-v .ch-ask:hover { background: #072a20; box-shadow: 0 6px 16px rgba(11, 61, 46, .28), inset 0 1px 0 rgba(255, 255, 255, .12); }
 .ks.ks-v .ch-ask:hover .ch-ask-go { background: rgba(255, 255, 255, .24); transform: translateX(2px); }
 .ks.ks-v .ch-ask:active { transform: translateY(1px); }
-.ks.ks-v .ch-ask:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--v-card), 0 0 0 4px rgba(107, 70, 193, .5); }
+.ks.ks-v .ch-ask:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--v-card), 0 0 0 4px rgba(11, 61, 46, .5); }
 .ks.ks-v .ch-prog {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   width: 48px; min-height: 48px; padding: 0;
@@ -680,10 +680,11 @@
   transition: border-color .15s ease, background-color .15s ease, color .15s ease;
 }
 .ks.ks-v .ch-prog:hover { border-color: var(--v-ln2); background: var(--v-bg2); color: var(--v-ink); }
-.ks.ks-v .ch-prog:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(107, 70, 193, .3); }
+.ks.ks-v .ch-prog:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(11, 61, 46, .3); }
 @media (prefers-reduced-motion: reduce) { .ks.ks-v .ch-ask, .ks.ks-v .ch-ask-go { transition: none; } }
-:root[data-theme="dark"] .ks.ks-v .ch-ask { background: #7c5ce6; box-shadow: none; }
-:root[data-theme="dark"] .ks.ks-v .ch-ask:hover { background: #6d4fd8; box-shadow: 0 6px 16px rgba(0, 0, 0, .4); }
+:root[data-theme="dark"] .ks.ks-v .ch-ask { background: #35c878; color: #0b3d2e; box-shadow: none; }
+:root[data-theme="dark"] .ks.ks-v .ch-ask-txt small { color: rgba(11, 61, 46, .78); }
+:root[data-theme="dark"] .ks.ks-v .ch-ask:hover { background: #6feba0; box-shadow: 0 6px 16px rgba(0, 0, 0, .4); }
 
 /* Profil apprenant pour soi : identité reprise du compte */
 .ks.ks-v .ch-me {
@@ -693,8 +694,8 @@
 .ks.ks-v .ch-me > div { display: grid; flex: 1; min-width: 0; }
 .ks.ks-v .ch-me b { color: var(--v-ink); font-size: 14px; font-weight: 600; }
 .ks.ks-v .ch-me span { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-.ks.ks-v .ch-me-edit { flex: none; font-size: 13px; font-weight: 500; color: var(--km-violet, #6b46c1); text-underline-offset: 3px; }
-:root[data-theme="dark"] .ks.ks-v .ch-me-edit { color: #a994f5; }
+.ks.ks-v .ch-me-edit { flex: none; font-size: 13px; font-weight: 500; color: var(--km-violet, #0b3d2e); text-underline-offset: 3px; }
+:root[data-theme="dark"] .ks.ks-v .ch-me-edit { color: #6feba0; }
 
 /* ---------- Barre latérale du back-office : menu défilant + pied en deux rangées ---------- */
 .ks.ks-v .ks-side { overflow: hidden; }
@@ -746,7 +747,12 @@
   .ks.ks-v .ks-more-logout { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 38px; border: 1px solid rgba(179, 38, 62, .25); border-radius: 10px; background: #fff1f1; color: #b3263e; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   :root[data-theme="dark"] .ks.ks-v .ks-more-logout { background: rgba(255, 107, 107, .12); color: #ff8a8a; border-color: rgba(255, 107, 107, .3); }
 }
-@media (max-width: 360px) { .ks.ks-v .ks-top .ks-brand .kl-sub { display: none; } }
+@media (max-width: 360px) {
+  .ks.ks-v .ks-top .ks-brand .kl-full { display: none !important; }
+  .ks.ks-v .ks-top .ks-brand .kl-mark.kl-main { display: block; }
+  :root[data-theme="dark"] .ks.ks-v .ks-top .ks-brand .kl-mark.kl-main { display: none; }
+  :root[data-theme="dark"] .ks.ks-v .ks-top .ks-brand .kl-mark.kl-alt { display: block; }
+}
 
 /* ---------- Back-office sur mobile : menu sur une ligne qui défile ---------- */
 @media (max-width: 768px) {

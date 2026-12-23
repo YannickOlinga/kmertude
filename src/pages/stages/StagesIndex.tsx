@@ -3,6 +3,7 @@ import Navbar from '../../components/Navbar'
 import Footer from '../../components/Footer'
 import BackToTop from '../../components/BackToTop'
 import Reveal from '../../components/Reveal'
+import Motif from '../../components/Motif'
 import { img } from '../../lib/asset'
 import { lienStage, RUBRIQUES, STAGES, type Rubrique } from '../../lib/stages'
 import '../../components/LevelPage.css'
@@ -69,6 +70,20 @@ export default function StagesIndex() {
             </section>
           </Reveal>
         ))}
+
+        {/* Bandeau d'aide : texte à gauche, motif de la charte à droite (jamais sous le texte) */}
+        <section className="st-cta-wrap">
+          <div className="lv-wrap">
+            <div className="st-cta">
+              <div className="st-cta-text">
+                <h2>Vous hésitez entre plusieurs stages ?</h2>
+                <p>Un conseiller pédagogique regarde le niveau de l’élève et ses objectifs, puis vous propose le groupe qui lui convient.</p>
+                <button type="button" className="lv-btn lv-btn-yellow" onClick={contact}>Parler à un conseiller</button>
+              </div>
+              <div className="st-cta-motif"><Motif cols={4} rows={3} graine={23} /></div>
+            </div>
+          </div>
+        </section>
       </main>
       <Footer />
       <BackToTop />

@@ -4,5 +4,5 @@
 .pi-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
 .pi-btn { display: inline-flex; align-items: center; padding: 11px 20px; border: 1px solid var(--v-ln, #d9d9d9); border-radius: 999px; color: inherit; font-weight: 600; text-decoration: none; transition: border-color .2s, background .2s, transform .2s; }
 .pi-btn:hover { border-color: currentColor; transform: translateY(-1px); }
-.pi-btn.p { border-color: transparent; background: var(--a-trait, #6cc847); color: #0b2a05; }
-.pi-btn.p:hover { background: var(--a-accent, #7dd658); }
+.pi-btn.p { border-color: transparent; background: var(--a-trait, #17a35a); color: #0b3d2e; }
+.pi-btn.p:hover { background: var(--a-accent, #35c878); }

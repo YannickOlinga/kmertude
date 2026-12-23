@@ -54,7 +54,7 @@ function detail(s: StatsExport) {
 export function exporterStatsCsv(s: StatsExport) {
   const v = s.visites
   const L: unknown[][] = [
-    ['Statistiques Kmertude'],
+    ['Statistiques Skillway'],
     ['Période', `du ${date(s.periode.debut)} au ${date(s.periode.fin)}`],
     ['Comparée à', `du ${date(s.precedente.debut)} au ${date(s.precedente.fin)}`],
     ['Édité le', new Date().toLocaleDateString('fr-FR')],
@@ -92,7 +92,7 @@ export function statsHtml(s: StatsExport) {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${h(nomFichier(s, 'pdf').replace(/\.pdf$/, ''))}</title><style>
     ${STYLE_IMPRESSION}
     @page { size: A4 landscape; margin: 14mm 12mm; }
-    .up { color: #15803d; } .down { color: #b42318; }
+    .up { color: #0b7a41; } .down { color: #b42318; }
     .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
     .cols h2 { margin-top: 0; }
     tfoot td { border-top: 1px solid #171717; border-bottom: 0; font-weight: 700; }

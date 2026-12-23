@@ -41,11 +41,11 @@ function courbe(evals: Evaluation[]) {
     ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${h(new Date(e.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }))}</text>` : '')).join('')
   const points = (k: 'assimilation' | 'attitude', c: string) => pts.map((e, i) => (e[k] != null ? `<circle cx="${x(i)}" cy="${y(e[k]!)}" r="3.5" fill="${c}" stroke="#fff" stroke-width="1.5"/>` : '')).join('')
   return `<figure class="chart">
-    <figcaption><span><i style="background:#5b3fd1"></i>Assimilation</span><span><i style="background:#c2610c"></i>Attitude</span></figcaption>
+    <figcaption><span><i style="background:#0b3d2e"></i>Assimilation</span><span><i style="background:#c2610c"></i>Attitude</span></figcaption>
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution des appréciations">${grilles}${dates}
-      <path d="${ligne('assimilation')}" fill="none" stroke="#5b3fd1" stroke-width="2"/>
+      <path d="${ligne('assimilation')}" fill="none" stroke="#0b3d2e" stroke-width="2"/>
       <path d="${ligne('attitude')}" fill="none" stroke="#c2610c" stroke-width="2" stroke-dasharray="5 4"/>
-      ${points('assimilation', '#5b3fd1')}${points('attitude', '#c2610c')}
+      ${points('assimilation', '#0b3d2e')}${points('attitude', '#c2610c')}
     </svg></figure>`
 }
 

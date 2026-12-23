@@ -2,7 +2,7 @@
 .st-rub-lead { margin: -8px 0 22px; color: #555; }
 .st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
 .st-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #ececec; border-radius: 16px; background: #fff; color: inherit; text-decoration: none; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
-.st-card:hover { transform: translateY(-3px); border-color: var(--km-yellow, #f5b800); box-shadow: 0 12px 28px rgba(0, 0, 0, .08); }
+.st-card:hover { transform: translateY(-3px); border-color: var(--km-yellow, #ffd23f); box-shadow: 0 12px 28px rgba(0, 0, 0, .08); }
 .st-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
 .st-card-body { display: flex; flex: 1; flex-direction: column; gap: 4px; padding: 14px 16px 16px; }
 .st-card-body small { color: var(--km-yellow-ink, #8a6100); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
@@ -13,3 +13,16 @@
 :root[data-theme="dark"] .st-card-body b, :root[data-theme="dark"] .st-card-body em { color: #f2f2f2; }
 :root[data-theme="dark"] .st-card-body > span, :root[data-theme="dark"] .st-rub-lead { color: #aaa; }
 :root[data-theme="dark"] .st-card-body small { color: #ffd24d; }
+
+/* Bandeau d'aide en vert forêt avec le motif de la charte, coupé net par le bord droit */
+.st-cta-wrap { padding: 48px 0 72px; }
+.st-cta { display: grid; grid-template-columns: 1.3fr 1fr; overflow: hidden; border-radius: 20px; background: #0b3d2e; color: #fff; }
+.st-cta-text { padding: 44px 40px; }
+.st-cta-text h2 { margin: 0 0 12px; color: #fff; font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.1; }
+.st-cta-text p { margin: 0 0 22px; max-width: 46ch; color: rgba(255, 255, 255, .82); }
+.st-cta-motif { min-height: 220px; }
+@media (max-width: 760px) {
+  .st-cta { grid-template-columns: 1fr; }
+  .st-cta-text { padding: 30px 24px; }
+  .st-cta-motif { order: -1; min-height: 0; height: 120px; }
+}

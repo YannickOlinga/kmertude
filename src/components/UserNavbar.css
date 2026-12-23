@@ -6,7 +6,7 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Figtree', sans-serif;
   border-bottom: 1px solid #e9ecef;
 }
 
@@ -35,7 +35,7 @@
   display: block;
   width: 25px;
   height: 3px;
-  background: #333;
+  background: #0b3d2e;
   margin: 5px 0;
   transition: 0.3s;
   border-radius: 2px;
@@ -80,14 +80,14 @@
 .logo h1 {
   font-size: 24px;
   font-weight: 700;
-  color: #6b46c1;
+  color: #0b3d2e;
   margin: 0;
   line-height: 1.2;
 }
 
 .logo span {
   font-size: 12px;
-  color: #22c55e;
+  color: #17a35a;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -116,7 +116,7 @@
 }
 
 .nav-link:hover {
-  color: #6b46c1;
+  color: #0b3d2e;
 }
 
 .nav-link.active {
@@ -130,7 +130,7 @@
   left: 0;
   width: 100%;
   height: 3px;
-  background: #f5b800;
+  background: #ffd23f;
   border-radius: 2px;
 }
 
@@ -176,7 +176,7 @@
 }
 
 .user-name:hover {
-  color: #6b46c1;
+  color: #0b3d2e;
   text-decoration: underline;
 }
 
@@ -212,14 +212,14 @@
 .btn-settings:hover,
 .btn-logout:hover {
   background: #f8f9fa;
-  color: #6b46c1;
+  color: #0b3d2e;
 }
 
 .notification-badge {
   position: absolute;
   top: 4px;
   right: 4px;
-  background: #f5b800;
+  background: #ffd23f;
   color: #1a1a1a;
   font-size: 10px;
   font-weight: 600;
@@ -286,12 +286,12 @@
 .user-mobile-menu-logo h1 {
   font-size: 18px;
   margin: 0;
-  color: #6b46c1;
+  color: #0b3d2e;
 }
 
 .user-mobile-menu-logo span {
   font-size: 10px;
-  color: #22c55e;
+  color: #17a35a;
 }
 
 .user-mobile-menu-content {
@@ -319,12 +319,12 @@
 }
 
 .user-mobile-nav a:active {
-  background: #f3effb;
+  background: #eef6f1;
 }
 
 .user-mobile-nav a:hover {
   background: #f8f9fa;
-  color: #6b46c1;
+  color: #0b3d2e;
 }
 
 .user-mobile-nav a.active {
@@ -394,8 +394,8 @@
 
 .user-mobile-actions button:hover {
   background: #f8f9fa;
-  color: #6b46c1;
-  border-color: #6b46c1;
+  color: #0b3d2e;
+  border-color: #0b3d2e;
 }
 
 /* Responsive Design */

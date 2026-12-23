@@ -98,7 +98,7 @@ export function buildSheet(c: Course, m: Mission | undefined, role: SheetRole, e
   if (c.objectifs_seance) blocs.push({ titre: 'Objectifs de la séance', texte: c.objectifs_seance })
   for (const b of compteRendu) blocs.push({ titre: b.titre, texte: b.texte })
   if (c.motif_contestation) blocs.push({ titre: role === 'famille' ? 'Votre contestation' : 'Contestation de la famille', texte: c.motif_contestation, ton: 'er' })
-  if (c.resolution_admin) blocs.push({ titre: `Décision de l’équipe Kmertude${part ? ` · ${part}` : ''}`, texte: c.resolution_admin, ton: 'ok' })
+  if (c.resolution_admin) blocs.push({ titre: `Décision de l’équipe Skillway${part ? ` · ${part}` : ''}`, texte: c.resolution_admin, ton: 'ok' })
 
   const fin = ['validee', 'annulee', 'absence_eleve', 'absence_enseignant'].includes(c.status)
   const etapes: SheetData['etapes'] = [
@@ -152,14 +152,14 @@ export function buildSheet(c: Course, m: Mission | undefined, role: SheetRole, e
 
 // Résumé texte pour WhatsApp / e-mail / presse-papiers
 export function sheetText(d: SheetData) {
-  const lines = [`Fiche de séance ${d.ref} — Kmertude`, d.titre, '', ...d.infos.map(([k, v]) => `• ${k} : ${v}`)]
+  const lines = [`Fiche de séance ${d.ref} — Skillway`, d.titre, '', ...d.infos.map(([k, v]) => `• ${k} : ${v}`)]
   for (const b of d.blocs) lines.push('', `${b.titre} :`, b.texte)
   return lines.join('\n')
 }
 
 // Compte rendu seul, en texte (copie / partage / fichier .txt)
 export function compteRenduText(d: SheetData) {
-  const lines = [`Compte rendu de séance ${d.ref} — Kmertude`, d.titre, d.sousTitre]
+  const lines = [`Compte rendu de séance ${d.ref} — Skillway`, d.titre, d.sousTitre]
   if (d.eleve) lines.push(`Élève : ${d.eleve}`)
   if (d.enseignant) lines.push(`Enseignant : ${d.enseignant}`)
   if (d.dateCompteRendu) lines.push(`Rédigé le ${dateFr(d.dateCompteRendu, true)}`)
@@ -186,6 +186,15 @@ const pdfSafe = (s: string) => s
   .replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/•/g, '-')
   .replace(NON_LATIN1, '')
 
+async function logoPng(): Promise<string | null> {
+  try {
+    const r = await fetch(import.meta.env.BASE_URL + 'brand/Skillway_horizontal_clair.png')
+    if (!r.ok) return null
+    const b = await r.blob()
+    return await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.onerror = () => ok(null); fr.readAsDataURL(b) })
+  } catch { return null }
+}
+
 // mode 'fiche' : toute la séance (infos, compte rendu, contestation, suivi)
 // mode 'compte-rendu' : uniquement le compte rendu, avec l'en-tête d'identification
 export async function sheetPdf(d: SheetData, mode: 'fiche' | 'compte-rendu' = 'fiche'): Promise<Blob> {
@@ -203,11 +212,11 @@ export async function sheetPdf(d: SheetData, mode: 'fiche' | 'compte-rendu' = 'f
   const need = (h: number) => { if (y + h > 280) page() }
 
   // En-tête
-  // Logo du site : « Kmertude » + anneau vert + « soutien scolaire »
-  doc.setFont('helvetica', 'bold').setFontSize(18).setTextColor(...ink).text('Kmertude', M, y)
-  doc.setFillColor(34, 197, 94).circle(M + 1.8, y + 4.4, 1.8, 'F')
-  doc.setFillColor(255, 255, 255).circle(M + 1.8, y + 4.4, 1.08, 'F')
-  doc.setFont('helvetica', 'normal').setFontSize(8.5).setTextColor(...mu).text('soutien scolaire', M + 5, y + 5.4)
+  // Logo Skillway (PNG du kit, ratio 1280×342) ; texte de secours si l'image ne charge pas
+  const logo = await logoPng()
+  if (logo) doc.addImage(logo, 'PNG', M - 1.2, y - 7.5, 41.2, 11)
+  else doc.setFont('helvetica', 'bold').setFontSize(18).setTextColor(...ink).text('Skillway', M, y)
+  doc.setFont('helvetica', 'normal').setTextColor(...mu)
   doc.setFontSize(9).text(pdfSafe(`${seul ? 'Compte rendu de séance' : 'Fiche de séance'}  ${d.ref}`), W - M, y, { align: 'right' })
   y += 10
   doc.setDrawColor(...line).setLineWidth(.3).line(M, y, W - M, y)
@@ -282,7 +291,7 @@ export async function sheetPdf(d: SheetData, mode: 'fiche' | 'compte-rendu' = 'f
   for (let i = 1; i <= n; i++) {
     doc.setPage(i)
     doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(...mu)
-    doc.text(pdfSafe(`Généré le ${dateFr(new Date().toISOString(), true)} depuis l'espace Kmertude`), M, 290)
+    doc.text(pdfSafe(`Généré le ${dateFr(new Date().toISOString(), true)} depuis l'espace Skillway`), M, 290)
     doc.text(`${i} / ${n}`, W - M, 290, { align: 'right' })
   }
   return doc.output('blob')

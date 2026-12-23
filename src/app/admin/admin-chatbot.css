@@ -1,8 +1,8 @@
 /* Back-office : page Chatbot */
 .acb-etat { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px !important; padding: 6px 12px; border: 1px solid var(--v-ln, #e5e5e5); border-radius: 999px; color: var(--ks-mu); font-size: 13px; }
 .acb-etat i { width: 8px; height: 8px; border-radius: 50%; background: #b0b0b0; }
-.acb-etat.on { color: var(--a-green-t, #2f6b17); border-color: #cfe9c2; background: var(--a-green-l, #e8f7e0); }
-.acb-etat.on i { background: var(--a-trait, #6cc847); box-shadow: 0 0 0 3px rgba(108, 200, 71, .25); }
+.acb-etat.on { color: var(--a-green-t, #0b7a41); border-color: #cfe9c2; background: var(--a-green-l, #e6f6ec); }
+.acb-etat.on i { background: var(--a-trait, #17a35a); box-shadow: 0 0 0 3px rgba(108, 200, 71, .25); }
 .acb-sums { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ks.ks-v .acb-sums .ad-sum.wn { border-color: #ffd5a8; background: var(--a-orange-l, #fff0dd); }
 .acb-body { display: grid; gap: 14px; margin-top: 16px; }
@@ -17,7 +17,7 @@
 .acb-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 .acb-foot small { margin-right: auto; }
 .acb-switch { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--v-ln, #e5e5e5); border-radius: 12px; cursor: pointer; }
-.acb-switch input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--a-trait, #6cc847); }
+.acb-switch input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--a-trait, #17a35a); }
 .acb-switch span { display: grid; gap: 2px; }
 .acb-switch small { color: var(--ks-mu); }
 .acb-avance summary { cursor: pointer; font-weight: 600; font-size: 14px; margin-bottom: 10px; }
@@ -67,12 +67,12 @@
 .acb-ia { display: grid; gap: 12px; margin: 0; padding: 14px 16px 16px; border: 1px solid var(--v-ln, #e5e5e5); border-radius: 12px; }
 .acb-ia legend { padding: 0 6px; font-weight: 700; font-size: 14px; }
 .acb-ia-etat { margin: 0 !important; padding: 8px 10px; border-radius: 8px; background: var(--ks-so, #f3f5f7); color: var(--ks-mu); font-size: 13px; }
-.acb-ia-etat.ok { background: var(--a-green-l, #e8f7e0); color: var(--a-green-t, #2f6b17); }
+.acb-ia-etat.ok { background: var(--a-green-l, #e6f6ec); color: var(--a-green-t, #0b7a41); }
 .acb-ia-etat.er { background: var(--ks-erb, #fff1f1); color: var(--ks-er, #b3263e); }
-.acb-test-ia { display: grid; gap: 4px; padding: 12px 14px; border-radius: 10px; background: var(--a-green-l, #e8f7e0); }
-.acb-test-ia small { color: var(--a-green-t, #2f6b17); font-size: 12px; font-weight: 700; }
+.acb-test-ia { display: grid; gap: 4px; padding: 12px 14px; border-radius: 10px; background: var(--a-green-l, #e6f6ec); }
+.acb-test-ia small { color: var(--a-green-t, #0b7a41); font-size: 12px; font-weight: 700; }
 .acb-test-ia p { margin: 0 !important; white-space: pre-line; }
-:root[data-theme="dark"] .acb-ia-etat.ok, :root[data-theme="dark"] .acb-test-ia { background: rgba(125, 214, 88, .1); color: #9fe07f; }
+:root[data-theme="dark"] .acb-ia-etat.ok, :root[data-theme="dark"] .acb-test-ia { background: rgba(53, 200, 120, .1); color: #9fe07f; }
 
 /* Tester */
 .acb-test { display: flex; align-items: flex-end; gap: 10px; padding: 16px; }
@@ -85,7 +85,7 @@
 .acb-cands { width: 100%; border-collapse: collapse; font-size: 13px; }
 .acb-cands th, .acb-cands td { padding: 6px 8px; border-bottom: 1px solid var(--v-ln, #e5e5e5); text-align: left; }
 .acb-cands td:last-child, .acb-cands th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-.acb-cands tr.ok td { color: var(--a-green-t, #2f6b17); font-weight: 600; }
+.acb-cands tr.ok td { color: var(--a-green-t, #0b7a41); font-weight: 600; }
 
 @media (max-width: 900px) { .acb-sums { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
@@ -94,7 +94,7 @@
   .acb-questions li { grid-template-columns: 1fr; }
   .acb-q-tags { justify-content: flex-start; }
 }
-:root[data-theme="dark"] .acb-etat.on { background: rgba(125, 214, 88, .1); border-color: rgba(125, 214, 88, .35); color: #9fe07f; }
+:root[data-theme="dark"] .acb-etat.on { background: rgba(53, 200, 120, .1); border-color: rgba(53, 200, 120, .35); color: #9fe07f; }
 :root[data-theme="dark"] .ks.ks-v .acb-sums .ad-sum.wn { background: rgba(255, 178, 99, .1); border-color: rgba(255, 178, 99, .35); }
 :root[data-theme="dark"] .ks.ks-v .acb-danger:hover:not(:disabled) { background: rgba(255, 107, 107, .12); }
 .acb-faq .ks-add-card { height: 100%; min-height: 180px; }

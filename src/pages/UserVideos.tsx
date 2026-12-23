@@ -6,7 +6,7 @@ export default function UserVideos() {
     {
       id: 1,
       title: "Rechercher des offres de cours",
-      channelName: "Kmertude Formation", 
+      channelName: "Skillway Formation", 
       thumbnail: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=225&fit=crop",
       duration: "3:49",
       videoUrl: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
@@ -15,7 +15,7 @@ export default function UserVideos() {
     {
       id: 2,
       title: "1er contact avec la famille : on en parle ?",
-      channelName: "Kmertude Formation",  
+      channelName: "Skillway Formation",  
       thumbnail: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=400&h=225&fit=crop",
       duration: "3:31",
       videoUrl: "https://www.youtube.com/watch?v=9bZkp7q19f0",
@@ -24,7 +24,7 @@ export default function UserVideos() {
     {
       id: 3,
       title: "Réussir le 1er cours : on en parle ?",
-      channelName: "Kmertude Formation", 
+      channelName: "Skillway Formation", 
       thumbnail: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=225&fit=crop",
       duration: "4:14",
       videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
@@ -33,7 +33,7 @@ export default function UserVideos() {
     {
       id: 4,
       title: "Déclarer ses heures de cours",
-      channelName: "Kmertude Formation", 
+      channelName: "Skillway Formation", 
       thumbnail: "https://images.unsplash.com/photo-1554224154-260325c05f6b?w=400&h=225&fit=crop",
       duration: "2:10",
       videoUrl: "https://www.youtube.com/watch?v=3JZ_D3ELwOQ",
@@ -42,7 +42,7 @@ export default function UserVideos() {
     {
       id: 5,
       title: "Communiquer efficacement avec tout le monde",
-      channelName: "Kmertude Formation",
+      channelName: "Skillway Formation",
       thumbnail: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=225&fit=crop",
       duration: "4:43",
       videoUrl: "https://www.youtube.com/watch?v=C9LW7tK8yVQ",
@@ -51,7 +51,7 @@ export default function UserVideos() {
     {
       id: 6,
       title: "Gérer son temps efficacement",
-      channelName: "Kmertude Formation",
+      channelName: "Skillway Formation",
       thumbnail: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=225&fit=crop",
       duration: "5:22",
       videoUrl: "https://www.youtube.com/watch?v=VOTzqfN-2t8",
@@ -60,7 +60,7 @@ export default function UserVideos() {
     {
       id: 7,
       title: "Préparer ses séances de cours",
-      channelName: "Kmertude Formation",
+      channelName: "Skillway Formation",
       thumbnail: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400&h=225&fit=crop",
       duration: "3:58",
       videoUrl: "https://www.youtube.com/watch?v=JGwWNGJdvx8",
@@ -69,7 +69,7 @@ export default function UserVideos() {
     {
       id: 8,
       title: "Fixer ses tarifs de cours",
-      channelName: "Kmertude Formation",
+      channelName: "Skillway Formation",
       thumbnail: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&h=225&fit=crop",
       duration: "4:05",
       videoUrl: "https://www.youtube.com/watch?v=2LqzF5WauAw",

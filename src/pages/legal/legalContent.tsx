@@ -26,7 +26,7 @@ const FR: LegalDoc[] = [
     slug: 'mentions-legales',
     title: 'Mentions légales',
     short: 'Mentions légales',
-    intro: <>Informations sur l’éditeur et l’hébergement du site Kmertude, publiées conformément à la loi n° 2010/021 du 21 décembre 2010 régissant le commerce électronique au Cameroun.</>,
+    intro: <>Informations sur l’éditeur et l’hébergement du site Skillway, publiées conformément à la loi n° 2010/021 du 21 décembre 2010 régissant le commerce électronique au Cameroun.</>,
     sections: [
       {
         id: 'editeur',
@@ -67,7 +67,7 @@ const FR: LegalDoc[] = [
         h: 'Activité',
         body: (
           <p>
-            Kmertude est une plateforme de soutien scolaire supervisé. Elle met en relation des familles et des apprenants
+            Skillway est une plateforme de soutien scolaire supervisé. Elle met en relation des familles et des apprenants
             avec des enseignants dont le dossier a été vérifié, organise les cours à domicile, en ligne ou en petit groupe,
             assure le suivi pédagogique et gère la facturation des familles et la rémunération des enseignants.
           </p>
@@ -117,14 +117,14 @@ const FR: LegalDoc[] = [
     slug: 'conditions-generales',
     title: 'Conditions générales de service',
     short: 'Conditions générales',
-    intro: <>Ces conditions encadrent l’utilisation de la plateforme Kmertude par les familles, les apprenants adultes et les enseignants. Créer un compte ou envoyer une demande vaut acceptation de ces conditions.</>,
+    intro: <>Ces conditions encadrent l’utilisation de la plateforme Skillway par les familles, les apprenants adultes et les enseignants. Créer un compte ou envoyer une demande vaut acceptation de ces conditions.</>,
     sections: [
       {
         id: 'service',
         h: '1. Le service',
         body: (
           <p>
-            Kmertude propose des cours particuliers à domicile, en ligne ou en petit groupe, du primaire au supérieur et pour
+            Skillway propose des cours particuliers à domicile, en ligne ou en petit groupe, du primaire au supérieur et pour
             les adultes. La plateforme qualifie chaque demande, sélectionne un enseignant certifié, suit les séances et gère la
             facturation. Les cours sont organisés exclusivement via la plateforme.
           </p>
@@ -147,7 +147,7 @@ const FR: LegalDoc[] = [
         body: (
           <ul>
             <li>La famille décrit son besoin (élève, matière, lieu, disponibilités). Un conseiller la rappelle pour le préciser.</li>
-            <li>Le tarif horaire est fixé par Kmertude et communiqué avant toute affectation. Les montants sont en francs CFA (FCFA).</li>
+            <li>Le tarif horaire est fixé par Skillway et communiqué avant toute affectation. Les montants sont en francs CFA (FCFA).</li>
             <li>Une demande peut être annulée par la famille tant qu’aucun enseignant ne lui a été affecté.</li>
           </ul>
         ),
@@ -157,8 +157,8 @@ const FR: LegalDoc[] = [
         h: '4. Affectation de l’enseignant',
         body: (
           <ul>
-            <li>Kmertude propose la mission à un ou plusieurs enseignants certifiés. La proposition est anonymisée et valable 48 heures.</li>
-            <li>Le nom de famille, le téléphone et le point de repère ne sont communiqués à l’enseignant qu’une fois l’affectation confirmée par Kmertude.</li>
+            <li>Skillway propose la mission à un ou plusieurs enseignants certifiés. La proposition est anonymisée et valable 48 heures.</li>
+            <li>Le nom de famille, le téléphone et le point de repère ne sont communiqués à l’enseignant qu’une fois l’affectation confirmée par Skillway.</li>
             <li>Si l’entente ne convient pas, la famille peut demander un autre enseignant à son conseiller.</li>
           </ul>
         ),
@@ -170,7 +170,7 @@ const FR: LegalDoc[] = [
           <ul>
             <li>L’enseignant planifie les séances avec la famille. Après chaque séance, il déclare sa durée réelle et rédige un compte rendu (notions abordées, appréciations, conseils).</li>
             <li>La famille dispose de <b>72 heures</b> pour confirmer la séance ou la contester en indiquant un motif. Sans réponse dans ce délai, la séance est réputée confirmée.</li>
-            <li>Une séance contestée est examinée par l’équipe Kmertude, qui peut la valider en totalité, partiellement ou l’annuler. Sa décision est motivée et visible par la famille et l’enseignant.</li>
+            <li>Une séance contestée est examinée par l’équipe Skillway, qui peut la valider en totalité, partiellement ou l’annuler. Sa décision est motivée et visible par la famille et l’enseignant.</li>
           </ul>
         ),
       },
@@ -214,8 +214,8 @@ const FR: LegalDoc[] = [
         h: '9. Responsabilité',
         body: (
           <p>
-            Kmertude vérifie le dossier des enseignants et supervise le déroulement des missions. Elle ne garantit pas un
-            résultat scolaire, qui dépend aussi de l’investissement de l’élève. Kmertude n’est pas responsable des
+            Skillway vérifie le dossier des enseignants et supervise le déroulement des missions. Elle ne garantit pas un
+            résultat scolaire, qui dépend aussi de l’investissement de l’élève. Skillway n’est pas responsable des
             interruptions du service dues à des causes extérieures (réseau, opérateurs de paiement, force majeure).
           </p>
         ),
@@ -226,7 +226,7 @@ const FR: LegalDoc[] = [
         body: (
           <p>
             L’utilisateur peut fermer son compte à tout moment, sous réserve du règlement des sommes dues ; il suffit d’en
-            faire la demande à son conseiller. Kmertude peut suspendre un compte en cas de manquement à ces conditions,
+            faire la demande à son conseiller. Skillway peut suspendre un compte en cas de manquement à ces conditions,
             après en avoir informé l’utilisateur.
           </p>
         ),
@@ -247,7 +247,7 @@ const FR: LegalDoc[] = [
         body: (
           <p>
             Ces conditions sont soumises au droit camerounais. En cas de différend, les parties recherchent d’abord une
-            solution amiable avec l’équipe Kmertude ; à défaut, les juridictions compétentes de {todoFr('ville du siège')} seront saisies.
+            solution amiable avec l’équipe Skillway ; à défaut, les juridictions compétentes de {todoFr('ville du siège')} seront saisies.
           </p>
         ),
       },
@@ -257,7 +257,7 @@ const FR: LegalDoc[] = [
     slug: 'donnees-personnelles',
     title: 'Données personnelles',
     short: 'Données personnelles',
-    intro: <>Kmertude traite vos données dans le respect de la loi n° 2010/012 du 21 décembre 2010 relative à la cybersécurité et à la cybercriminalité au Cameroun. Cette page explique quelles données nous utilisons, pourquoi, et comment exercer vos droits.</>,
+    intro: <>Skillway traite vos données dans le respect de la loi n° 2010/012 du 21 décembre 2010 relative à la cybersécurité et à la cybercriminalité au Cameroun. Cette page explique quelles données nous utilisons, pourquoi, et comment exercer vos droits.</>,
     sections: [
       {
         id: 'responsable',
@@ -308,7 +308,7 @@ const FR: LegalDoc[] = [
         h: 'Qui y a accès',
         body: (
           <ul>
-            <li>L’équipe Kmertude, pour l’organisation des cours et le suivi.</li>
+            <li>L’équipe Skillway, pour l’organisation des cours et le suivi.</li>
             <li>L’enseignant affecté, pour le strict nécessaire : prénom de l’élève, niveau, quartier, puis nom et téléphone une fois l’affectation confirmée. Les propositions envoyées aux enseignants sont anonymisées.</li>
             <li>MTN Mobile Money et Orange Money, uniquement pour les informations nécessaires au paiement.</li>
             <li>Nos hébergeurs techniques (voir les <Link to="/mentions-legales">mentions légales</Link>).</li>
@@ -376,7 +376,7 @@ const FR: LegalDoc[] = [
     slug: 'cookies',
     title: 'Cookies et stockage local',
     short: 'Cookies',
-    intro: <>Kmertude n’utilise <b>aucun cookie</b>, ni publicitaire ni de suivi. Le site enregistre seulement quelques informations dans le stockage local de votre navigateur, pour fonctionner et retenir vos préférences.</>,
+    intro: <>Skillway n’utilise <b>aucun cookie</b>, ni publicitaire ni de suivi. Le site enregistre seulement quelques informations dans le stockage local de votre navigateur, pour fonctionner et retenir vos préférences.</>,
     sections: [
       {
         id: 'stockage',
@@ -438,7 +438,7 @@ const EN: LegalDoc[] = [
     slug: 'mentions-legales',
     title: 'Legal notice',
     short: 'Legal notice',
-    intro: <>Information about the publisher and hosting of the Kmertude website, published in accordance with Law No. 2010/021 of 21 December 2010 governing electronic commerce in Cameroon.</>,
+    intro: <>Information about the publisher and hosting of the Skillway website, published in accordance with Law No. 2010/021 of 21 December 2010 governing electronic commerce in Cameroon.</>,
     sections: [
       {
         id: 'editeur',
@@ -479,7 +479,7 @@ const EN: LegalDoc[] = [
         h: 'Activity',
         body: (
           <p>
-            Kmertude is a supervised tutoring platform. It connects families and learners with teachers whose files have been
+            Skillway is a supervised tutoring platform. It connects families and learners with teachers whose files have been
             checked, organises lessons at home, online or in small groups, provides educational follow-up and handles family
             invoicing and teacher pay.
           </p>
@@ -528,14 +528,14 @@ const EN: LegalDoc[] = [
     slug: 'conditions-generales',
     title: 'Terms of service',
     short: 'Terms and conditions',
-    intro: <>These terms govern the use of the Kmertude platform by families, adult learners and teachers. Creating an account or sending a request means you accept these terms.</>,
+    intro: <>These terms govern the use of the Skillway platform by families, adult learners and teachers. Creating an account or sending a request means you accept these terms.</>,
     sections: [
       {
         id: 'service',
         h: '1. The service',
         body: (
           <p>
-            Kmertude offers private lessons at home, online or in small groups, from primary school to higher education and for
+            Skillway offers private lessons at home, online or in small groups, from primary school to higher education and for
             adults. The platform qualifies each request, selects a certified teacher, follows up the sessions and handles
             invoicing. Lessons are organised exclusively through the platform.
           </p>
@@ -558,7 +558,7 @@ const EN: LegalDoc[] = [
         body: (
           <ul>
             <li>The family describes its needs (student, subject, place, availability). An advisor calls back to clarify them.</li>
-            <li>The hourly rate is set by Kmertude and communicated before any assignment. Amounts are in CFA francs (FCFA).</li>
+            <li>The hourly rate is set by Skillway and communicated before any assignment. Amounts are in CFA francs (FCFA).</li>
             <li>The family can cancel a request as long as no teacher has been assigned to it.</li>
           </ul>
         ),
@@ -568,8 +568,8 @@ const EN: LegalDoc[] = [
         h: '4. Teacher assignment',
         body: (
           <ul>
-            <li>Kmertude offers the assignment to one or more certified teachers. The proposal is anonymised and valid for 48 hours.</li>
-            <li>The family’s last name, phone number and landmark are only shared with the teacher once Kmertude confirms the assignment.</li>
+            <li>Skillway offers the assignment to one or more certified teachers. The proposal is anonymised and valid for 48 hours.</li>
+            <li>The family’s last name, phone number and landmark are only shared with the teacher once Skillway confirms the assignment.</li>
             <li>If it doesn’t work out, the family can ask its advisor for another teacher.</li>
           </ul>
         ),
@@ -581,7 +581,7 @@ const EN: LegalDoc[] = [
           <ul>
             <li>The teacher schedules sessions with the family. After each session, they declare its actual duration and write a report (concepts covered, feedback, advice).</li>
             <li>The family has <b>72 hours</b> to confirm the session or dispute it, giving a reason. Without a reply within this time, the session is deemed confirmed.</li>
-            <li>A disputed session is reviewed by the Kmertude team, which may validate it in full, partially or cancel it. Its decision is explained and visible to the family and the teacher.</li>
+            <li>A disputed session is reviewed by the Skillway team, which may validate it in full, partially or cancel it. Its decision is explained and visible to the family and the teacher.</li>
           </ul>
         ),
       },
@@ -625,8 +625,8 @@ const EN: LegalDoc[] = [
         h: '9. Liability',
         body: (
           <p>
-            Kmertude checks teachers’ files and supervises how assignments go. It does not guarantee academic results, which
-            also depend on the student’s commitment. Kmertude is not responsible for service interruptions due to external
+            Skillway checks teachers’ files and supervises how assignments go. It does not guarantee academic results, which
+            also depend on the student’s commitment. Skillway is not responsible for service interruptions due to external
             causes (network, payment operators, force majeure).
           </p>
         ),
@@ -637,7 +637,7 @@ const EN: LegalDoc[] = [
         body: (
           <p>
             Users can close their account at any time, subject to settling any amounts due; they just need to ask their
-            advisor. Kmertude may suspend an account in the event of a breach of these terms, after informing the user.
+            advisor. Skillway may suspend an account in the event of a breach of these terms, after informing the user.
           </p>
         ),
       },
@@ -657,7 +657,7 @@ const EN: LegalDoc[] = [
         body: (
           <p>
             These terms are governed by Cameroonian law. In the event of a dispute, the parties first seek an amicable solution
-            with the Kmertude team; failing that, the competent courts of {todoEn('city of the registered office')} will have jurisdiction.
+            with the Skillway team; failing that, the competent courts of {todoEn('city of the registered office')} will have jurisdiction.
           </p>
         ),
       },
@@ -667,7 +667,7 @@ const EN: LegalDoc[] = [
     slug: 'donnees-personnelles',
     title: 'Personal data',
     short: 'Personal data',
-    intro: <>Kmertude processes your data in accordance with Law No. 2010/012 of 21 December 2010 on cybersecurity and cybercrime in Cameroon. This page explains which data we use, why, and how to exercise your rights.</>,
+    intro: <>Skillway processes your data in accordance with Law No. 2010/012 of 21 December 2010 on cybersecurity and cybercrime in Cameroon. This page explains which data we use, why, and how to exercise your rights.</>,
     sections: [
       {
         id: 'responsable',
@@ -718,7 +718,7 @@ const EN: LegalDoc[] = [
         h: 'Who has access',
         body: (
           <ul>
-            <li>The Kmertude team, to organise and follow up the lessons.</li>
+            <li>The Skillway team, to organise and follow up the lessons.</li>
             <li>The assigned teacher, strictly as needed: student’s first name, level, neighbourhood, then name and phone once the assignment is confirmed. Proposals sent to teachers are anonymised.</li>
             <li>MTN Mobile Money and Orange Money, only for the information needed for payment.</li>
             <li>Our technical hosts (see the <Link to="/mentions-legales">legal notice</Link>).</li>
@@ -785,7 +785,7 @@ const EN: LegalDoc[] = [
     slug: 'cookies',
     title: 'Cookies and local storage',
     short: 'Cookies',
-    intro: <>Kmertude uses <b>no cookies</b>, neither advertising nor tracking. The site only stores a few items in your browser’s local storage, to work and remember your preferences.</>,
+    intro: <>Skillway uses <b>no cookies</b>, neither advertising nor tracking. The site only stores a few items in your browser’s local storage, to work and remember your preferences.</>,
     sections: [
       {
         id: 'stockage',

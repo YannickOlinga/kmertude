@@ -58,7 +58,7 @@
 .ss-steps li.done i { border-color: var(--ss-ink); background: var(--ss-ink); color: var(--v-card, #fff); }
 .ss-steps li.ok i { border-color: #1a9b3f; background: #1a9b3f; color: #fff; }
 .ss-steps li.er i { border-color: #e5484d; background: #e5484d; color: #fff; }
-.ss-steps li.wn i { border-color: #f5a623; background: #f5a623; color: #fff; }
+.ss-steps li.wn i { border-color: #f7b500; background: #f7b500; color: #fff; }
 .ss-steps time { display: inline-flex; gap: 6px; font-size: 12.5px; color: var(--ss-mu); font-variant-numeric: tabular-nums; }
 .ss-steps time b { font-weight: 500; color: var(--ss-ink); }
 
@@ -80,8 +80,8 @@
 :root[data-theme="dark"] .ks.ks-v .ss-dispute-part blockquote { border-left-color: #f87171; }
 
 /* Compte rendu de l'enseignant : bloc mis en avant, téléchargeable seul */
-.ss-cr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin: 4px 0 14px; padding: 12px 16px; border: 1px solid var(--a-trait, #6cc847); border-radius: 14px; background: var(--a-accent-l, #eef8e8); }
-:root[data-theme="dark"] .ss-cr { background: rgba(125, 214, 88, .08); border-color: rgba(125, 214, 88, .45); }
+.ss-cr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin: 4px 0 14px; padding: 12px 16px; border: 1px solid var(--a-trait, #17a35a); border-radius: 14px; background: var(--a-accent-l, #eef8e8); }
+:root[data-theme="dark"] .ss-cr { background: rgba(53, 200, 120, .08); border-color: rgba(53, 200, 120, .45); }
 .ss-cr-head { display: grid; gap: 2px; }
 .ss-cr > .ks-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--ks-card, #fff); }
 .ss-cr-head h5 { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 700; color: var(--ss-ink); }

@@ -200,7 +200,7 @@ export default function TeacherSignupFlow() {
               <div>
                 <label className="rf-label" htmlFor="ts-tarif">Tarif horaire souhaité (FCFA) *</label>
                 <input id="ts-tarif" className="rf-input" inputMode="numeric" placeholder="3 500" value={data.tarif_horaire} onChange={(e) => set('tarif_horaire', e.target.value.replace(/[^\d\s]/g, ''))} />
-                {Number.isFinite(tarif) && tarif > 0 && <p className="ts-hint">Soit {formatFcfa(tarif)} par heure. Le tarif final est fixé avec Kmertude pour chaque mission.</p>}
+                {Number.isFinite(tarif) && tarif > 0 && <p className="ts-hint">Soit {formatFcfa(tarif)} par heure. Le tarif final est fixé avec Skillway pour chaque mission.</p>}
                 {err('tarif_horaire')}
               </div>
             </div>
@@ -340,7 +340,7 @@ export default function TeacherSignupFlow() {
             </div>
             <label className="rf-consent">
               <input type="checkbox" checked={data.consent} onChange={(e) => set('consent', e.target.checked)} />
-              <span>J’accepte que Kmertude vérifie mes pièces justificatives et me propose des missions. Je pourrai accepter ou refuser chaque proposition.</span>
+              <span>J’accepte que Skillway vérifie mes pièces justificatives et me propose des missions. Je pourrai accepter ou refuser chaque proposition.</span>
             </label>
             {err('consent')}
             <label className="rf-consent">

@@ -8,7 +8,7 @@
   --tt-mu: #8f8f8f;
   --tt-ink: #171717;
   --tt-sun: #b45309;
-  --tt-moon: #6b46c1;
+  --tt-moon: #0b3d2e;
   position: relative;
   display: inline-flex;
   flex: none;
@@ -35,7 +35,7 @@
   --tt-moon: #c4b5fd;
 }
 .theme-toggle:hover { border-color: var(--tt-ln-hover); }
-.theme-toggle:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(107, 70, 193, .35); }
+.theme-toggle:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(11, 61, 46, .35); }
 
 /* Pastille : sous le soleil en clair, sous la lune en sombre */
 .tt-knob {

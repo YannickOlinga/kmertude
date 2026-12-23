@@ -19,7 +19,7 @@ export default function DevenirEnseignantPage() {
         <div className="dm-wrap">
           <header className="dm-head">
             <span className="dm-eyebrow">Devenir enseignant</span>
-            <h1>Rejoignez l’équipe pédagogique Kmertude</h1>
+            <h1>Rejoignez l’équipe pédagogique Skillway</h1>
             <p>Étudiant du supérieur ou enseignant qualifié ? Créez votre dossier en quelques minutes : nous le vérifions puis vous proposons des missions adaptées.</p>
           </header>
 
@@ -32,7 +32,7 @@ export default function DevenirEnseignantPage() {
               <div className="dm-advisor">
                 <img {...img('/z.jpg', '(max-width: 900px) 100vw, 380px')} alt="" loading="lazy" decoding="async" />
                 <div>
-                  <strong>Enseigner avec Kmertude</strong>
+                  <strong>Enseigner avec Skillway</strong>
                   <span>Nous trouvons les élèves, vous vous concentrez sur les cours.</span>
                 </div>
               </div>

@@ -1,8 +1,8 @@
 .km-faq {
   padding: clamp(44px, 6vw, 80px) 24px;
-  background: #f3effb;
+  background: #eef6f1;
   color: #1a1a1a;
-  font-family: 'Montserrat', 'Poppins', sans-serif;
+  font-family: 'Gabarito', sans-serif;
 }
 
 .km-faq-inner {
@@ -60,7 +60,7 @@
   color: #1a1a1a;
   cursor: pointer;
 }
-.km-faq-q:focus-visible { outline: 3px solid rgba(107, 70, 193, .35); outline-offset: -3px; }
+.km-faq-q:focus-visible { outline: 3px solid rgba(11, 61, 46, .35); outline-offset: -3px; }
 
 .km-faq-icon {
   flex: 0 0 auto;
@@ -69,13 +69,13 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #f3effb;
-  color: #6b46c1;
+  background: #eef6f1;
+  color: #0b3d2e;
   transition: transform .2s ease, background .2s ease;
 }
 .km-faq-item.open .km-faq-icon {
   transform: rotate(45deg);
-  background: #6b46c1;
+  background: #0b3d2e;
   color: #fff;
 }
 

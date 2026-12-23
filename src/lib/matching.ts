@@ -91,7 +91,7 @@ export function suggerer(e: Enseignant, zones: Zone[], d: DemandeCours, tarifCli
   return { score: Math.min(100, score), raisons, tarifConseille, bloquant }
 }
 
-// Marge minimale de Kmertude sur chaque heure : le tarif proposé à l'enseignant ne peut pas dépasser
+// Marge minimale de Skillway sur chaque heure : le tarif proposé à l'enseignant ne peut pas dépasser
 // 70 % du tarif client (arrondi à la centaine inférieure). Appliqué à chaque envoi de proposition.
 export const MARGE_MIN = 0.3
 export const plafondTarifProf = (tarifClient: number) => Math.floor((tarifClient * (1 - MARGE_MIN)) / 100) * 100

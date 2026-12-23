@@ -1,10 +1,10 @@
 /* Blog public : liste d'articles et page de lecture */
 /* Couleurs aussi disponibles pour l'aperçu de l'éditeur (Admin › Blog) */
-.bl-texte { --bl-ink: #111; --bl-mu: #5d6670; --bl-green: #22c55e; --bl-green-d: #15803d; --bl-green-l: #ecfbf1; }
+.bl-texte { --bl-ink: #111; --bl-mu: #5d6670; --bl-green: #17a35a; --bl-green-d: #0b7a41; --bl-green-l: #ecfbf1; }
 .bl-page {
-  --bl-ink: #111; --bl-mu: #5d6670; --bl-ln: #e6ebef; --bl-green: #22c55e; --bl-green-d: #15803d; --bl-green-l: #ecfbf1;
+  --bl-ink: #111; --bl-mu: #5d6670; --bl-ln: #e6ebef; --bl-green: #17a35a; --bl-green-d: #0b7a41; --bl-green-l: #ecfbf1;
   min-height: 60vh; padding-bottom: 72px; background: #f6f9fb; color: var(--bl-ink);
-  font-family: 'Montserrat', 'Poppins', system-ui, sans-serif;
+  font-family: 'Gabarito', system-ui, sans-serif;
 }
 .bl-in { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
 .bl-hero { padding: clamp(36px, 6vw, 64px) 0 clamp(28px, 4vw, 40px); margin-bottom: 28px; background: #fff; border-bottom: 1px solid var(--bl-ln); }
@@ -12,7 +12,7 @@
   display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--bl-green-l); color: var(--bl-green-d);
   font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
 }
-.bl-hero h1 { margin: 16px 0 12px; font-family: 'Anton', 'Montserrat', sans-serif; font-weight: 400; font-size: clamp(30px, 5vw, 48px); line-height: 1.1; }
+.bl-hero h1 { margin: 16px 0 12px; font-family: 'Gabarito', Arial, sans-serif; font-weight: 600; font-size: clamp(30px, 5vw, 48px); line-height: 1.1; }
 .bl-hero p { max-width: 640px; margin: 0; color: var(--bl-mu); font-size: 1.05rem; line-height: 1.6; }
 
 .bl-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
@@ -24,7 +24,7 @@
 .bl-cats button:hover { border-color: var(--bl-green); }
 .bl-cats button.on { border-color: var(--bl-ink); background: var(--bl-ink); color: #fff; }
 .bl-search { width: min(280px, 100%); height: 40px; padding: 0 14px; border: 1px solid var(--bl-ln); border-radius: 10px; background: #fff; font: inherit; font-size: 14px; }
-.bl-search:focus { outline: none; border-color: var(--bl-green); box-shadow: 0 0 0 3px rgba(34, 197, 94, .15); }
+.bl-search:focus { outline: none; border-color: var(--bl-green); box-shadow: 0 0 0 3px rgba(23, 163, 90, .15); }
 
 .bl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 .bl-card {
@@ -34,7 +34,7 @@
 .bl-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(16, 24, 40, .08); }
 .bl-card-img { aspect-ratio: 16 / 9; overflow: hidden; background: linear-gradient(135deg, #dff7e8, #e8f2fb); }
 .bl-card-img img { width: 100%; height: 100%; object-fit: cover; }
-.bl-card-img span { display: grid; place-items: center; height: 100%; color: var(--bl-green-d); font-family: 'Anton', sans-serif; font-size: 48px; opacity: .5; }
+.bl-card-img span { display: grid; place-items: center; height: 100%; color: var(--bl-green-d); font-family: 'Gabarito', Arial, sans-serif; font-size: 48px; opacity: .5; }
 .bl-card-txt { display: grid; gap: 8px; align-content: start; padding: 18px 20px 20px; }
 .bl-card-txt .bl-cat { justify-self: start; }
 .bl-card h2 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
@@ -66,7 +66,7 @@
 .bl-read { max-width: 760px; padding-top: 36px; }
 .bl-back { display: inline-block; margin-bottom: 18px; color: var(--bl-mu); font-size: 14px; font-weight: 600; text-decoration: none; }
 .bl-back:hover { color: var(--bl-ink); }
-.bl-read h1 { margin: 14px 0 10px; font-family: 'Anton', 'Montserrat', sans-serif; font-weight: 400; font-size: clamp(30px, 5vw, 46px); line-height: 1.12; }
+.bl-read h1 { margin: 14px 0 10px; font-family: 'Gabarito', Arial, sans-serif; font-weight: 600; font-size: clamp(30px, 5vw, 46px); line-height: 1.12; }
 .bl-meta { margin: 0 0 22px; color: var(--bl-mu); font-size: 14px; }
 .bl-cover { width: 100%; max-height: 440px; margin-bottom: 24px; border-radius: 16px; object-fit: cover; }
 .bl-chapo { margin: 0 0 20px; font-size: 1.15rem; font-weight: 500; line-height: 1.6; }

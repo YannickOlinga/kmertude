@@ -1,7 +1,7 @@
 .mt { padding: 56px 20px 64px; background: #fff; }
 
 .mt-head { max-width: 640px; margin: 0 auto 24px; text-align: center; }
-.mt-head h2 { margin: 0 0 8px; font-family: 'Poppins', sans-serif; font-size: 32px; font-weight: 700; color: #333; }
+.mt-head h2 { margin: 0 0 8px; font-family: 'Figtree', sans-serif; font-size: 32px; font-weight: 700; color: #333; }
 .mt-head p { margin: 0; color: #6b7280; font-size: 1rem; }
 
 /* Catégories : simples onglets texte */
@@ -12,8 +12,8 @@
   transition: background .2s, color .2s;
 }
 .mt-cats button:hover { color: #1f2937; }
-.mt-cats button.on { background: #ecfdf3; color: var(--km-green-dark, #16a34a); }
-.mt-cats button:focus-visible { outline: 2px solid rgba(34, 197, 94, .5); outline-offset: 2px; }
+.mt-cats button.on { background: #ecfdf3; color: var(--km-green-dark, #0b7a41); }
+.mt-cats button:focus-visible { outline: 2px solid rgba(23, 163, 90, .5); outline-offset: 2px; }
 
 /* Cartes */
 .mt-grille {
@@ -25,20 +25,20 @@
   padding: 16px 18px; border: 1px solid #e8ebef; border-radius: 12px; background: #fff;
   color: #1f2937; text-decoration: none; transition: border-color .2s;
 }
-.mt-carte:hover { border-color: var(--km-green, #22c55e); }
-.mt-carte:focus-visible { outline: 2px solid rgba(34, 197, 94, .5); outline-offset: 2px; }
-.mt-ico { flex: 0 0 auto; display: grid; color: var(--km-green-dark, #16a34a); }
+.mt-carte:hover { border-color: var(--km-green, #17a35a); }
+.mt-carte:focus-visible { outline: 2px solid rgba(23, 163, 90, .5); outline-offset: 2px; }
+.mt-ico { flex: 0 0 auto; display: grid; color: var(--km-green-dark, #0b7a41); }
 .mt-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .mt-txt b { font-size: 1.02rem; font-weight: 600; line-height: 1.25; }
 .mt-txt small { color: #8a94a3; font-size: .85rem; }
 .mt-chevron { flex: 0 0 auto; color: #b3bac4; transition: transform .2s, color .2s; }
-.mt-carte:hover .mt-chevron { transform: translateX(3px); color: var(--km-green-dark, #16a34a); }
+.mt-carte:hover .mt-chevron { transform: translateX(3px); color: var(--km-green-dark, #0b7a41); }
 
 .mt-autre {
   display: block; width: fit-content; margin: 22px auto 0;
   color: #6b7280; font-size: .92rem; font-weight: 600; text-decoration: none;
 }
-.mt-autre:hover { color: var(--km-green-dark, #16a34a); }
+.mt-autre:hover { color: var(--km-green-dark, #0b7a41); }
 
 @media (prefers-reduced-motion: reduce) {
   .mt-carte, .mt-chevron { transition: none; }

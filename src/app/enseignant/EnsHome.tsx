@@ -21,8 +21,8 @@ import './ens-carte.css'
 const STATUT = {
   en_attente: { tone: 'wn', ico: 'clock' as const, title: 'Profil en attente de validation', text: 'Notre équipe vérifie votre dossier. Vous pourrez accepter des missions dès sa certification.' },
   valide: { tone: 'ok', ico: 'checkCircle' as const, title: 'Profil certifié', text: 'Vous êtes prêt à recevoir des propositions de mission.' },
-  refuse: { tone: 'er', ico: 'ban' as const, title: 'Dossier refusé', text: 'Contactez l’équipe Kmertude pour en savoir plus.' },
-  suspendu: { tone: 'er', ico: 'ban' as const, title: 'Compte suspendu', text: 'Contactez l’équipe Kmertude.' },
+  refuse: { tone: 'er', ico: 'ban' as const, title: 'Dossier refusé', text: 'Contactez l’équipe Skillway pour en savoir plus.' },
+  suspendu: { tone: 'er', ico: 'ban' as const, title: 'Compte suspendu', text: 'Contactez l’équipe Skillway.' },
 } as const
 
 const heure = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h')

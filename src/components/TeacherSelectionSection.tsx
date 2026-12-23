@@ -16,7 +16,7 @@ export default function TeacherSelectionSection() {
     <section className="km-teacher" aria-labelledby="km-teacher-title">
       <div className="km-teacher-inner">
         <header className="km-teacher-header">
-          <h2 id="km-teacher-title">L’accompagnement Kmertude</h2>
+          <h2 id="km-teacher-title">L’accompagnement Skillway</h2>
           <span className="km-teacher-underline" aria-hidden="true" />
         </header>
 
@@ -33,8 +33,8 @@ export default function TeacherSelectionSection() {
               {CRITERIA.map((item, i) => (
                 <li key={i}>
                   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9" fill="none" stroke="#6b46c1" strokeWidth="1.8" />
-                    <path d="M8 12.5l2.5 2.5L16 9.5" fill="none" stroke="#6b46c1" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    <circle cx="12" cy="12" r="9" fill="none" stroke="#0b3d2e" strokeWidth="1.8" />
+                    <path d="M8 12.5l2.5 2.5L16 9.5" fill="none" stroke="#0b3d2e" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                   <span>{item}</span>
                 </li>
@@ -46,7 +46,7 @@ export default function TeacherSelectionSection() {
           <img
             className="km-teacher-photo"
             {...img('/g.jpg')}
-            alt="Des élèves accompagnés par un enseignant Kmertude"
+            alt="Des élèves accompagnés par un enseignant Skillway"
             loading="lazy"
             decoding="async"
           />

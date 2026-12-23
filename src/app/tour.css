@@ -1,5 +1,5 @@
-/* Tutoriel de première connexion — DA homepage : encre noire, lavande, rose, Anton + Caveat */
-.tr-ov, .tr-root { position: fixed; inset: 0; z-index: 100; font-family: 'Montserrat', 'Poppins', system-ui, sans-serif; color: #111; }
+/* Tutoriel de première connexion — DA homepage : encre noire, lavande, rose, Gabarito */
+.tr-ov, .tr-root { position: fixed; inset: 0; z-index: 100; font-family: 'Gabarito', system-ui, sans-serif; color: #111; }
 .tr-ov { display: grid; place-items: center; padding: 16px; background: rgba(17, 17, 17, .6); animation: tr-fade .25s ease both; }
 .tr-dim { position: fixed; inset: 0; background: transparent; }
 .tr-root.no-target .tr-dim { background: rgba(17, 17, 17, .6); }
@@ -10,7 +10,7 @@
 .tr-hole {
   position: fixed;
   border-radius: 14px;
-  box-shadow: 0 0 0 4px #f5b800, 0 0 0 9999px rgba(17, 17, 17, .62);
+  box-shadow: 0 0 0 4px #ffd23f, 0 0 0 9999px rgba(17, 17, 17, .62);
   transition: top .3s ease, left .3s ease, width .3s ease, height .3s ease;
   pointer-events: none;
 }
@@ -23,26 +23,26 @@
   overflow: auto;
   padding: 30px 28px 24px;
   border-radius: 24px;
-  background: #ddd3f3;
+  background: #cfe6d8;
   box-shadow: 0 30px 80px rgba(0, 0, 0, .3);
   outline: none;
   animation: tr-pop .35s cubic-bezier(.22, .9, .3, 1) both;
 }
 .tr-card h2 {
   margin: 10px 0 8px;
-  font-family: 'Anton', 'Bebas Neue', Impact, sans-serif;
+  font-family: 'Gabarito', Arial, sans-serif;
   font-size: clamp(28px, 6vw, 36px);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.05;
   letter-spacing: .02em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .tr-card > p { margin: 0 0 14px; font-weight: 500; }
-.tr-hand { display: inline-block; padding: 0 12px; background: #fff4cc; font-family: 'Caveat', cursive; font-size: 22px; font-weight: 600; }
+.tr-hand { display: inline-block; padding: 0 12px; background: #fff4cc; font-family: 'Gabarito', Arial, sans-serif; font-size: 22px; font-weight: 600; }
 .tr-flow { display: grid; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
 .tr-flow li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #fff; font-size: 14px; font-weight: 600; }
 .tr-flow-ico { font-size: 20px; }
-.tr-flow b { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #111; color: #fff; font-size: 12px; }
+.tr-flow b { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #0b3d2e; color: #fff; font-size: 12px; }
 .tr-end { text-align: center; }
 .tr-end .tr-actions { justify-content: center; }
 .tr-big { font-size: 48px; }
@@ -62,20 +62,20 @@
 .tr-tip p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: #2b2b33; }
 .tr-tip-head { display: flex; align-items: center; justify-content: space-between; }
 .tr-emoji { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff4cc; font-size: 20px; }
-.tr-count { margin-left: auto; font-family: 'Caveat', cursive; font-size: 20px; font-weight: 600; color: #8a6100; }
+.tr-count { margin-left: auto; font-family: 'Gabarito', Arial, sans-serif; font-size: 20px; font-weight: 600; color: #8a6100; }
 
 .tr-dots { display: flex; gap: 5px; margin-bottom: 12px; }
-.tr-dots i { width: 7px; height: 7px; border-radius: 99px; background: #e9e6ef; transition: width .2s ease, background .2s ease; }
+.tr-dots i { width: 7px; height: 7px; border-radius: 99px; background: #e4e8e2; transition: width .2s ease, background .2s ease; }
 .tr-dots i.done { background: #111; }
-.tr-dots i.on { width: 20px; background: #f5b800; }
+.tr-dots i.on { width: 20px; background: #ffd23f; }
 
 .tr-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .tr-actions > span { display: inline-flex; gap: 6px; }
 .tr-skip { padding: 6px 4px; border: 0; background: none; color: #5f5f6b; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .tr-skip:hover { color: #111; }
 .tr-ov .ks-btn, .tr-root .ks-btn { font-family: inherit; }
-.tr-ov .ks-btn.dk, .tr-root .ks-btn.dk { background: #111; border-color: #111; color: #fff; }
-.tr-ov .ks-btn.dk:hover, .tr-root .ks-btn.dk:hover { background: #f5b800; border-color: #f5b800; color: #1a1a1a; }
+.tr-ov .ks-btn.dk, .tr-root .ks-btn.dk { background: #0b3d2e; border-color: #0b3d2e; color: #fff; }
+.tr-ov .ks-btn.dk:hover, .tr-root .ks-btn.dk:hover { background: #ffd23f; border-color: #ffd23f; color: #0b3d2e; }
 
 /* Bouton « ? » pour relancer le tutoriel */
 .ks-help {
@@ -105,6 +105,6 @@
 /* Icônes au trait */
 .tr-emoji { color: #8a6100; font-size: 0; }
 .tr-flow-ico { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #fff4cc; color: #111; font-size: 0; }
-.tr-big { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #fff; color: #16a34a; font-size: 0; }
+.tr-big { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #fff; color: #0b7a41; font-size: 0; }
 .ks.ks-v .tr-emoji, .ks.ks-v .tr-flow-ico { color: #171717; }
 .ks.ks-v .tr-flow-ico { background: #f2f2f2; }

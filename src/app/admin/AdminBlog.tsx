@@ -17,7 +17,7 @@ import './admin-blog.css'
 import '../../pages/blog/blog.css'
 
 // /admin/blog — rédiger, publier, dépublier et supprimer les articles du blog public (/blog)
-const VIDE: ArticleSaisie = { titre: '', slug: '', extrait: '', contenu: '', image_url: null, categorie: null, auteur: 'Équipe Kmertude', tags: [], publie: false }
+const VIDE: ArticleSaisie = { titre: '', slug: '', extrait: '', contenu: '', image_url: null, categorie: null, auteur: 'Équipe Skillway', tags: [], publie: false }
 // Photos du site proposées comme image de couverture
 const PHOTOS = ['etudiante-campus', 'etudiante', 'c', 'd', 'g', 'h', 'k', 'n', 'w', 'z', 'a', 'e'].map((p) => `/img/${p}-800.webp`)
 const AIDE = '## Titre de partie\n### Sous-titre\n**gras**  *italique*\n- élément de liste\n1. liste numérotée\n> citation\n[texte du lien](https://…)'

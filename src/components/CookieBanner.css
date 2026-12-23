@@ -12,16 +12,16 @@
   border: 1px solid rgba(17, 17, 17, .08);
   border-radius: 18px;
   background: #fff;
-  color: #111;
+  color: #0b3d2e;
   box-shadow: 0 18px 48px rgba(17, 17, 17, .18);
-  font-family: 'Montserrat', 'Poppins', system-ui, sans-serif;
+  font-family: 'Gabarito', system-ui, sans-serif;
   animation: cb-in .45s cubic-bezier(.2, .8, .2, 1) both;
 }
 @keyframes cb-in { from { opacity: 0; transform: translateY(16px); } }
-.cb-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #ecfbf1; color: #15803d; }
+.cb-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #ecfbf1; color: #0b7a41; }
 .cb-txt b { display: block; margin-bottom: 4px; font-size: 15px; }
 .cb-txt p { margin: 0; color: #4b5560; font-size: 13.5px; line-height: 1.55; }
-.cb .cb-more { display: inline-block; margin-top: 6px; color: #15803d; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.cb .cb-more { display: inline-block; margin-top: 6px; color: #0b7a41; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .cb-acts { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 .cb-btn,
@@ -31,17 +31,17 @@
   border: 1px solid #d5dde3;
   border-radius: 999px;
   background: #fff;
-  color: #111;
-  font: 600 14px/1 'Montserrat', 'Poppins', system-ui, sans-serif;
+  color: #0b3d2e;
+  font: 600 14px/1 'Gabarito', system-ui, sans-serif;
   box-shadow: none;
   transform: none;
   cursor: pointer;
   transition: background-color .2s ease, border-color .2s ease, color .2s ease;
 }
-.cb-btn:hover { border-color: #111; background: #f6f9fb; }
-.cb-btn.cb-ok { border-color: #111; background: #111; color: #fff; }
-.cb-btn.cb-ok:hover { border-color: #15803d; background: #15803d; }
-.cb-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(34, 197, 94, .35); }
+.cb-btn:hover { border-color: #0b3d2e; background: #f7f8f5; }
+.cb-btn.cb-ok { border-color: #0b3d2e; background: #0b3d2e; color: #fff; }
+.cb-btn.cb-ok:hover { border-color: #072a20; background: #072a20; }
+.cb-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(23, 163, 90, .35); }
 
 /* Page Cookies : choix actuel + bouton pour le modifier */
 .cb-choix {

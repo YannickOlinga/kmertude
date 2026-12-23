@@ -28,7 +28,7 @@ const DETAIL_FR: Record<string, string> = {
   'Email already taken': MSG_EMAIL_PRIS,
   'Phone already registered': MSG_TEL_PRIS,
   'Incorrect username/email or password': 'Identifiant ou mot de passe incorrect.',
-  'Inactive user': 'Ce compte est désactivé. Contactez l’équipe Kmertude.',
+  'Inactive user': 'Ce compte est désactivé. Contactez l’équipe Skillway.',
   'Could not validate credentials': 'Votre session a expiré. Reconnectez-vous.',
   'Invalid refresh token': 'Votre session a expiré. Reconnectez-vous.',
   'Registration as administrator is not allowed': 'L’inscription en tant qu’administrateur n’est pas autorisée.',

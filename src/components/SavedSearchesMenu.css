@@ -24,7 +24,7 @@
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: #5a3aa8;
+  background: #072a20;
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -112,8 +112,8 @@
 .ssm-chip {
   padding: 3px 9px;
   border-radius: 999px;
-  background: #f3effb;
-  color: #5a3aa8;
+  background: #eef6f1;
+  color: #072a20;
   font-size: 12px;
   font-weight: 600;
 }

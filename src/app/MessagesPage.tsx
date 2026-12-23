@@ -36,7 +36,7 @@ type Thread = {
 }
 type MessageFil = Message & { eleve?: EleveFil }
 
-// Pastille d'une personne, ou de l'équipe Kmertude
+// Pastille d'une personne, ou de l'équipe Skillway
 function Pastille({ p, size = 40, className = '' }: { p: Personne | 'equipe'; size?: number; className?: string }) {
   if (p === 'equipe') {
     return (
@@ -78,7 +78,7 @@ function quand(iso: string | null) {
   if (days < 7) return d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')
   return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })
 }
-const ROLE_LABEL: Record<string, string> = { famille: 'Famille', enseignant: 'Enseignant', administrateur: 'Équipe Kmertude' }
+const ROLE_LABEL: Record<string, string> = { famille: 'Famille', enseignant: 'Enseignant', administrateur: 'Équipe Skillway' }
 
 // Charge les conversations et les enrichit selon le rôle (qui est l'interlocuteur ?)
 async function loadThreads(role: UserType): Promise<Thread[]> {
@@ -156,7 +156,7 @@ function Contenu({ texte, eleves, role }: { texte: string; eleves: EleveFil[]; r
 }
 
 // Badge de l'équipe sur ses messages
-const BadgeEquipe = () => <span className="ms-team-badge">Équipe Kmertude<BadgeCertifie equipe size={13} /></span>
+const BadgeEquipe = () => <span className="ms-team-badge">Équipe Skillway<BadgeCertifie equipe size={13} /></span>
 
 function ThreadView({ thread, me, role, onBack, onActivity }: {
   thread: Thread

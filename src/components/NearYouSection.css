@@ -2,7 +2,7 @@
   padding: clamp(40px, 6vw, 72px) 24px;
   background: #fff;
   color: #1a1a1a;
-  font-family: 'Montserrat', 'Poppins', sans-serif;
+  font-family: 'Gabarito', sans-serif;
 }
 
 .km-near-inner {
@@ -31,7 +31,7 @@
   transform: translateX(-50%);
   padding: 2px 28px;
   background: #fff4cc;
-  font-family: 'Caveat', 'Comic Sans MS', cursive;
+  font-family: 'Gabarito', Arial, sans-serif;
   font-size: 1.5rem;
   white-space: nowrap;
 }
@@ -60,7 +60,7 @@
   position: relative;
   flex: 0 0 auto;
   margin: 0;
-  font-family: 'Caveat', 'Comic Sans MS', cursive;
+  font-family: 'Gabarito', Arial, sans-serif;
   font-size: 1.6rem;
   font-weight: 600;
   line-height: 1.25;
@@ -110,7 +110,7 @@
   padding: 16px 28px;
   border: 0;
   border-radius: 999px;
-  background: #333;
+  background: #0b3d2e;
   color: #fff;
   font: inherit;
   font-size: 1rem;

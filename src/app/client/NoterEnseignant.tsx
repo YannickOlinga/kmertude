@@ -58,7 +58,7 @@ function Formulaire({ mission, prenom, avis, onClose, onSaved }: { mission: Miss
             placeholder="Ce qui vous plaît, ce qui pourrait être amélioré…" />
           <small className="na-compte">{commentaire.length} / {COMMENTAIRE_MAX}</small>
         </label>
-        <p className="ks-mu ks-sm na-info">Votre avis est transmis à l’équipe Kmertude et aide à améliorer l’accompagnement.</p>
+        <p className="ks-mu ks-sm na-info">Votre avis est transmis à l’équipe Skillway et aide à améliorer l’accompagnement.</p>
         <Msg {...msg} />
         <button type="submit" className="ks-btn p w" disabled={busy || note < 1}>{busy ? 'Envoi…' : avis ? 'Enregistrer' : 'Envoyer mon avis'}</button>
       </form>

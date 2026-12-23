@@ -262,7 +262,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       <aside className={`au-side ${mode === 'login' ? 'sans-voile' : ''}`}>
         <img key={pan.photo} {...img(pan.photo, '(max-width: 900px) 100vw, 45vw')} alt="" className={`au-photo ${pan.photo === '/inscription.jpg' ? 'portrait' : pan.photo === '/connexion.jpg' ? 'connexion' : ''}`} />
         <div className="au-side-in">
-          <Logo tone="light" />
+          <Logo tone="white" />
           <div className="au-pitch">
             <h2>{pan.titre}</h2>
             <ul>
@@ -280,7 +280,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           ) : mode === 'login' ? (
             <form ref={formRef} onSubmit={submitLogin} noValidate>
               <h1>Se connecter</h1>
-              <p className="au-lead">Accédez à votre espace Kmertude.</p>
+              <p className="au-lead">Accédez à votre espace Skillway.</p>
 
               <Champ label="Email ou nom d’utilisateur" id="au-username" err={errs.username}>
                 <div className="au-input">

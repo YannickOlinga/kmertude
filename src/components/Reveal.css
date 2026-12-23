@@ -37,7 +37,7 @@
 /* Survol des cartes une fois visibles : léger soulèvement */
 .km-reveal.is-visible :is(.service-card, .testimonial-card, .lv-challenge):hover {
   transform: translateY(-6px);
-  box-shadow: 0 18px 40px rgba(107, 70, 193, .18);
+  box-shadow: 0 18px 40px rgba(11, 61, 46, .18);
   transition-delay: 0s;
 }
 .service-card img,

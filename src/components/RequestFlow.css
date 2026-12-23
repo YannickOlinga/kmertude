@@ -1,7 +1,7 @@
 .rf {
   min-width: 0;
   color: #1a1a1a;
-  font-family: 'Montserrat', 'Poppins', sans-serif;
+  font-family: 'Gabarito', sans-serif;
 }
 
 /* Barre d'étapes */
@@ -49,7 +49,7 @@
 }
 .rf-stepper li.active { color: #1a1a1a; }
 .rf-stepper li.active .rf-dot { border-color: var(--km-violet); background: var(--km-violet); color: #fff; }
-.rf-stepper li.done .rf-dot { border-color: var(--km-green); background: var(--km-green); color: #fff; }
+.rf-stepper li.done .rf-dot { border-color: var(--km-green); background: #0b7a41; color: #fff; }
 
 /* Formulaire */
 .rf-form fieldset { min-width: 0; margin: 0 0 22px; padding: 0; border: 0; }
@@ -78,7 +78,7 @@
   font: inherit;
   font-size: .95rem;
 }
-.rf-input:focus { outline: none; border-color: var(--km-violet); box-shadow: 0 0 0 3px rgba(107, 70, 193, .18); }
+.rf-input:focus { outline: none; border-color: var(--km-violet); box-shadow: 0 0 0 3px rgba(11, 61, 46, .18); }
 
 /* Cartes radio */
 .rf-cards {
@@ -99,7 +99,7 @@
   cursor: pointer;
   transition: border-color .2s, background .2s;
 }
-.rf-card:hover { border-color: #ddd3f3; }
+.rf-card:hover { border-color: #cfe6d8; }
 .rf-card input {
   position: absolute;
   top: 18px;
@@ -112,7 +112,7 @@
 .rf-card strong { font-size: 1rem; }
 .rf-card span { font-size: .82rem; color: #555; line-height: 1.4; }
 .rf-card.selected { border-color: var(--km-violet); background: var(--km-violet-light); }
-.rf-card:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(107, 70, 193, .25); }
+.rf-card:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(11, 61, 46, .25); }
 
 /* Pastilles */
 .rf-chip-group + .rf-chip-group { margin-top: 10px; }
@@ -197,9 +197,9 @@
 }
 .rf-btn-primary { margin-left: auto; background: var(--km-violet); color: #fff; }
 .rf-btn-primary:hover { background: var(--km-violet-dark); }
-.rf-btn-ghost { border-color: #1a1a1a; background: transparent; color: #1a1a1a; }
-.rf-btn-ghost:hover { background: #1a1a1a; color: #fff; }
-.rf-btn-yellow { background: var(--km-yellow); color: #1a1a1a; }
+.rf-btn-ghost { border-color: #0b3d2e; background: transparent; color: #0b3d2e; }
+.rf-btn-ghost:hover { background: #0b3d2e; color: #fff; }
+.rf-btn-yellow { background: var(--km-yellow); color: #0b3d2e; }
 .rf-btn-yellow:hover { background: var(--km-yellow-dark); }
 
 /* Confirmation */
@@ -211,7 +211,7 @@
   height: 64px;
   margin: 0 auto 16px;
   border-radius: 50%;
-  background: var(--km-green);
+  background: #0b7a41;
   color: #fff;
   font-size: 2rem;
   font-weight: 700;

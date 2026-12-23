@@ -110,7 +110,7 @@ export default function Chatbot() {
             <span className="kb-avatar" aria-hidden="true"><Icon name="assistant" size={20} /></span>
             <span className="kb-head-txt">
               <b>{config.nom}</b>
-              <small>Réponses tirées du site Kmertude</small>
+              <small>Réponses tirées du site Skillway</small>
             </span>
             {messages.length > 0 && (
               <button type="button" className="kb-reset" onClick={() => setMessages([])} title="Effacer la conversation">Effacer</button>

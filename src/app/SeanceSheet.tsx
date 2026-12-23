@@ -121,7 +121,7 @@ export default function SeanceSheet({ course, mission, role, status, onClose, ra
               </div>
             )}
             <div className="ss-dispute-part">
-              <span>Décision de l’équipe Kmertude</span>
+              <span>Décision de l’équipe Skillway</span>
               {d.contestation.decision
                 ? <p>{d.contestation.decision}</p>
                 : <p className="ss-wait">Notre équipe examine la contestation et revient vers vous.</p>}

@@ -14,12 +14,12 @@
   --v-ln: #262626;
   --v-ln2: #3d3d3d;
   --v-blue: #3b8bfa;
-  --v-green: #3ccf5a;
-  --v-greent: #4ade80;
-  --v-greenb: rgba(34, 197, 94, .12);
-  --v-amber: #f5a623;
+  --v-green: #35c878;
+  --v-greent: #6feba0;
+  --v-greenb: rgba(23, 163, 90, .12);
+  --v-amber: #f7b500;
   --v-ambert: #fbbf24;
-  --v-amberb: rgba(245, 166, 35, .12);
+  --v-amberb: rgba(247, 181, 0, .12);
   --v-red: #f87171;
   --v-redt: #fca5a5;
   --v-redb: rgba(248, 113, 113, .12);
@@ -27,7 +27,7 @@
   --ks-erb: var(--v-redb);
   --ks-wnb: var(--v-amberb);
   --ks-okb: var(--v-greenb);
-  --km-violet-light: rgba(124, 92, 230, .16);
+  --km-violet-light: rgba(53, 200, 120, .16);
   background: var(--v-bg);
   color: var(--v-ink);
 }
@@ -58,11 +58,11 @@
 :root[data-theme="dark"] .ks.ks-v ::selection { background: #ededed; color: #0a0a0a; }
 
 /* Boutons de la marque : violet ajusté (texte blanc ≥ 4,5:1, y compris au survol) */
-:root[data-theme="dark"] .ks.ks-v :is(.ks-btn.p, .ks-btn.ch-hero-cta) { border-color: #7c5ce6; background: #7c5ce6; color: #fff; }
-:root[data-theme="dark"] .ks.ks-v :is(.ks-btn.p, .ks-btn.ch-hero-cta):hover:not(:disabled) { border-color: #6d4fd8; background: #6d4fd8; }
-:root[data-theme="dark"] .ks.ks-v .ms-send { background: #7c5ce6; }
-:root[data-theme="dark"] .ks.ks-v .ms-send:hover:not(:disabled) { background: #6d4fd8; }
-:root[data-theme="dark"] .ks.ks-v :is(.ch-self button, .ch-choice-go, .au-link) { color: #a994f5; }
+:root[data-theme="dark"] .ks.ks-v :is(.ks-btn.p, .ks-btn.ch-hero-cta) { border-color: #35c878; background: #35c878; color: #0b3d2e; }
+:root[data-theme="dark"] .ks.ks-v :is(.ks-btn.p, .ks-btn.ch-hero-cta):hover:not(:disabled) { border-color: #6feba0; background: #6feba0; }
+:root[data-theme="dark"] .ks.ks-v .ms-send { background: #35c878; color: #0b3d2e; }
+:root[data-theme="dark"] .ks.ks-v .ms-send:hover:not(:disabled) { background: #6feba0; }
+:root[data-theme="dark"] .ks.ks-v :is(.ch-self button, .ch-choice-go, .au-link) { color: #6feba0; }
 
 /* Fonds clairs écrits en dur dans les composants */
 :root[data-theme="dark"] .ks.ks-v :is(.ch-add:hover, .ep-note.lock, .eh-status-ico) { background: var(--v-card); }
@@ -111,8 +111,5 @@
 }
 
 /* Logo (version foncée) lisible sur fond sombre */
-:root[data-theme="dark"] .ks.ks-v .kl-dark .kl-title { color: #ededed; }
-:root[data-theme="dark"] .ks.ks-v .kl-dark .kl-sub { color: #a1a1a1; }
-:root[data-theme="dark"] .ks.ks-v .kl-dark .kl-icon::before { background: #111111; }
-:root[data-theme="dark"] .ks .ch-step-ico { background: rgba(245, 184, 0, .16); color: #ffd24d; }
+:root[data-theme="dark"] .ks .ch-step-ico { background: rgba(255, 210, 63, .16); color: #ffd24d; }
 :root[data-theme="dark"] .ks .ch-step-n { color: #ffd24d; }

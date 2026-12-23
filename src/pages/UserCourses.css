@@ -22,7 +22,7 @@
 }
 
 .courses-header h1 {
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Figtree', sans-serif;
   font-size: 32px;
   font-weight: 700;
   color: #333;
@@ -37,12 +37,12 @@
 }
 
 .btn-primary {
-  background: #6b46c1;
+  background: #0b3d2e;
   color: white;
   border: none;
   padding: 12px 20px;
   border-radius: 8px;
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Figtree', sans-serif;
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
@@ -53,7 +53,7 @@
 }
 
 .btn-primary:hover {
-  background: #5a3aa8;
+  background: #072a20;
   transform: translateY(-1px);
 }
 
@@ -82,7 +82,7 @@
 
 .search-box input:focus {
   outline: none;
-  border-color: #6b46c1;
+  border-color: #0b3d2e;
 }
 
 .search-icon {
@@ -111,7 +111,7 @@
 }
 
 .filter-btn:hover {
-  border-color: #6b46c1;
+  border-color: #0b3d2e;
 }
 
 /* Courses Grid */
@@ -147,7 +147,7 @@
   position: absolute;
   top: 15px;
   right: 15px;
-  background: #22c55e;
+  background: #0b7a41;
   color: white;
   padding: 5px 12px;
   border-radius: 20px;
@@ -160,7 +160,7 @@
 }
 
 .course-title {
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Figtree', sans-serif;
   font-size: 18px;
   font-weight: 600;
   color: #333;
@@ -213,7 +213,7 @@
 
 .progress-fill {
   height: 100%;
-  background: #6b46c1;
+  background: #0b3d2e;
   border-radius: 4px;
   transition: width 0.3s ease;
 }
@@ -240,17 +240,17 @@
 }
 
 .btn-continue {
-  background: #6b46c1;
+  background: #0b3d2e;
   color: white;
 }
 
 .btn-continue:hover {
-  background: #5a3aa8;
+  background: #072a20;
 }
 
 .btn-details {
   background: #f8f9fa;
-  color: #6b46c1;
+  color: #0b3d2e;
   border: 1px solid #e9ecef;
 }
 
@@ -322,7 +322,7 @@
 .stat-number {
   font-size: 2rem;
   font-weight: 700;
-  color: #6b46c1;
+  color: #0b3d2e;
   margin-bottom: 5px;
 }
 
@@ -442,7 +442,7 @@
 }
 
 .page-btn.active {
-  background: #6b46c1;
+  background: #0b3d2e;
   color: white;
-  border-color: #6b46c1;
+  border-color: #0b3d2e;
 }

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import './Footer.css'
+import Motif from './Motif'
 import Logo from './Logo'
 
 const COLUMNS: { title: string; links: [string, string][] }[] = [
@@ -14,7 +15,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
     ],
   },
   {
-    title: 'Kmertude',
+    title: 'Skillway',
     links: [
       ['Demander un cours', '/demande'],
       ['Devenir enseignant', '/devenir-enseignant'],
@@ -36,9 +37,11 @@ export default function Footer() {
   const year = new Date().getFullYear()
   return (
     <footer className="ft">
+      {/* Motif de la charte : une bande à part, coupée par les bords, sans texte par-dessus */}
+      <div className="ft-motif"><Motif cols={22} rows={2} graine={11} /></div>
       <div className="ft-inner">
         <div className="ft-brand">
-          <Logo tone="light" className="ft-logo" />
+          <Logo tone="light" className="ft-marque" />
           <p>
             Cours particuliers à domicile et en ligne au Cameroun, avec des enseignants
             vérifiés et un suivi après chaque séance.
@@ -104,7 +107,7 @@ export default function Footer() {
 
       <div className="ft-bottom">
         <div className="ft-inner ft-bottom-inner">
-          <span>© {year} Kmertude · Soutien scolaire au Cameroun</span>
+          <span>© {year} Skillway · Soutien scolaire au Cameroun</span>
           <ul className="ft-legal">
             {LEGAL.map(([label, to]) => <li key={to}><Link to={to}>{label}</Link></li>)}
           </ul>

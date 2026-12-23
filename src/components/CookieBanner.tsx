@@ -33,7 +33,7 @@ export default function CookieBanner() {
       <div className="cb-txt">
         <b>Vos préférences de confidentialité</b>
         <p>
-          Kmertude n’utilise aucun cookie publicitaire. Avec votre accord, nous mesurons l’audience du site de façon anonyme
+          Skillway n’utilise aucun cookie publicitaire. Avec votre accord, nous mesurons l’audience du site de façon anonyme
           pour l’améliorer. Votre choix est modifiable à tout moment.
         </p>
         <Link to="/cookies" className="cb-more">En savoir plus</Link>
