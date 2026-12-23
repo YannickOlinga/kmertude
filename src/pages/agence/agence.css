@@ -158,5 +158,26 @@
 /* 10 régions : 5 × 2 sur grand écran pour éviter une ligne orpheline */
 @media (min-width: 1100px) { .ag-regions-grille { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 /* Ville de la page : point rose sur la carte */
-.ag-hero-carte .km-carte-ville.active .point { fill: var(--sw-framboise, #e5487f); }
-.ag-hero-carte .km-carte-ville.active .zone { fill: rgba(229, 72, 127, .18); }
+.ag-photo-carte .km-carte-ville .point { fill: #8fc4a6; }
+.ag-photo-carte .km-carte-ville.active .point { fill: var(--sw-framboise, #e5487f); stroke: #fff; stroke-width: 4; }
+.ag-photo-carte .km-carte-ville.active .zone { fill: rgba(229, 72, 127, .22); }
+
+/* Photo de la ville dans le hero, avec la carte en médaillon et le crédit dessous */
+.ag-photo { position: relative; margin: 0; }
+.ag-photo img {
+  display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+  border-radius: 28px; box-shadow: 0 28px 60px -30px rgba(11, 61, 46, .55); background: #dfe9e2;
+}
+.ag-photo-carte {
+  position: absolute; left: -28px; bottom: 34px; width: 150px; padding: 12px 10px 6px;
+  background: #fff; border-radius: 20px; box-shadow: 0 16px 36px -18px rgba(11, 61, 46, .45);
+}
+.ag-photo-carte .km-carte { max-height: none; }
+.ag-photo-carte .km-carte-ville text { display: none; }
+.ag-photo-carte .km-carte-pays { stroke-width: 4; }
+.ag-photo figcaption { margin-top: 10px; text-align: right; font-size: .75rem; color: #6b7280; }
+.ag-photo figcaption a { color: inherit; }
+@media (max-width: 900px) {
+  .ag-photo img { aspect-ratio: 16 / 9; border-radius: 22px; }
+  .ag-photo-carte { left: 12px; bottom: 38px; width: 96px; padding: 8px 6px 4px; border-radius: 14px; }
+}

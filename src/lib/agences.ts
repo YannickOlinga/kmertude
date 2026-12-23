@@ -41,3 +41,22 @@ export function ouvertMaintenant(date = new Date()): boolean {
   const heure = Number(parts.find((p) => p.type === 'hour')?.value)
   return jour !== 'Sun' && heure >= 8 && heure < 19
 }
+
+// Photos des villes : Wikimedia Commons, licences libres (attribution affichée sous la photo)
+export const PHOTOS: Record<string, { alt: string; auteur: string; licence: string; source: string }> = {
+  douala: { alt: 'Vue aérienne du boulevard de la Liberté à Douala', auteur: 'Batenorie', licence: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Aerial_View_-_Boulevard_de_la_liberte%27_Douala_Cameroon.jpg' },
+  yaounde: { alt: 'Cathédrale Notre-Dame-des-Victoires de Yaoundé', auteur: 'Z. NGNOGUE', licence: 'CC BY-SA 3.0', source: 'https://commons.wikimedia.org/wiki/File:Cath%C3%A9drale_notre_dame_de_victoire_de_Yaound%C3%A9_01.JPG' },
+  bafoussam: { alt: 'Hôtel de ville de Bafoussam', auteur: 'Bamiboi', licence: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:City_hall_of_Communaut%C3%A9_Urbaine_de_Bafoussam.jpg' },
+  bamenda: { alt: 'Bamenda vue depuis la route de la montagne', auteur: 'Amcaja', licence: 'CC BY-SA 3.0', source: 'https://commons.wikimedia.org/wiki/File:Bamenda_from_mountain_road.jpg' },
+  buea: { alt: 'Le mont Cameroun vu depuis Buea', auteur: 'Dabie Meboua Cécilia LaRose', licence: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Silicon_Mountain_as_seen_in_Buea,_Cameroon_on_26-06-2019.jpg' },
+  dschang: { alt: 'Le pont du Plaisir à Dschang', auteur: 'Pondjou', licence: 'CC0', source: 'https://commons.wikimedia.org/wiki/File:Pont_du_Plaisir.jpg' },
+  ebolowa: { alt: "Cathédrale d'Abang à Ebolowa", auteur: 'Collection Groupe scolaire Rosa Verenini', licence: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Cath%C3%A9drale_d%27Abang.jpg' },
+  edea: { alt: "Cathédrale d'Edéa vue du ciel", auteur: 'Simbanematick', licence: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Cathedrale_d%27Edea-vue_du_ciel_by_Simbanematick.jpg' },
+  garoua: { alt: 'Une avenue de Garoua', auteur: 'Ibone08', licence: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Image_de_Garoua.jpg' },
+  kribi: { alt: 'Le port de pêche de Kribi', auteur: 'PRA', licence: 'CC BY-SA 3.0', source: 'https://commons.wikimedia.org/wiki/File:Kribi_-_port_de_p%C3%AAche.JPG' },
+  kumba: { alt: 'Le parc central de Kumba', auteur: 'Betterfoto', licence: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Kumba_main_park.jpg' },
+  limbe: { alt: "Panorama sur l'océan à Limbé", auteur: 'Nadnad30', licence: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Mer_panorama_limb%C3%A9.jpg' },
+  maroua: { alt: 'Maroua vue depuis le mont Mayo Ibé', auteur: 'DDR237', licence: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:VUE_DE_MAROUA_DU_MONT_MAYO_IB%C3%89_(EXTR%C3%8AME-NORD_CAMEROUN).jpg' },
+  ngaoundere: { alt: 'Une rue de Ngaoundéré', auteur: 'Ruediger Nassauer', licence: 'CC0', source: 'https://commons.wikimedia.org/wiki/File:Street_scene_in_Ngaound%C3%A9r%C3%A9.jpg' },
+  bertoua: { alt: 'Hôtel de ville de Bertoua', auteur: 'Serieminou', licence: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Hotel_de_ville_de_Bertoua.jpg' },
+}

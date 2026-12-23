@@ -7,7 +7,8 @@ import Reveal from '../../components/Reveal'
 import CarteAgences from '../../components/CarteAgences'
 import ChiffresSection from '../../components/ChiffresSection'
 import PageIntrouvable from '../PageIntrouvable'
-import { AGENCES, HORAIRES, REGIONS, TELEPHONE, TEL_HREF, lienAgence, lienDemande, ouvertMaintenant } from '../../lib/agences'
+import { asset } from '../../lib/asset'
+import { AGENCES, HORAIRES, PHOTOS, REGIONS, TELEPHONE, TEL_HREF, lienAgence, lienDemande, ouvertMaintenant } from '../../lib/agences'
 import '../../components/LevelPage.css'
 import './agence.css'
 
@@ -22,6 +23,7 @@ export default function AgencePage() {
   if (!agence) return <PageIntrouvable />
 
   const ouvert = ouvertMaintenant()
+  const photo = PHOTOS[agence.slug]
   const voisines = REGIONS.find((r) => r.nom === agence.region)?.villes.filter((v) => v.slug !== agence.slug) ?? []
   const autres = AGENCES.filter((a) => a.region !== agence.region && a.slug !== agence.slug).slice(0, 6 - voisines.length)
   const ecrire = () => { window.dispatchEvent(new CustomEvent('km:assistant', { cancelable: true })) }
@@ -77,9 +79,21 @@ export default function AgencePage() {
                   <Link className="ag-changer" to="/mon-agence">Changer de ville</Link>
                 </div>
               </div>
-              <div className="ag-hero-carte">
-                <CarteAgences active={agence.slug} />
-              </div>
+              <figure className="ag-photo">
+                {photo && (
+                  <img
+                    src={asset(`/img/villes/${agence.slug}-1280.webp`)}
+                    srcSet={`${asset(`/img/villes/${agence.slug}-640.webp`)} 640w, ${asset(`/img/villes/${agence.slug}-1280.webp`)} 1280w`}
+                    sizes="(max-width: 900px) 100vw, 46vw" alt={photo.alt} fetchPriority="high"
+                  />
+                )}
+                <div className="ag-photo-carte"><CarteAgences active={agence.slug} /></div>
+                {photo && (
+                  <figcaption>
+                    Photo : <a href={photo.source} target="_blank" rel="noopener noreferrer">{photo.auteur}</a>, {photo.licence}
+                  </figcaption>
+                )}
+              </figure>
             </div>
           </div>
         </section>

@@ -18,8 +18,8 @@ export default function CarteAgences({ active }: { active?: string }) {
         const grande = active ? slug === active : GRANDES_VILLES.includes(slug)
         return (
           <Link key={slug} to={lienAgence(slug)} className={`km-carte-ville${grande ? ' grande' : ''}${slug === active ? ' active' : ''}`} aria-label={nom}>
-            <circle className="zone" cx={x} cy={y} r={slug === active ? 18 : 11} />
-            <circle className="point" cx={x} cy={y} r={grande ? 9 : 5.5} />
+            <circle className="zone" cx={x} cy={y} r={slug === active ? 26 : 11} />
+            <circle className="point" cx={x} cy={y} r={slug === active ? 14 : grande ? 9 : 5.5} />
             {slug === 'douala' ? <text x={x - 8} y={y + 32} textAnchor="end">{nom}</text>
               : slug === 'bafoussam' ? <text x={x + 15} y={y + 6} textAnchor="start">{nom}</text>
               : <text x={x} y={y - 15} textAnchor="middle">{nom}</text>}
