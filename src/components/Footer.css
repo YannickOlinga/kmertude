@@ -51,7 +51,7 @@
 .ft-logo { display: inline-flex; border-radius: 7px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
 .ft-logo svg { display: block; width: 120px; height: 40px; }
 
-.ft-follow { margin-top: 24px !important; }
+.ft-extra { display: flex; flex-direction: column; gap: 24px; }
 .ft-social { display: flex; gap: 10px; }
 .ft-social a {
   display: grid;
@@ -76,14 +76,34 @@
 }
 .ft-legal { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
 
-@media (max-width: 900px) {
-  .ft-inner { grid-template-columns: 1fr 1fr; }
-  .ft-brand { grid-column: 1 / -1; }
+/* Portable étroit et tablette : marque sur toute la largeur, liens sur 2 colonnes,
+   paiement et réseaux côte à côte sur une ligne */
+@media (max-width: 1024px) {
+  .ft-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 32px; padding: 48px 24px 36px; }
+  .ft-brand {
+    grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px 32px; padding-bottom: 28px; border-bottom: 1px solid rgba(255, 255, 255, .1);
+  }
+  .ft-brand p { flex: 1 1 280px; margin: 0; }
+  .ft-extra { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 24px 40px; }
+  .ft-pay { display: flex !important; flex-wrap: wrap; gap: 10px !important; }
+  .ft-bottom-inner { padding: 20px 24px; }
 }
 
-@media (max-width: 520px) {
-  .ft-inner { grid-template-columns: 1fr; gap: 32px; padding: 40px 20px 28px; }
-  .ft-bottom-inner { flex-direction: column; align-items: flex-start; padding-top: 18px; padding-bottom: 18px; }
+/* Mobile : liens toujours sur 2 colonnes, bas de page centré */
+@media (max-width: 560px) {
+  .ft-inner { gap: 28px 20px; padding: 36px 20px 28px; }
+  .ft-brand { flex-direction: column; align-items: flex-start; padding-bottom: 24px; }
+  .ft-brand p { flex-basis: auto; }
+  .ft-col h3 { margin-bottom: 12px; }
+  .ft-col ul { gap: 9px; }
+  .ft-extra { padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .1); }
+  .ft-logo svg { width: 108px; height: 36px; }
+  .ft-bottom-inner { flex-direction: column; align-items: center; text-align: center; gap: 12px; padding-top: 18px; padding-bottom: 22px; }
+  .ft-legal { justify-content: center; gap: 6px 16px; }
+}
+@media (max-width: 340px) {
+  .ft-inner { grid-template-columns: 1fr; }
 }
 
 /* Bande de motif en haut du pied de page (charte p. 15 et 19) */
@@ -91,4 +111,4 @@
 @media (max-width: 640px) { .ft-motif { height: 64px; } }
 
 /* Crédit photo (licence gratuite Freepik : attribution obligatoire), discret */
-.ft-credit { opacity: .7; }
+.ft-credit { opacity: .7; white-space: nowrap; }
