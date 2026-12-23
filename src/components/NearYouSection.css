@@ -30,7 +30,8 @@
   bottom: 14px;
   transform: translateX(-50%);
   padding: 2px 28px;
-  background: #fff4cc;
+  background: var(--sw-rose, #ff8fb3);
+  color: var(--sw-foret, #0b3d2e);
   font-family: 'Gabarito', Arial, sans-serif;
   font-size: 1.5rem;
   white-space: nowrap;

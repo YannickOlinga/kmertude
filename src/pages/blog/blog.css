@@ -9,7 +9,7 @@
 .bl-in { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
 .bl-hero { padding: clamp(36px, 6vw, 64px) 0 clamp(28px, 4vw, 40px); margin-bottom: 28px; background: #fff; border-bottom: 1px solid var(--bl-ln); }
 .bl-eyebrow, .bl-cat {
-  display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--bl-green-l); color: var(--bl-green-d);
+  display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--sw-rose-pale, #ffe4ec); color: var(--sw-rose-encre, #b4234f);
   font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
 }
 .bl-hero h1 { margin: 16px 0 12px; font-family: 'Gabarito', Arial, sans-serif; font-weight: 600; font-size: clamp(30px, 5vw, 48px); line-height: 1.1; }
@@ -78,7 +78,7 @@
 .bl-texte blockquote { margin: 20px 0; padding: 12px 18px; border-left: 4px solid var(--bl-green); background: var(--bl-green-l); border-radius: 0 10px 10px 0; font-style: italic; }
 .bl-texte a { color: var(--bl-green-d); font-weight: 600; }
 .bl-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 0; padding: 0; list-style: none; }
-.bl-tags li { padding: 4px 10px; border-radius: 999px; background: #eef2f5; color: var(--bl-mu); font-size: 13px; }
+.bl-tags li { padding: 4px 10px; border-radius: 999px; background: var(--sw-rose-pale, #ffe4ec); color: var(--sw-rose-encre, #b4234f); font-size: 13px; }
 .bl-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 36px; padding: 22px 24px; border-radius: 16px; background: #fff; border: 1px solid var(--bl-ln); }
 .bl-cta p { margin: 4px 0 0; color: var(--bl-mu); }
 .bl-suite { margin-top: 56px; }

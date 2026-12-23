@@ -24,8 +24,8 @@
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: #072a20;
-  color: #fff;
+  background: var(--sw-rose, #ff8fb3);
+  color: var(--sw-foret, #0b3d2e);
   font-size: 11px;
   font-weight: 700;
 }

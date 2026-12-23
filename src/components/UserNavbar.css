@@ -219,8 +219,8 @@
   position: absolute;
   top: 4px;
   right: 4px;
-  background: #ffd23f;
-  color: #1a1a1a;
+  background: var(--sw-rose, #ff8fb3);
+  color: var(--sw-foret, #0b3d2e);
   font-size: 10px;
   font-weight: 600;
   padding: 2px 5px;

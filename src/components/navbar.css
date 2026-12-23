@@ -63,16 +63,16 @@
 }
 
 .navbar-phone {
-    background: #ffd23f;
-    color: #1a1a1a !important;
+    background: #d6336c;
+    color: #fff !important;
     padding: 6px 12px;
     border-radius: 20px;
     font-weight: 500;
 }
 
 .navbar-phone:hover {
-    background: #f7b500;
-    color: #1a1a1a !important;
+    background: #c92a63;
+    color: #fff !important;
 }
 
 /* Main navigation */
@@ -689,16 +689,16 @@
 }
 
 .navbar-phone {
-    background: #ffd23f;
-    color: #1a1a1a !important;
+    background: #d6336c;
+    color: #fff !important;
     padding: 6px 12px;
     border-radius: 20px;
     font-weight: 500;
 }
 
 .navbar-phone:hover {
-    background: #f7b500;
-    color: #1a1a1a !important;
+    background: #c92a63;
+    color: #fff !important;
 }
 
 /* Main navigation */
@@ -1012,9 +1012,9 @@
 }
 .navbar-tools .navbar-item:hover { color: #111; background: #fff; border-color: rgba(17, 17, 17, .22); }
 .navbar-tools .navbar-item .icon { color: #111; }
-.navbar-tools .navbar-phone { color: #1a1a1a !important; background: #ffd23f; border-color: #ffd23f; font-weight: 600; letter-spacing: .01em; }
+.navbar-tools .navbar-phone { color: #fff !important; background: #d6336c; border-color: #d6336c; font-weight: 600; letter-spacing: .01em; }
 .navbar-tools .navbar-phone .icon { color: #fff; }
-.navbar-tools .navbar-phone:hover { background: #f7b500; border-color: #f7b500; }
+.navbar-tools .navbar-phone:hover { background: #c92a63; border-color: #c92a63; }
 .navbar-tools .navbar-account a { color: #111 !important; }
 
 /* Utilisateur connecté : photo ou avatar + nom à la place de « Mon compte » */
@@ -1092,8 +1092,8 @@
 }
 /* Panneau mobile : langue et téléphone en tête */
 .mobile-panel-extra { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 20px; border-bottom: 1px solid rgba(0, 0, 0, .08); }
-.mobile-phone { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: #ffd23f; color: #1a1a1a !important; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-.mobile-phone:hover { background: #f7b500; }
+.mobile-phone { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: #d6336c; color: #fff !important; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.mobile-phone:hover { background: #c92a63; }
 
 /* ---------- Menus déroulants (charte Skillway) ----------
    Le panneau est blanc : tous les textes passent en vert forêt (ils étaient blancs, donc invisibles).

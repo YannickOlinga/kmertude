@@ -1,4 +1,4 @@
-/* Motif Skillway (charte p. 15) — teintes : vert vif, jaune soleil et un vert atténué */
+/* Motif Skillway (charte p. 15) — teintes : vert vif, jaune soleil, un vert atténué et une touche de rose */
 .mo { display: block; width: 100%; height: 100%; }
 .mo circle, .mo polygon { stroke: none; }
 .mo-sombre .mo-vif { fill: #35c878; stroke: #35c878; }
@@ -7,3 +7,5 @@
 .mo-clair .mo-vif { fill: #35c878; stroke: #35c878; }
 .mo-clair .mo-soleil { fill: #ffd23f; stroke: #ffd23f; }
 .mo-clair .mo-doux { fill: #dcebe2; stroke: #dcebe2; }
+.mo-sombre .mo-rose { fill: #ff8fb3; stroke: #ff8fb3; }
+.mo-clair .mo-rose { fill: #e5487f; stroke: #e5487f; }

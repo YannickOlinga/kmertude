@@ -357,8 +357,8 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 99px;
-  background: var(--ks-pk, #ffd23f);
-  color: var(--ks-pk-on, #1a1a1a);
+  background: var(--sw-rose, #ff8fb3);
+  color: var(--sw-foret, #0b3d2e);
   font-size: 11px;
   font-style: normal;
   font-weight: 700;

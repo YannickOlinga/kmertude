@@ -58,7 +58,7 @@
   right: 26px;
   width: 36px;
   height: 72px;
-  color: var(--km-yellow-dark);
+  color: var(--sw-framboise, #e5487f);
   transform: translateY(-50%);
 }
 

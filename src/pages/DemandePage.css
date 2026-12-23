@@ -17,8 +17,8 @@
   margin-bottom: 12px;
   padding: 6px 14px;
   border-radius: 999px;
-  background: #0b7a41;
-  color: #fff;
+  background: var(--sw-rose-pale, #ffe4ec);
+  color: var(--sw-rose-encre, #b4234f);
   font-size: .75rem;
   font-weight: 700;
   letter-spacing: .05em;

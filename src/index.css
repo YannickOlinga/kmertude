@@ -11,6 +11,16 @@
   --sw-feuille: #17a35a;    /* sur fond clair */
   --sw-ambre: #f7b500;      /* sur fond clair, jamais en texte */
   --sw-casse: #f7f8f5;      /* fond clair */
+  /* Déclinaison rose (ajout à la charte) : même logique que le vert et le jaune.
+     Accent rare, comme le jaune : jamais plus d'une touche par écran, jamais à la place du vert forêt.
+     Contrastes : rose tendre sur vert forêt 5,7 ; vert forêt sur rose tendre 5,7 ; encre rose sur blanc cassé 6,0 ;
+     framboise sur blanc 3,8 → grands titres ou décor seulement, jamais de texte courant. */
+  --sw-rose: #ff8fb3;       /* rose tendre, sur fond sombre */
+  --sw-framboise: #e5487f;  /* sur fond clair, décor et grands titres */
+  --sw-rose-encre: #b4234f; /* texte rose lisible sur fond clair */
+  --sw-rose-pale: #ffe4ec;  /* fond doux (vert forêt dessus : 10,2) */
+  --sw-rose-fonce: #d6336c; /* boutons roses à texte blanc (4,6) ; survol #c92a63 */
+  --sw-grad-rose: linear-gradient(0deg, #d93b73, #ff8fb3);
   --sw-grad-vert: linear-gradient(0deg, #0b7a41, #35c46f);
   --sw-grad-jaune: linear-gradient(0deg, #f09a00, #ffcb2e);
   --sw-titre: 'Gabarito', Arial, sans-serif;
@@ -378,3 +388,11 @@ table {
   :is(.ks-btn, .lv-btn, .rf-btn, .btn-tarif, .hero-submit, .bl-btn, .cb-btn, .ft-cta, .mobile-tarif-btn,
     .button.primary, .nl-submit, .nl-advice-btn, .navbar-menu > button):is(:hover, :focus-visible):not(:disabled)::before { opacity: 1; }
 }
+
+/* Étiquettes roses en mode sombre : fond rose translucide, texte rose tendre (au lieu du rose pâle, trop vif la nuit) */
+:root[data-theme="dark"] :is(.lv-eyebrow, .dm-eyebrow, .lg-eyebrow, .bl-eyebrow, .bl-cat, .bl-tags li, .ts-badge, .ch-tags span) {
+  background: rgba(255, 143, 179, .14);
+  color: #ff8fb3;
+}
+:root[data-theme="dark"] .ks.ks-v .ch-tags span { background: rgba(255, 143, 179, .14); color: #ff8fb3; }
+:root[data-theme="dark"] .ks.ks-v .ch-eyebrow { color: #ff8fb3; }

@@ -147,8 +147,8 @@
   position: absolute;
   top: 15px;
   right: 15px;
-  background: #0b7a41;
-  color: white;
+  background: var(--sw-rose, #ff8fb3);
+  color: var(--sw-foret, #0b3d2e);
   padding: 5px 12px;
   border-radius: 20px;
   font-size: 12px;

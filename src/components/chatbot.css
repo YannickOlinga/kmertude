@@ -29,13 +29,13 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--kb-vert);
-  color: #0b3d2e;
-  box-shadow: 0 10px 26px rgba(11, 122, 65, .32);
+  background: #d6336c;
+  color: #fff;
+  box-shadow: 0 10px 26px rgba(214, 51, 108, .32);
   cursor: pointer;
   transition: transform .2s ease, box-shadow .2s ease;
 }
-.kb-fab:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(11, 122, 65, .38); }
+.kb-fab:hover { transform: translateY(-2px); background: #c92a63; box-shadow: 0 14px 30px rgba(214, 51, 108, .38); }
 .kb-fab:focus-visible { outline: 3px solid #0b6f8c; outline-offset: 3px; }
 
 .kb-panel {

@@ -150,8 +150,8 @@
 .ch-tags span {
   padding: 4px 10px;
   border-radius: 99px;
-  background: var(--ks-so);
-  color: var(--ks-ac);
+  background: var(--sw-rose-pale, #ffe4ec);
+  color: var(--sw-rose-encre, #b4234f);
   font-size: 12px;
   font-weight: 700;
 }

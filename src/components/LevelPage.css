@@ -75,8 +75,8 @@
   margin-bottom: 16px;
   padding: 6px 14px;
   border-radius: 999px;
-  background: #0b7a41;
-  color: #fff;
+  background: var(--sw-rose-pale, #ffe4ec);
+  color: var(--sw-rose-encre, #b4234f);
   font-size: .75rem;
   font-weight: 700;
   letter-spacing: .05em;
@@ -110,7 +110,8 @@
   left: 24px;
   bottom: -18px;
   padding: 4px 22px;
-  background: #fff4cc;
+  background: var(--sw-rose, #ff8fb3);
+  color: var(--sw-foret, #0b3d2e);
   font-size: 1.6rem;
   transform: rotate(-2deg);
 }

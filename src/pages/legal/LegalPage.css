@@ -17,7 +17,7 @@
 .lg-hero-in { width: min(1120px, 100%); margin: 0 auto; }
 .lg-eyebrow {
   display: inline-block; padding: 5px 12px; border-radius: 999px;
-  background: var(--lg-green-l); color: var(--lg-green-d);
+  background: var(--sw-rose-pale, #ffe4ec); color: var(--sw-rose-encre, #b4234f);
   font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
 }
 .lg-hero h1 {

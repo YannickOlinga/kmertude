@@ -6,10 +6,11 @@ import './motif.css'
 // Le tirage est déterministe (graine) : le motif ne change pas d'un rendu à l'autre.
 
 type Forme = 'u' | 'n' | 'c' | 'd' | 'arc' | 'creux' | 'rond' | 'diag' | 'tete' | 'vide'
-type Teinte = 'vif' | 'soleil' | 'doux'
+type Teinte = 'vif' | 'soleil' | 'doux' | 'rose'
 
 const FORMES: Forme[] = ['u', 'n', 'c', 'd', 'arc', 'creux', 'rond', 'diag', 'tete', 'u', 'n', 'c', 'rond', 'vide']
-const TEINTES: Teinte[] = ['vif', 'vif', 'soleil', 'doux', 'doux', 'vif', 'soleil', 'doux']
+// Proportions : le vert domine, le jaune et le rose restent des touches
+const TEINTES: Teinte[] = ['vif', 'vif', 'soleil', 'doux', 'doux', 'vif', 'soleil', 'doux', 'rose', 'vif', 'doux']
 
 // Générateur pseudo-aléatoire simple (LCG) pour un motif stable
 function tirage(graine: number) {

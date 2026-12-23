@@ -427,10 +427,10 @@
 @media (prefers-reduced-motion: reduce) { .ks.ks-v .eh-status-ico { animation: none; } }
 
 /* Messagerie & badge dans le thème épuré */
-.ks.ks-v .ks-nav-badge { background: var(--v-blue); }
-.ks.ks-v .ks-tabs a.active .ks-nav-badge { background: var(--v-blue); color: #fff; }
+.ks.ks-v .ks-nav-badge { background: var(--sw-rose, #ff8fb3); color: var(--sw-foret, #0b3d2e); }
+.ks.ks-v .ks-tabs a.active .ks-nav-badge { background: var(--sw-rose, #ff8fb3); color: var(--sw-foret, #0b3d2e); }
 .ks.ks-v .ms { border-radius: 12px; }
-.ks.ks-v .ms-badge { background: var(--v-blue); }
+.ks.ks-v .ms-badge { background: var(--sw-rose, #ff8fb3); color: var(--sw-foret, #0b3d2e); }
 .ks.ks-v .ms-list-head h1 { font-size: 20px; letter-spacing: -.03em; }
 .ks.ks-v .ms-day-label { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 400; }
 
@@ -480,7 +480,7 @@
 .ks.ks-v .ks-side a:not(.ks-brand):hover { background: var(--v-bg2); color: var(--v-ink); }
 .ks.ks-v .ks-side a.active { background: var(--v-bg2) !important; color: var(--v-ink) !important; font-weight: 500; }
 .ks.ks-v .ks-side a.active .ks-ico { color: var(--v-ink); }
-.ks.ks-v .ks-side .ks-nav-badge { margin-left: auto; background: var(--v-blue); color: #fff; }
+.ks.ks-v .ks-side .ks-nav-badge { margin-left: auto; background: var(--sw-rose, #ff8fb3); color: var(--sw-foret, #0b3d2e); }
 .ks.ks-v .ks-side .ks-user { border-top: 1px solid var(--v-ln); gap: 6px; }
 .ks.ks-v .ks-side .ks-user > a { color: var(--v-ink); }
 .ks.ks-v .ks-side .ks-logout, .ks.ks-v .ks-side .ks-help, .ks.ks-v .ks-side .nb-btn { border: 1px solid var(--v-ln); color: var(--v-mu); }
@@ -578,7 +578,7 @@
 .ks.ks-v .ch-av { border-radius: 50%; background: var(--v-ink) !important; color: #fff; font-weight: 600; }
 .ks.ks-v .ch-edit { border: 1px solid var(--v-ln); border-radius: 6px; background: var(--v-card); color: var(--v-ink); }
 .ks.ks-v .ch-edit:hover { border-color: var(--v-ln2); background: var(--v-bg2); }
-.ks.ks-v .ch-tags span { border: 1px solid var(--v-ln); border-radius: 6px; background: var(--v-bg); color: var(--v-ink2); font-weight: 500; }
+.ks.ks-v .ch-tags span { border: 1px solid transparent; border-radius: 6px; background: var(--sw-rose-pale, #ffe4ec); color: var(--sw-rose-encre, #b4234f); font-weight: 600; }
 .ks.ks-v .ch-needs { padding: 8px 10px; border-left: 2px solid var(--v-ln2); background: none; }
 .ks.ks-v .ch-add { border: 1px dashed var(--v-ln2); border-radius: 12px; color: #666; font-weight: 500; }
 .ks.ks-v .ch-add:hover { border-color: var(--v-ink); background: var(--v-card); color: var(--v-ink); }

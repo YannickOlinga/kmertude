@@ -26,8 +26,8 @@
   display: inline-block;
   padding: 1px 8px;
   border-radius: 999px;
-  background: var(--km-violet-light);
-  color: var(--km-violet-dark);
+  background: var(--sw-rose-pale, #ffe4ec);
+  color: var(--sw-rose-encre, #b4234f);
   font-weight: 700;
 }
 .ts-doc-actions { display: flex; flex: none; align-items: center; gap: 10px; }
