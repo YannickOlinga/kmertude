@@ -229,12 +229,20 @@
   .au-side.sans-voile .au-pitch { padding: 10px 14px; border-radius: 10px; }
   .au-side.sans-voile .au-side-in > .kl { padding: 6px 10px; border-radius: 10px; }
   .au-side.sans-voile .au-pitch h2 { margin: 0 !important; font-size: 20px !important; }
-  .ks.ks-v .au-main { justify-content: flex-start; padding: 28px 18px 40px; }
-  :root .au-main .au-prefs { top: -50px; right: 14px; }
+  /* bas dégagé : la bulle de l’assistant ne couvre plus le dernier lien */
+  .ks.ks-v .au-main { justify-content: flex-start; padding: 28px 18px 104px; }
+  /* Langue et thème en haut à droite de la photo, sur la ligne du logo (plus sur l'encart du bas) */
+  :root .au-main .au-prefs { top: calc(-210px + 18px); right: 14px; }
+  .au-side-in > .kl .kl-full { height: 34px; }
   :root .au-main .au-prefs .lang-toggle { --lt-track: rgba(0, 0, 0, .35); --lt-ln: rgba(255, 255, 255, .3); --lt-mu: rgba(255, 255, 255, .75); --lt-knob: rgba(255, 255, 255, .25); --lt-ink: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
   :root .au-main .au-prefs .theme-toggle { --tt-track: rgba(0, 0, 0, .35); --tt-ln: rgba(255, 255, 255, .3); --tt-ln-hover: rgba(255, 255, 255, .6); --tt-mu: rgba(255, 255, 255, .75); --tt-ink: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 }
-@media (max-width: 420px) { .au-roles { grid-template-columns: 1fr; } }
+@media (max-width: 420px) {
+  .au-roles { grid-template-columns: 1fr; }
+  .au-side-in { padding: 16px; }
+  .au-side-in > .kl .kl-full { height: 28px; }
+  :root .au-main .au-prefs { top: calc(-210px + 14px); right: 10px; gap: 6px; }
+}
 @media (max-width: 360px) { .au-row { grid-template-columns: 1fr; } }
 .au-caps { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; color: #b7791f; font-size: 12.5px; font-weight: 600; }
 
