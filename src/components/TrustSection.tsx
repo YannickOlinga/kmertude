@@ -7,7 +7,7 @@ import './TrustSection.css'
 // « Ils nous font confiance » : familles, élèves et enseignants de la communauté.
 // Profils d'illustration : remplacer par de vrais membres (avec leur accord) avant le lancement.
 // `photo` : portrait carré (320 px) de public/img/confiance/. Photos gratuites Freepik (attribution
-// dans la page) et une photo du site (Nadège).
+// dans le pied de page) et une photo du site (Nadège).
 type Membre = { nom: string; role: string; ville: string; photo: string }
 
 const MEMBRES: Membre[] = [
@@ -45,7 +45,6 @@ export default function TrustSection() {
             aria-current={i === c.actif ? 'true' : undefined} onClick={() => c.choisir(i)} />
         ))}
       </div>
-      <p className="trust-credit">Photos : Freepik</p>
     </section>
   )
 }

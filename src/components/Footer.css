@@ -89,3 +89,6 @@
 /* Bande de motif en haut du pied de page (charte p. 15 et 19) */
 .ft-motif { height: 96px; overflow: hidden; opacity: .95; }
 @media (max-width: 640px) { .ft-motif { height: 64px; } }
+
+/* Crédit photo (licence gratuite Freepik : attribution obligatoire), discret */
+.ft-credit { opacity: .7; }

@@ -18,6 +18,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
     title: 'Skillway',
     links: [
       ['Demander un cours', '/demande'],
+      ['Mon agence', '/mon-agence'],
       ['Devenir enseignant', '/devenir-enseignant'],
       ['Blog', '/blog'],
       ['Espace famille', '/login'],
@@ -107,7 +108,7 @@ export default function Footer() {
 
       <div className="ft-bottom">
         <div className="ft-inner ft-bottom-inner">
-          <span>© {year} Skillway · Soutien scolaire au Cameroun</span>
+          <span>© {year} Skillway · Soutien scolaire au Cameroun · <span className="ft-credit">Photos : Freepik</span></span>
           <ul className="ft-legal">
             {LEGAL.map(([label, to]) => <li key={to}><Link to={to}>{label}</Link></li>)}
           </ul>
