@@ -11,7 +11,7 @@ import {
   DEMANDE_STATUT, MODALITE_LABEL, PROPOSITION_STATUT, confirmerAffectation, createProposition, dateFr, fcfa, getBeneficiaire,
   getFamille, getProposition, heuresRestantes, listDemandes, listPropositionsAdmin, updateDemande, type DemandeAdmin,
 } from '../../lib/backend'
-import { controleTarifProf, plafondTarifProf, suggerer } from '../../lib/matching'
+import { controleTarifProf, plafondTarifProf, SEUIL_COMPATIBILITE, suggerer } from '../../lib/matching'
 import { loadMatchingContext } from '../../lib/matchingData'
 import { errorMessage, useApi } from '../../lib/useApi'
 import { LienEleve, LienFamille } from './Liens'
@@ -209,7 +209,7 @@ function Propositions({ demande, onChange }: { demande: DemandeAdmin; onChange: 
           <div className="ad-filters">
             <span className="ks-mu ks-sm">Classés automatiquement par pertinence ·</span>
             <button type="button" aria-pressed={compatibles} className={compatibles ? 'on' : ''} onClick={() => setCompatibles(true)}>
-              <Icon name="sparkle" size={14} /> Compatibles ({profs.data ? nbCompatibles : '…'})
+              <Icon name="sparkle" size={14} /> {`Compatibles à plus de ${SEUIL_COMPATIBILITE} %`} ({profs.data ? nbCompatibles : '…'})
             </button>
             <button type="button" aria-pressed={!compatibles} className={!compatibles ? 'on' : ''} onClick={() => setCompatibles(false)}>
               Tous ({profs.data ? ranked.length : '…'})
@@ -231,11 +231,11 @@ function Propositions({ demande, onChange }: { demande: DemandeAdmin; onChange: 
                   <div className="ad-cand-top">
                     <EleveAvatar avatar={avatarCompte(e.user)} graine={graineCompte(e.user)} texte={(e.user.first_name?.[0] ?? '?').toUpperCase()} size={36} />
                     <span className="ad-cand-id">
-                      <b><Link to={`/admin/enseignants/${e.id}`} className="ad-tlink" title="Voir la fiche de l’enseignant">{e.user.first_name} {e.user.last_name?.[0] ?? ''}.</Link>{e.statut_validation === 'valide' && <BadgeCertifie size={14} />}{sug.bloquant && <em className="ad-hors" title="Ne remplit pas tous les critères de la demande (matière, zone ou tarif)">Hors critères</em>}</b>
+                      <b><Link to={`/admin/enseignants/${e.id}`} className="ad-tlink" title="Voir la fiche de l’enseignant">{e.user.first_name} {e.user.last_name?.[0] ?? ''}.</Link>{e.statut_validation === 'valide' && <BadgeCertifie size={14} />}{sug.bloquant && <em className="ad-hors" title="Ne remplit pas tous les critères de la demande (matière, zone ou compatibilité minimale)">Hors critères</em>}</b>
                       <small>{e.specialites} · {zones || 'zones non renseignées'}</small>
                     </span>
                     <span className={`ad-score ${sug.score >= 70 ? 'hi' : sug.score >= 45 ? 'md' : ''}`} title="Score de compatibilité">
-                      <b>{sug.score}</b><small>/100</small>
+                      <b>{sug.score}</b><small>%</small>
                     </span>
                   </div>
                   <ul className="ad-why">

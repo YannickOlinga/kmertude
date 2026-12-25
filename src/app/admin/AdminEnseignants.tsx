@@ -14,7 +14,7 @@ import {
   PROPOSITION_STATUT, createProposition, fcfa, listDemandesAdmin, listEnseignants, listMissionsAdmin, listPropositionsAdmin, listZones,
   type DemandeAdmin, type Enseignant, type PropositionAdmin, type Zone,
 } from '../../lib/backend'
-import { controleTarifProf, plafondTarifProf, suggerer } from '../../lib/matching'
+import { controleTarifProf, plafondTarifProf, SEUIL_COMPATIBILITE, suggerer } from '../../lib/matching'
 import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
 import './admin.css'
@@ -79,7 +79,7 @@ export function MatchDemandes({ ens, zones, charge, onClose, onSent }: { ens: En
       </p>
       {ens.statut_validation !== 'valide' && <div className="ks-al wn">Profil non certifié : la proposition sera refusée par le serveur tant qu’il n’est pas validé.</div>}
       <div className="ad-filters">
-        <button type="button" aria-pressed={!tous} className={!tous ? 'on' : ''} onClick={() => setTous(false)}><Icon name="sparkle" size={14} /> Compatibles ({ranked.filter((x) => !x.s.bloquant).length})</button>
+        <button type="button" aria-pressed={!tous} className={!tous ? 'on' : ''} onClick={() => setTous(false)}><Icon name="sparkle" size={14} /> {`Compatibles à plus de ${SEUIL_COMPATIBILITE} %`} ({ranked.filter((x) => !x.s.bloquant).length})</button>
         <button type="button" aria-pressed={tous} className={tous ? 'on' : ''} onClick={() => setTous(true)}>Toutes les demandes à pourvoir ({ranked.length})</button>
       </div>
       <Msg {...msg} />
@@ -100,7 +100,7 @@ export function MatchDemandes({ ens, zones, charge, onClose, onSent }: { ens: En
                   <b>{d.matiere} · {d.niveau} <span className="cf2-ref">D-{d.id}</span></b>
                   <small><Icon name="pin" size={12} /> {d.localisation_quartier}, {d.localisation_ville} · {d.heures_semaine_souhaitees} h/sem</small>
                 </span>
-                <span className={`ad-score ${s.score >= 70 ? 'hi' : s.score >= 45 ? 'md' : ''}`}><b>{s.score}</b><small>/100</small></span>
+                <span className={`ad-score ${s.score >= 70 ? 'hi' : s.score >= 45 ? 'md' : ''}`}><b>{s.score}</b><small>%</small></span>
               </div>
               <ul className="ad-why">{s.raisons.map((r) => <li key={r.label} className={r.ok ? 'ok' : 'ko'}>{r.ok ? '✓' : '✕'} {r.label}</li>)}</ul>
               <div className="ad-cand-deal">

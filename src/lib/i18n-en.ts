@@ -877,7 +877,7 @@ export const EN: Record<string, string> = {
   'Aucun enseignant certifié n’enseigne cette matière dans cette zone. Affichez « Tous » pour élargir.': 'No certified teacher teaches this subject in this area. Show "All" to widen the search.',
   'Aucun enseignant certifié.': 'No certified teacher.',
   'Voir la fiche de l’enseignant': 'See the teacher\'s record',
-  'Ne remplit pas tous les critères de la demande (matière, zone ou tarif)': 'Doesn\'t meet all the request\'s criteria (subject, area or rate)',
+  'Ne remplit pas tous les critères de la demande (matière, zone ou compatibilité minimale)': 'Doesn\'t meet all the request\'s criteria (subject, area or minimum match)',
   'zones non renseignées': 'areas not provided',
   'Score de compatibilité': 'Compatibility score',
   'Envoyée · 48 h': 'Sent · 48 h',
@@ -2615,6 +2615,7 @@ for (const [k, v] of Object.entries(MOIS)) EN[k.charAt(0).toUpperCase() + k.slic
 
 // Textes composés (valeurs insérées) : [motif sur le texte complet, remplacement]
 export const MOTIFS: [RegExp, string | ((...m: string[]) => string)][] = [
+  [/^Compatibles à plus de (\d+) %$/, (_, n) => `Over ${n}% match`],
   [/^(\d+\+?) à traiter$/, (_, n) => `${n} to handle`],
   [/^(\d+) nouveaux éléments à traiter$/, (_, n) => `${n} new items to handle`],
   [/^La fiche de (.+) est créée$/, (_, n) => `${n}'s record has been created`],

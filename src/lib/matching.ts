@@ -7,8 +7,12 @@ export type Suggestion = {
   score: number
   raisons: { ok: boolean; label: string }[]
   tarifConseille: number | null
-  bloquant: boolean // ne peut pas assurer ce cours (matière absente ou hors zone en présentiel)
+  bloquant: boolean // pas proposé d'office : matière absente, hors zone en présentiel, ou compatibilité sous le seuil
 }
+
+// Seuil de compatibilité : seuls les profils à PLUS de 25 % sont proposés comme compatibles.
+// Les autres restent accessibles dans « Tous », signalés « Hors critères ».
+export const SEUIL_COMPATIBILITE = 25
 
 export const norm = (s: string | null | undefined) =>
   (s ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
@@ -87,8 +91,9 @@ export function suggerer(e: Enseignant, zones: Zone[], d: DemandeCours, tarifCli
   score += missionsActives === 0 ? 8 : missionsActives <= 2 ? 5 : missionsActives <= 4 ? 2 : 0
   raisons.push({ ok: missionsActives <= 4, label: missionsActives === 0 ? 'Disponible' : `${missionsActives} mission${missionsActives > 1 ? 's' : ''} en cours` })
 
-  const bloquant = !mat || !prox.ok
-  return { score: Math.min(100, score), raisons, tarifConseille, bloquant }
+  const total = Math.min(100, score)
+  const bloquant = !mat || !prox.ok || total <= SEUIL_COMPATIBILITE
+  return { score: total, raisons, tarifConseille, bloquant }
 }
 
 // Marge minimale de Skillway sur chaque heure : le tarif proposé à l'enseignant ne peut pas dépasser
