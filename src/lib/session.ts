@@ -9,7 +9,8 @@ export type UserType = 'famille' | 'enseignant' | 'administrateur'
 export type User = {
   id: number
   username: string
-  email: string
+  // Facultatif pour les familles
+  email: string | null
   phone: string | null
   first_name: string | null
   last_name: string | null
@@ -141,12 +142,18 @@ export async function login(usernameOrEmail: string, password: string) {
 }
 
 // Inscription : même normalisation que la connexion
-const normaliserCompte = <T extends { username: string; email: string; password: string }>(d: T): T =>
-  ({ ...d, username: normaliserIdentifiant(d.username), email: normaliserIdentifiant(d.email), password: normaliserMotDePasse(d.password) })
+const normaliserCompte = <T extends { username: string; email?: string; password: string }>(d: T): T =>
+  ({ ...d, username: normaliserIdentifiant(d.username), email: d.email ? normaliserIdentifiant(d.email) : undefined, password: normaliserMotDePasse(d.password) })
+
+// Serveur pas encore à jour : il refuse (422) une famille sans email → message clair, affiché sous le champ
+export const MSG_EMAIL_EXIGE = 'Le serveur demande encore une adresse email pour créer le compte. Ajoutez-en une pour continuer.'
+export const emailExige = (e: unknown, email: string | undefined) =>
+  (!email && e instanceof ApiError && e.status === 422 && /email/i.test(e.message) ? new ApiError(422, MSG_EMAIL_EXIGE) : e)
 
 export type FamilleRegistration = {
   username: string
-  email: string
+  // Facultatif pour une famille : absent de la requête s'il n'est pas renseigné
+  email?: string
   password: string
   first_name: string
   last_name: string
@@ -158,12 +165,13 @@ export async function registerFamille(data: FamilleRegistration) {
   const res = await api<AuthResponse>('/auth/register', {
     method: 'POST',
     body: JSON.stringify({ ...normaliserCompte(data), user_type: 'famille' }),
-  })
+  }).catch((e) => { throw emailExige(e, data.email) })
   return openSession(res)
 }
 
 // Inscription enseignant courte (écran 1B) : le dossier (zones, Mobile Money, documents) se complète ensuite
-export type EnseignantRegistration = Omit<FamilleRegistration, 'nombre_enfants'> & {
+export type EnseignantRegistration = Omit<FamilleRegistration, 'nombre_enfants' | 'email'> & {
+  email: string
   specialites: string
   niveau_etudes: string
   tarif_horaire: number

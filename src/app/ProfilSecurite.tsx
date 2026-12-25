@@ -5,9 +5,10 @@ import { Field, Illu, Msg } from './ui'
 import { Icon } from './icons'
 import { ApiError } from '../lib/api'
 import { activer2FA, changerMotDePasse, demarrer2FA, desactiver2FA, statut2FA, type Statut2FA } from '../lib/backend'
-import { FORCE, force, normaliserMotDePasse } from '../lib/motDePasse'
+import { erreurMotDePasse, FORCE, force, normaliserMotDePasse } from '../lib/motDePasse'
 import { refreshMe } from '../lib/session'
 import { errorMessage } from '../lib/useApi'
+import ReglesMotDePasse from './ReglesMotDePasse'
 import './profil-securite.css'
 
 const BIENTOT = 'Cette fonction sera disponible après la prochaine mise à jour de la plateforme.'
@@ -40,8 +41,8 @@ function MotDePasse() {
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (!f.actuel) return setMsg({ error: 'Saisissez votre mot de passe actuel.' })
-    if (normaliserMotDePasse(f.nouveau).length < 8) return setMsg({ error: 'Le nouveau mot de passe doit contenir au moins 8 caractères.' })
-    if (f.nouveau.length > 64) return setMsg({ error: '64 caractères maximum.' })
+    const eMdp = erreurMotDePasse(f.nouveau)
+    if (eMdp) return setMsg({ error: eMdp })
     if (normaliserMotDePasse(f.nouveau) === normaliserMotDePasse(f.actuel)) return setMsg({ error: 'Le nouveau mot de passe doit être différent de l’actuel.' })
     if (normaliserMotDePasse(f.nouveau) !== normaliserMotDePasse(f.confirmation)) return setMsg({ error: 'Les deux nouveaux mots de passe ne correspondent pas.' })
     setBusy(true)
@@ -69,7 +70,7 @@ function MotDePasse() {
         </div>
         <ChampSecret label="Confirmer le nouveau mot de passe" value={f.confirmation} onChange={set('confirmation')} auto="new-password" />
       </div>
-      <p className="ks-mu ks-sm">8 caractères minimum, sans espace. Les majuscules ne comptent pas : mélangez lettres, chiffres et symboles.</p>
+      <div className="ps-regles"><ReglesMotDePasse value={f.nouveau} /></div>
       <Msg {...msg} />
       <button type="submit" className="ks-btn p" disabled={busy || !f.actuel || !f.nouveau}>{busy ? 'Modification…' : 'Modifier le mot de passe'}</button>
     </form>

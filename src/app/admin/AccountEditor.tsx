@@ -8,7 +8,8 @@ import { errorMessage } from '../../lib/useApi'
 
 // Gestion du compte utilisateur par l'admin : coordonnées + activation / désactivation
 export default function AccountEditor({ user, onSaved }: { user: User; onSaved: (u: User) => void }) {
-  const [f, setF] = useState({ first_name: user.first_name ?? '', last_name: user.last_name ?? '', email: user.email })
+  const [f, setF] = useState({ first_name: user.first_name ?? '', last_name: user.last_name ?? '', email: user.email ?? '' })
+  const facultatif = user.user_type === 'famille'
   const [tel, setTel] = useState(() => decomposerTelephone(user.phone))
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({})
   const [busy, setBusy] = useState(false)
@@ -21,9 +22,9 @@ export default function AccountEditor({ user, onSaved }: { user: User; onSaved: 
   }
   const save = () => {
     if (tel.local.trim() && !telephoneValide(tel.pays, tel.local)) { setMsg({ error: messageTelephone(tel.pays) }); return }
-    if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) { setMsg({ error: 'Email invalide.' }); return }
+    if (!(facultatif && !f.email.trim()) && !/^\S+@\S+\.\S+$/.test(f.email.trim())) { setMsg({ error: 'Email invalide.' }); return }
     void run({
-      first_name: f.first_name.trim() || null, last_name: f.last_name.trim() || null, email: f.email.trim(),
+      first_name: f.first_name.trim() || null, last_name: f.last_name.trim() || null, email: f.email.trim() || null,
       phone: tel.local.trim() ? composerTelephone(tel.pays, tel.local) : null,
     }, 'Coordonnées enregistrées.')
   }
@@ -38,7 +39,7 @@ export default function AccountEditor({ user, onSaved }: { user: User; onSaved: 
       <div className="ks-g2">
         <Field label="Prénom"><input value={f.first_name} onChange={(e) => set('first_name', e.target.value)} /></Field>
         <Field label="Nom"><input value={f.last_name} onChange={(e) => set('last_name', e.target.value)} /></Field>
-        <Field required label="Email"><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} /></Field>
+        <Field required={!facultatif} label={facultatif ? 'Email (facultatif)' : 'Email'}><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} /></Field>
         <Field label="Téléphone"><ChampTelephone value={tel} onChange={setTel} /></Field>
       </div>
       <p className="ks-sm ks-mu" style={{ margin: '0 0 10px' }}>

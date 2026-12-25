@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { displayName, logout, updateStoredUser, useSession, type UserType } from '../lib/session'
-import { listConversations, updateUser } from '../lib/backend'
+import { updateUser } from '../lib/backend'
 import { BadgeCertifie } from './Certifie'
 import { Icon, type IconName } from './icons'
 import Tour from './Tour'
 import Logo from '../components/Logo'
 import NotificationBell from './NotificationBell'
-import { NOTIF_EVENT, type AppNotification } from '../lib/notifications'
 import { restartTour } from './tourSteps'
 import './app.css'
 import './theme-v.css'
@@ -21,42 +20,22 @@ import { avatarCompte, graineCompte, synchroniserAvatarCompte } from '../lib/ava
 const NAV: Record<UserType, [string, string, IconName][]> = {
   famille: [
     ['/client', 'Accueil', 'home'], ['/client/demande', 'Demande', 'plus'], ['/client/missions', 'Missions', 'book'],
-    ['/client/progression', 'Progression', 'trend'], ['/client/historique', 'Historique', 'clock'], ['/messages', 'Messages', 'chat'], ['/client/factures', 'Factures', 'receipt'],
+    ['/client/progression', 'Progression', 'trend'], ['/client/historique', 'Historique', 'clock'], ['/client/factures', 'Factures', 'receipt'],
   ],
   enseignant: [
     ['/enseignant', 'Accueil', 'home'], ['/enseignant/dossier', 'Dossier', 'folder'], ['/enseignant/propositions', 'Propositions', 'inbox'],
-    ['/enseignant/seance', 'Séance', 'pen'], ['/enseignant/historique', 'Historique', 'clock'], ['/messages', 'Messages', 'chat'],
+    ['/enseignant/seance', 'Séance', 'pen'], ['/enseignant/historique', 'Historique', 'clock'],
     ['/enseignant/gains', 'Gains', 'wallet'],
   ],
   administrateur: [
     ['/admin', 'Cockpit', 'chart'], ['/admin/statistiques', 'Statistiques', 'trend'], ['/admin/demandes', 'Demandes', 'list'], ['/admin/enseignants', 'Enseignants', 'user'],
     ['/admin/clients', 'Clients', 'home'], ['/admin/beneficiaires', 'Élèves', 'cap'],
-    ['/admin/rapports', 'Rapports', 'file'], ['/admin/litiges', 'Litiges', 'flag'], ['/messages', 'Messages', 'chat'], ['/admin/finance', 'Finance', 'wallet'],
+    ['/admin/rapports', 'Rapports', 'file'], ['/admin/litiges', 'Litiges', 'flag'], ['/admin/finance', 'Finance', 'wallet'],
     ['/admin/blog', 'Blog', 'book'], ['/admin/chatbot', 'Chatbot', 'assistant'],
   ],
 }
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?'
 const ROOTS = ['/client', '/enseignant', '/admin']
-
-// Nombre de messages non lus (badge du menu), rafraîchi toutes les minutes quand l'onglet est visible
-function useUnread(enabled: boolean) {
-  const [n, setN] = useState(0)
-  useEffect(() => {
-    if (!enabled) return
-    let alive = true
-    const load = () => {
-      if (document.visibilityState !== 'visible') return
-      listConversations().then((l) => { if (alive) setN(l.reduce((s, c) => s + c.unread_count, 0)) }).catch(() => null)
-    }
-    load()
-    const t = window.setInterval(load, 60_000)
-    // Nouveau message reçu en temps réel → badge mis à jour immédiatement
-    const onNotif = (e: Event) => { if ((e as CustomEvent<AppNotification>).detail?.type === 'message') load() }
-    window.addEventListener(NOTIF_EVENT, onNotif)
-    return () => { alive = false; window.clearInterval(t); window.removeEventListener(NOTIF_EVENT, onNotif) }
-  }, [enabled])
-  return n
-}
 
 function UserBox({ side = false }: { side?: boolean }) {
   const session = useSession()
@@ -71,7 +50,6 @@ function UserBox({ side = false }: { side?: boolean }) {
   const admin = session.user.user_type === 'administrateur'
   const outils = (
     <>
-      <NotificationBell />
       <LangToggle />
       <ThemeToggle />
       <button type="button" className="ks-help" title="Revoir le tutoriel" aria-label="Revoir le tutoriel" onClick={restartTour}>?</button>
@@ -155,7 +133,6 @@ function UserBoxTop({ name, admin, avatar, deconnexion, onLogout }: { name: stri
 export default function AppShell({ children, wide }: { children: ReactNode; wide?: boolean }) {
   const session = useSession()
   const role = session?.user.user_type ?? 'famille'
-  const unread = useUnread(Boolean(session))
   // Entrées secondaires : visibles dans le menu du haut, masquées dans la barre du bas sur mobile (place limitée)
   const SECONDARY = ['/client/historique', '/enseignant/historique', '/client/factures']
   const links = NAV[role].map(([to, label, icon]) => (
@@ -163,7 +140,6 @@ export default function AppShell({ children, wide }: { children: ReactNode; wide
       className={({ isActive }) => [isActive ? 'active' : '', SECONDARY.includes(to) ? 'ks-nav-secondary' : ''].join(' ').trim()}>
       <Icon name={icon} />
       <span>{label}</span>
-      {to === '/messages' && unread > 0 && <i className="ks-nav-badge" aria-label={`${unread} non lus`}>{unread > 9 ? '9+' : unread}</i>}
     </NavLink>
   ))
   const brand = <Logo tone="dark" size="sm" className="ks-brand" />
@@ -179,7 +155,10 @@ export default function AppShell({ children, wide }: { children: ReactNode; wide
           <nav className="ks-side-nav" aria-label="Menu du back-office">{links}</nav>
           <UserBox side />
         </aside>
-        <div className="ks-content"><main className="ks-main wide">{children}</main></div>
+        <div className="ks-content">
+          <div className="ks-admin-bar"><NotificationBell /></div>
+          <main className="ks-main wide">{children}</main>
+        </div>
         {tour}
       </div>
     )

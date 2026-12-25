@@ -6,6 +6,7 @@ import Home from './pages/home.tsx'
 import RequireAuth from './components/RequireAuth.tsx'
 import EspaceSiConnecte from './components/EspaceSiConnecte.tsx'
 import { versDemandeClient } from './lib/espace'
+import { HOME_BY_ROLE, useSession } from './lib/session'
 import './App.css'
 
 // Chargement à la demande : chaque page devient un chunk séparé pour
@@ -52,7 +53,6 @@ const AdminChatbot = lazy(() => import('./app/admin/AdminChatbot.tsx'))
 const Chatbot = lazy(() => import('./components/Chatbot.tsx'))
 const EnseignantFiche = lazy(() => import('./app/admin/EnseignantFiche.tsx'))
 const EleveFiche = lazy(() => import('./app/admin/EleveFiche.tsx'))
-const MessagesPage = lazy(() => import('./app/MessagesPage.tsx'))
 const SeancesHistory = lazy(() => import('./app/SeancesHistory.tsx'))
 const SuiviEleve = lazy(() => import('./app/SuiviEleve.tsx'))
 
@@ -80,6 +80,11 @@ function ScrollToTop() {
 function LegacyAuthRedirect() {
   const { search } = useLocation()
   return <Navigate to={`/login${search}`} replace />
+}
+
+function AccueilEspace() {
+  const session = useSession()
+  return <Navigate to={session ? HOME_BY_ROLE[session.user.user_type] : '/login'} replace />
 }
 
 const famille = (el: ReactNode) => <RequireAuth role="famille">{el}</RequireAuth>
@@ -122,7 +127,8 @@ function App() {
           <Route path="/login" element={<AuthPage mode="login" />} />
           <Route path="/register" element={<AuthPage mode="register" />} />
           <Route path="/profil" element={<RequireAuth><ProfilPage /></RequireAuth>} />
-          <Route path="/messages" element={<RequireAuth><MessagesPage /></RequireAuth>} />
+          {/* Messagerie retirée : les anciens liens (notifications, e-mails) mènent à l’accueil de l’espace */}
+          <Route path="/messages" element={<RequireAuth><AccueilEspace /></RequireAuth>} />
 
           <Route path="/client" element={famille(<ClientHome />)} />
           <Route path="/client/demande" element={famille(<ClientDemande />)} />

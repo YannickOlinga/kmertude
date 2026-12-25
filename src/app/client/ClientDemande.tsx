@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
@@ -28,6 +28,7 @@ function Block({ n, title, children, required }: { n: number; title: string; chi
 const PAS = 0.25
 const HEURES_MIN = 1
 const HEURES_MAX = 40
+const CONTACTS = ['Appel téléphonique', 'WhatsApp', 'SMS', 'Email']
 const dureeTxt = (h: number) => {
   const m = Math.round((h % 1) * 60)
   return m ? `${Math.floor(h)} h ${m}` : `${h} h`
@@ -35,6 +36,7 @@ const dureeTxt = (h: number) => {
 
 export default function ClientDemande() {
   const [params] = useSearchParams()
+  const navigate = useNavigate()
   const refs = useReferentiels()
   const data = useApi(async () => {
     const [benefs, demandes] = await Promise.all([listBeneficiaires(), listDemandes()])
@@ -51,7 +53,8 @@ export default function ClientDemande() {
   const [dispo, setDispo] = useState('')
   const [objectifs, setObjectifs] = useState('')
   const [rythme, setRythme] = useState('')
-  const [msg, setMsg] = useState<{ ok?: string; error?: string }>({})
+  const [contact, setContact] = useState('')
+  const [msg, setMsg] = useState<{ error?: string }>({})
   const [busy, setBusy] = useState(false)
   const [blocked402, setBlocked402] = useState('')
   const [errEleve, setErrEleve] = useState(false)
@@ -77,24 +80,24 @@ export default function ClientDemande() {
     setBusy(true)
     setMsg({})
     try {
-      await createDemande({
+      const d = await createDemande({
         beneficiaire_id: chosen.id,
         matiere: matiere.trim(),
         niveau: chosen.classe_niveau,
         modalite,
-        // L'API n'accepte que des heures entières : arrondi au-dessus, et volume exact précisé au conseiller
+        // L'API n'accepte que des heures entières : arrondi au-dessus, et volume exact précisé au conseiller.
+        // Le moyen de contact n'a pas de champ dédié : il est transmis au conseiller avec les disponibilités.
         heures_semaine_souhaitees: Math.min(HEURES_MAX, Math.ceil(heures)),
         localisation_ville: adresse.ville.trim(),
         commune_arrondissement: adresse.arrondissement.trim() || null,
         localisation_quartier: adresse.quartier.trim(),
         localisation_point_repere: adresse.repere?.trim() || null,
-        disponibilites: [Number.isInteger(heures) ? '' : `Volume souhaité : ${dureeTxt(heures)} par semaine.`, dispo.trim()].filter(Boolean).join(' ') || null,
+        disponibilites: [Number.isInteger(heures) ? '' : `Volume souhaité : ${dureeTxt(heures)} par semaine.`, contact ? `Contact préféré : ${contact}.` : '', dispo.trim()].filter(Boolean).join(' ') || null,
         objectifs: objectifs.trim() || null,
         rythme: rythme || null,
       })
-      setMatiere(''); setDispo(''); setObjectifs(''); setRythme('')
-      setMsg({ ok: 'Demande envoyée ! Un conseiller vous appelle pour la qualifier et fixer le tarif.' })
-      await data.reload()
+      // Direction Missions : la confirmation s'affiche en tête, avec la demande qui vient d'être créée
+      navigate(`/client/missions?demande=${d.id}`)
     } catch (err) {
       if (err instanceof ApiError && err.status === 402) setBlocked402(err.message)
       else setMsg({ error: errorMessage(err) })
@@ -122,6 +125,12 @@ export default function ClientDemande() {
           </div>
         )}
 
+        {params.get('nouveau') && chosen && (
+          <div className="ch-todo cd-nouveau" role="status">
+            <span className="ch-todo-ico"><Icon name="check" /></span>
+            <span><b>{chosen.user_id != null ? 'Votre profil apprenant est créé' : `La fiche de ${chosen.prenom} est créée`}</b><small>Décrivez maintenant le cours souhaité, ou <Link to="/client">revenez à l’accueil</Link>.</small></span>
+          </div>
+        )}
         <div className="cd-layout cd-solo">
           {benefs.length === 0 ? (
             <div className="ks-card cp-empty">
@@ -175,6 +184,7 @@ export default function ClientDemande() {
 
               <Block n={4} title="Vos préférences">
                 <SelectOther label="Rythme (facultatif)" options={refs?.systeme_educatif.rythmes_cours ?? []} value={rythme} onChange={setRythme} other={false} placeholder="Indifférent" />
+                <SelectOther label="Moyen de contact préféré (facultatif)" options={CONTACTS} value={contact} onChange={setContact} other={false} placeholder="Indifférent" />
                 <DispoPicker value={dispo} onChange={setDispo} />
                 <Field label="Objectifs (facultatif)"><textarea rows={2} value={objectifs} onChange={(e) => setObjectifs(e.target.value)} placeholder="Ex. préparer le Probatoire" /></Field>
               </Block>
@@ -182,12 +192,6 @@ export default function ClientDemande() {
               <div className="cd-foot">
                 <p className="ks-mu ks-sm">Le tarif est fixé par notre équipe après un appel de qualification, avant tout engagement.</p>
                 <Msg {...msg} />
-                {msg.ok && (
-                  <div className="cd-envoyee">
-                    <Illu name="envoye" size="sm" />
-                    <p className="ks-sm cd-suivi"><Link to="/client/missions#demandes">Suivre mes demandes →</Link></p>
-                  </div>
-                )}
                 <button type="submit" className="ks-btn p w" disabled={busy || blocked}>{busy ? 'Envoi…' : 'Envoyer ma demande'}</button>
               </div>
             </form>

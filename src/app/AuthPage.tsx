@@ -3,13 +3,15 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Illu, Req, SelectOther } from './ui'
 import { Icon, type IconName } from './icons'
 import { useReferentiels } from './referentiels'
-import { DeuxFacteursRequis, HOME_BY_ROLE, login, loginDeuxFacteurs, normaliserIdentifiant, renvoyerCodeConnexion, registerEnseignant, registerFamille, useSession, type User } from '../lib/session'
+import { DeuxFacteursRequis, HOME_BY_ROLE, MSG_EMAIL_EXIGE, login, loginDeuxFacteurs, normaliserIdentifiant, renvoyerCodeConnexion, registerEnseignant, registerFamille, useSession, type User } from '../lib/session'
 import { NIVEAUX_ETUDES, parseFcfa } from '../lib/teacherApplications'
 import { composerTelephone, exempleTelephone, messageTelephone, PAYS_DEFAUT, telephoneValide } from '../lib/telephone'
 import IndicatifPays from '../components/IndicatifPays'
 import { isValidEmail } from '../lib/teacherRequests'
 import { errorMessage } from '../lib/useApi'
-import { FORCE, force, normaliserMotDePasse } from '../lib/motDePasse'
+import { erreurMotDePasse, FORCE, force } from '../lib/motDePasse'
+import { genererNomUtilisateur, nomUtilisateurSuivant } from '../lib/nomUtilisateur'
+import ReglesMotDePasse from './ReglesMotDePasse'
 import { MSG_EMAIL_PRIS, MSG_TEL_PRIS, MSG_USERNAME_PRIS } from '../lib/api'
 import { img } from '../lib/asset'
 import { cheminInterne } from '../lib/securite'
@@ -29,7 +31,7 @@ const PANNEAU: Record<'login' | Role, { photo: string; titre: string; points: [I
   login: {
     photo: '/connexion.jpg',
     titre: 'Heureux de vous revoir.',
-    points: [['book', 'Suivez les séances et les comptes rendus'], ['chat', 'Échangez avec l’enseignant'], ['receipt', 'Réglez vos factures par Mobile Money']],
+    points: [['book', 'Suivez les séances et les comptes rendus'], ['trend', 'Voyez la progression de l’élève'], ['receipt', 'Réglez vos factures par Mobile Money']],
   },
   famille: {
     photo: '/inscription.jpg',
@@ -43,15 +45,13 @@ const PANNEAU: Record<'login' | Role, { photo: string; titre: string; points: [I
   },
 }
 
-const slug = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '')
-
 // Tous les champs de connexion et d'inscription sont obligatoires (étoile par défaut)
 function Champ({ label, err, hint, children, id, required = true }: { label: string; err?: string; hint?: ReactNode; children: ReactNode; id: string; required?: boolean }) {
   return (
     <div className={`au-f ${err ? 'has-err' : ''}`}>
       <label htmlFor={id}>{label}{required && <Req />}</label>
       {children}
-      {err ? <p className="au-err" id={`${id}-err`} role="alert">{err}</p> : hint ? <p className="au-hint">{hint}</p> : null}
+      {err ? <p className="au-err" id={`${id}-err`} role="alert">{err}</p> : hint ? <div className="au-hint">{hint}</div> : null}
     </div>
   )
 }
@@ -161,7 +161,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     setF((x) => {
       const n = { ...x, [k]: v }
       // Nom d'utilisateur proposé automatiquement (prenom.nom) tant qu'il n'a pas été modifié
-      if (!userTouched && (k === 'first_name' || k === 'last_name')) n.username = [slug(n.first_name), slug(n.last_name)].filter(Boolean).join('.').slice(0, 40)
+      if (!userTouched && (k === 'first_name' || k === 'last_name')) n.username = genererNomUtilisateur(n.first_name, n.last_name)
       return n
     })
     if (errs[k]) setErrs((e) => ({ ...e, [k]: undefined }))
@@ -180,11 +180,17 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       if (x instanceof DeuxFacteursRequis) { setPw(''); setDefi(x); setBusy(false); return }
       const m = errorMessage(x)
       // Email ou téléphone déjà utilisé par un autre compte : l'erreur s'affiche sous le champ concerné
-      const champ: Champ | null = m === MSG_EMAIL_PRIS ? 'email' : m === MSG_TEL_PRIS ? 'phone' : m === MSG_USERNAME_PRIS && mode !== 'login' ? 'username' : null
+      const champ: Champ | null = m === MSG_EMAIL_PRIS || m === MSG_EMAIL_EXIGE ? 'email' : m === MSG_TEL_PRIS ? 'phone' : m === MSG_USERNAME_PRIS && mode !== 'login' ? 'username' : null
       if (champ) {
-        const e = { [champ]: m }
+        const e: Partial<Record<Champ, string>> = { [champ]: m }
         // Email ou téléphone : champs de la première étape, on y revient
         if (champ === 'email' || champ === 'phone') setEtape(1)
+        // Nom d'utilisateur déjà pris : on en génère un autre, il reste à valider
+        if (champ === 'username') {
+          const suivant = nomUtilisateurSuivant(f.username)
+          e.username = `« ${f.username} » est déjà pris. Nous vous proposons « ${suivant} » : validez ou modifiez-le.`
+          setF((x) => ({ ...x, username: suivant }))
+        }
         setErrs((x) => ({ ...x, ...e })); focusErreur(e)
       } else setError(m)
       setBusy(false)
@@ -205,7 +211,9 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     const ers: typeof errs = {}
     if (f.first_name.trim().length < 2) ers.first_name = 'Prénom requis.'
     if (f.last_name.trim().length < 2) ers.last_name = 'Nom requis.'
-    if (!isValidEmail(f.email)) ers.email = 'Adresse email invalide.'
+    // Email obligatoire pour un enseignant, facultatif pour une famille
+    if (role === 'enseignant' && !f.email.trim()) ers.email = 'L’email est obligatoire pour un enseignant.'
+    else if (f.email.trim() && !isValidEmail(f.email)) ers.email = 'Adresse email invalide.'
     if (!telephoneValide(paysTel, f.phone)) ers.phone = messageTelephone(paysTel)
     return ers
   }
@@ -229,7 +237,8 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     }
     const ers: typeof errs = {}
     if (f.username.trim().length < 3) ers.username = '3 caractères minimum.'
-    if (normaliserMotDePasse(f.password).length < 8) ers.password = '8 caractères minimum.'
+    const ePw = erreurMotDePasse(f.password, f.username)
+    if (ePw) ers.password = ePw
     let tarif = 0
     if (role === 'enseignant') {
       tarif = parseFcfa(f.tarif)
@@ -240,14 +249,15 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     if (!cgu) ers.cgu = 'Veuillez accepter les conditions pour continuer.'
     setErrs(ers)
     if (Object.keys(ers).length) { focusErreur(ers); return }
+    const email = f.email.replace(/\s+/g, '').toLowerCase()
     const base = {
-      username: f.username.replace(/\s+/g, '').toLowerCase(), email: f.email.replace(/\s+/g, '').toLowerCase(), password: f.password,
+      username: f.username.replace(/\s+/g, '').toLowerCase(), password: f.password,
       first_name: f.first_name.trim(), last_name: f.last_name.trim(), phone: composerTelephone(paysTel, f.phone),
     }
     if (role === 'enseignant') {
-      void run(() => registerEnseignant({ ...base, specialites: f.specialites.trim(), niveau_etudes: f.niveau_etudes.trim(), tarif_horaire: tarif }))
+      void run(() => registerEnseignant({ ...base, email, specialites: f.specialites.trim(), niveau_etudes: f.niveau_etudes.trim(), tarif_horaire: tarif }))
     } else {
-      void run(() => registerFamille({ ...base, nombre_enfants: 1 }))
+      void run(() => registerFamille({ ...base, email: email || undefined, nombre_enfants: 1 }))
     }
   }
 
@@ -327,7 +337,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
               <div className="au-roles" role="radiogroup" aria-label="Je suis">
                 {([['famille', 'users', 'Parent ou apprenant', 'Je cherche des cours'], ['enseignant', 'cap', 'Enseignant', 'Je donne des cours']] as const).map(([r, ico, t, s]) => (
-                  <button key={r} type="button" role="radio" aria-checked={role === r} className={`au-role ${role === r ? 'on' : ''}`} onClick={() => setRole(r)}>
+                  <button key={r} type="button" role="radio" aria-checked={role === r} className={`au-role ${role === r ? 'on' : ''}`} onClick={() => { setRole(r); setErrs((x) => ({ ...x, email: undefined })) }}>
                     <span className="au-role-ico"><Icon name={ico} size={18} /></span>
                     <span><b>{t}</b><small>{s}</small></span>
                     <i className="au-radio" aria-hidden="true" />
@@ -343,7 +353,8 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                   <input className="au-plain" {...aria('last_name')} value={f.last_name} onChange={(e) => set('last_name', e.target.value)} autoComplete="family-name" />
                 </Champ>
               </div>
-              <Champ label="Email" id="au-email" err={errs.email}>
+              <Champ label={role === 'enseignant' ? 'Email' : 'Email (facultatif)'} required={role === 'enseignant'} id="au-email" err={errs.email}
+                hint={role === 'famille' ? 'Pour recevoir aussi vos factures et comptes rendus par email.' : undefined}>
                 <div className="au-input">
                   <Icon name="mail" size={16} />
                   <input type="email" {...aria('email')} value={f.email} onChange={(e) => set('email', e.target.value)} autoComplete="email" placeholder="vous@exemple.cm" />
@@ -362,14 +373,14 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
               <button type="button" className="au-back" onClick={() => versEtape(1)}>
                 <Icon name="back" size={14} /> {f.first_name.trim() ? `${f.first_name.trim()} ${f.last_name.trim()}` : 'Vos coordonnées'} · <u>modifier</u>
               </button>
-              <Champ label="Nom d’utilisateur" id="au-username" err={errs.username} hint="Proposé à partir de votre nom, modifiable.">
+              <Champ label="Nom d’utilisateur" id="au-username" err={errs.username} hint={role === 'famille' && !f.email.trim() ? 'Généré à partir de votre nom. Notez-le : il vous servira à vous connecter.' : 'Généré à partir de votre nom, modifiable.'}>
                 <div className="au-input">
                   <Icon name="user" size={16} />
                   <input {...aria('username')} value={f.username} onChange={(e) => { setUserTouched(true); set('username', e.target.value) }} autoComplete="username" />
                 </div>
               </Champ>
               <Champ label="Mot de passe" id="au-password" err={errs.password}
-                hint={f.password ? undefined : '8 caractères minimum, sans espace. Les majuscules ne comptent pas : ajoutez chiffres et symboles.'}>
+                hint={errs.password ? undefined : <ReglesMotDePasse value={f.password} />}>
                 <MotDePasse id="au-password" value={f.password} onChange={(v) => set('password', v)} auto="new-password" err={errs.password} />
                 {f.password && (
                   <div className={`au-strength s${fz}`} aria-live="polite">

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import AppShell from '../AppShell'
-import MissionChat from '../MissionChat'
 import SeanceSheet from '../SeanceSheet'
 import MissionRapports from '../MissionRapports'
 import MesDemandes from './MesDemandes'
@@ -9,11 +8,11 @@ import NoterEnseignant from './NoterEnseignant'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
-import { initialesDe } from '../../lib/avatarEleve'
+import { avatarDe, graineDe, initialesDe } from '../../lib/avatarEleve'
 import { Bd, CarteAjout, Field, Illu, Loadable, Modal, Msg, type Status } from '../ui'
 import {
   MISSION_STATUS, SEANCE_STATUT, confirmerSeance, contesterSeance, dateFr, fcfa, getPresentationEnseignant, heuresRestantes,
-  listAvis, listComptesRendus, listCourses, listMissions, type Avis, type Course,
+  listAvis, listBeneficiaires, listComptesRendus, listDemandes, listCourses, listMissions, type Avis, type Course, type Mission,
 } from '../../lib/backend'
 import { buildSheet, sheetPdf, telecharger } from '../../lib/seanceSheet'
 import { errorMessage, useApi } from '../../lib/useApi'
@@ -35,7 +34,28 @@ const jour = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: '
 const mois = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '')
 const heure = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 
-// 2C — Mission, séances & chat
+// Confirmation bien visible après l'envoi d'une demande de cours
+function DemandeEnvoyee({ id, onClose }: { id: number; onClose: () => void }) {
+  const demande = useApi(async () => (await listDemandes()).find((d) => d.id === id) ?? null, [id])
+  const d = demande.data
+  if (!d) return null
+  return (
+    <section className="cm-envoyee" role="status">
+      <span className="cm-envoyee-ico" aria-hidden="true"><Icon name="check" size={26} /></span>
+      <div>
+        <h2>Votre demande est envoyée</h2>
+        <p><b>{d.matiere} · {d.niveau}</b> · {d.localisation_quartier}, {d.localisation_ville} · référence D-{d.id}</p>
+        <p>Un conseiller vous contacte pour préciser le besoin et fixer le tarif. Rien n’est engagé avant votre accord.</p>
+        <div className="cm-envoyee-acts">
+          <a href="#demandes" className="ks-btn p">Voir ma demande</a>
+          <button type="button" className="ks-btn" onClick={onClose}>J’ai compris</button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// 2C — Missions & séances
 export default function ClientMissions() {
   const data = useApi(async () => {
     const [missions, courses] = await Promise.all([listMissions(), listCourses()])
@@ -43,9 +63,12 @@ export default function ClientMissions() {
     const profs = new Map(await Promise.all(ids.map(async (id) => [id, await getPresentationEnseignant(id).catch(() => null)] as const)))
     // Avis déjà donnés par la famille (un par mission)
     const avis = missions.length ? await listAvis({ famille_id: missions[0]!.famille_id }).catch(() => [] as Avis[]) : []
-    return { missions, courses, profs, avis }
+    const eleves = new Map((await listBeneficiaires().catch(() => [])).map((b) => [b.id, b]))
+    return { missions, courses, profs, avis, eleves }
   })
-  const [chat, setChat] = useState<{ id: number; title: string } | null>(null)
+  // Arrivée après l'envoi d'une demande : ?demande=<id>
+  const [params, setParams] = useSearchParams()
+  const nouvelle = Number(params.get('demande')) || undefined
   const [contest, setContest] = useState<Course | null>(null)
   const [detail, setDetail] = useState<Course | null>(null)
   const [motif, setMotif] = useState('')
@@ -84,6 +107,8 @@ export default function ClientMissions() {
   }
 
   const missions = data.data?.missions ?? []
+  // Photo de l'élève : celle de sa fiche (la mission ne la contient pas)
+  const eleveDe = (m: Mission) => { const b = m.beneficiaire_id ? data.data?.eleves.get(m.beneficiaire_id) : undefined; return b ? avatarDe(b) : null }
   // Lien direct #demandes (après l'envoi d'une demande, notifications) : défilement une fois la page chargée
   const { hash } = useLocation()
   useEffect(() => {
@@ -102,9 +127,11 @@ export default function ClientMissions() {
         title={missions.length > 1 ? 'Mes missions' : 'Ma mission'}
         text={nbConfirmer > 0
           ? `${nbConfirmer} séance${nbConfirmer > 1 ? 's' : ''} attend${nbConfirmer > 1 ? 'ent' : ''} votre confirmation.`
-          : 'Suivez les séances, lisez les comptes rendus et échangez avec l’enseignant.'}
+          : 'Suivez les séances, lisez les comptes rendus et notez l’enseignant.'}
         action={<Link to="/client/historique" className="ks-btn ch-hero-cta"><Icon name="list" size={16} /> Historique des séances</Link>}
       />
+
+      {nouvelle && <DemandeEnvoyee id={nouvelle} onClose={() => setParams({}, { replace: true })} />}
 
       {aConfirmer.length > 0 && (
         <section className="cm-aconf" aria-labelledby="cm-aconf-t">
@@ -149,7 +176,7 @@ export default function ClientMissions() {
         </section>
       )}
 
-      <MesDemandes />
+      <MesDemandes nouvelle={nouvelle} />
 
       <div className="ch-head md-missions"><h2>{missions.length > 1 ? 'Missions en cours' : 'Mission en cours'}</h2></div>
       <Loadable loading={data.loading} error={data.error} onRetry={data.reload}>
@@ -194,9 +221,6 @@ export default function ClientMissions() {
                 </div>
 
                 <div className="cm-acts">
-                  <button type="button" className="ks-btn cm-chat" onClick={() => setChat({ id: m.id, title: eleve || m.matiere })}>
-                    <Icon name="chat" size={16} /> Écrire à {prof?.prenom ?? 'l’enseignant'}
-                  </button>
                   <NoterEnseignant mission={m} prenom={prof?.prenom ?? 'l’enseignant'} onSaved={() => void data.reload()}
                     avis={data.data?.avis.find((a) => a.mission_id === m.id) ?? null} />
                 </div>
@@ -204,6 +228,12 @@ export default function ClientMissions() {
                 <details className="cm-details">
                   <summary>Détails de la mission</summary>
                   <div className="cm-details-body">
+                    <div className="cm-duo">
+                      <span><EleveAvatar avatar={prof?.avatar} graine={`e${m.enseignant_id}`} texte={initialesDe(prof?.prenom ?? '?')} size={48} /><span><small>Enseignant</small><b>{prof?.prenom ?? '—'}</b></span></span>
+                      {m.beneficiaire && (
+                        <span><EleveAvatar avatar={eleveDe(m)} prenom={eleve} graine={graineDe(m.beneficiaire)} size={48} /><span><small>Élève</small><b>{eleve}</b></span></span>
+                      )}
+                    </div>
                     <dl className="dd-facts">
                       <div><dt>Mission</dt><dd>{m.titre || m.matiere}</dd></div>
                       <div><dt>Début</dt><dd>{dateFr(m.date_debut)}</dd></div>
@@ -236,7 +266,6 @@ export default function ClientMissions() {
         </div>
       </Loadable>
 
-      {chat && <MissionChat missionId={chat.id} title={chat.title} onClose={() => setChat(null)} />}
       {detail && (
         <SeanceSheet course={detail} mission={missions.find((m) => m.id === detail.mission_id)} role="famille"
           status={seanceStatus(detail)} onClose={() => setDetail(null)} />

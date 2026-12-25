@@ -68,7 +68,7 @@ export default function DemandeDetail({ demande, eleve, onClose, onSaved }: {
       <div className="dd-foot">
         {demandeModifiable(demande)
           ? <p className="ks-sm ks-mu">Modifiable jusqu’à sa prise en charge par un conseiller.</p>
-          : <p className="ks-sm ks-mu">Pour changer cette demande, écrivez à votre conseiller.</p>}
+          : <p className="ks-sm ks-mu">Pour changer cette demande, appelez votre conseiller.</p>}
         <span className="dd-acts">
           <button type="button" className="ks-btn" onClick={onClose}>Fermer</button>
           {demandeModifiable(demande) && <button type="button" className="ks-btn p" onClick={() => setEdition(true)}>Modifier la demande</button>}

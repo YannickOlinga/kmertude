@@ -4,6 +4,7 @@ import {
   type Beneficiaire, type DemandeAdmin, type Facture, type Mission,
 } from '../../lib/backend'
 import { ApiError } from '../../lib/api'
+import { clientEnAttente } from '../../lib/aTraiter'
 import type { User } from '../../lib/session'
 
 // Une ligne de la liste : compte + indicateurs (calculés par le serveur via GET /users/familles)
@@ -16,6 +17,7 @@ export type ClientRow = {
   du: number
   enRetard: boolean
 }
+export const enAttente = (c: ClientRow) => clientEnAttente({ demandes: c.demandesEnCours, missions: c.missionsActives, eleves: c.nbBenefs, actif: c.user.is_active })
 export const EN_COURS = ['soumise', 'en_cours_traitement', 'proposee']
 export const facturesDues = (fs: Facture[]) => fs.filter((f) => f.statut !== 'brouillon' && f.statut !== 'annulee')
 

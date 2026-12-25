@@ -23,7 +23,7 @@ const sansAccents = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu,
 // Ordre d'avancement : les demandes à suivre d'abord, les fermées à la fin
 const RANG: Record<DemandeStatut, number> = { proposee: 0, en_cours_traitement: 1, soumise: 2, affectee: 3, cloturee: 4, annulee: 5 }
 
-export default function MesDemandes() {
+export default function MesDemandes({ nouvelle }: { nouvelle?: number }) {
   const data = useApi(async () => {
     const [demandes, benefs] = await Promise.all([listDemandes(), listBeneficiaires().catch(() => [] as Beneficiaire[])])
     return { demandes, benefs }
@@ -94,9 +94,9 @@ export default function MesDemandes() {
           {listees.map((d) => {
             const step = PROGRESS.indexOf(d.statut)
             return (
-              <article key={d.id} className="ks-card ks-tile cd-dem">
+              <article key={d.id} className={`ks-card ks-tile cd-dem ${d.id === nouvelle ? 'cd-new' : ''}`}>
                 <div className="ks-sp">
-                  <b>{d.matiere}</b>
+                  <b>{d.matiere}{d.id === nouvelle && <em className="cd-new-tag">Nouvelle</em>}</b>
                   <Bd s={DEMANDE_STATUT[d.statut]} />
                 </div>
                 <div className="ks-mu ks-sm">

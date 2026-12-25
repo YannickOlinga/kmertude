@@ -1,15 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import AppShell from '../AppShell'
-import MissionChat from '../MissionChat'
 import SeanceSheet from '../SeanceSheet'
 import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
-import { avatarCompte, graineCompte, graineDe, initialesDe } from '../../lib/avatarEleve'
-import { Bd, Field, Illu, Loadable, Msg, Req, type Status } from '../ui'
+import { avatarCompte, avatarDe, graineCompte, graineDe, initialesDe } from '../../lib/avatarEleve'
+import { Bd, Field, Illu, Loadable, Modal, Msg, Req, type Status } from '../ui'
 import {
-  MISSION_STATUS, MODALITE_LABEL, SEANCE_STATUT, createCourse, dateFr, declarerSeance, fcfa, getDemande, getFamille, listCourses, listMissions,
+  MISSION_STATUS, MODALITE_LABEL, SEANCE_STATUT, createCourse, dateFr, getBeneficiaire, supprimerCours, declarerSeance, fcfa, getDemande, getFamille, listCourses, listMissions,
   type Course, type Mission,
 } from '../../lib/backend'
 import { errorMessage, useApi } from '../../lib/useApi'
@@ -228,17 +227,29 @@ function Contact({ mission }: { mission: Mission }) {
   )
 }
 
-// 3D — Séances : planification, déclaration post-cours, chat de mission
+// 3D — Séances : planification, déclaration post-cours
 export default function EnsSeance() {
   const data = useApi(async () => {
     const [missions, courses] = await Promise.all([listMissions(), listCourses()])
-    return { missions, courses }
+    // Photo des élèves : celle de leur fiche (la mission ne la contient pas)
+    const ids = [...new Set(missions.map((m) => m.beneficiaire_id).filter((x) => x != null))]
+    const photos = new Map(await Promise.all(ids.map(async (id) => [id, await getBeneficiaire(id).then((b) => avatarDe(b)).catch(() => null)] as const)))
+    return { missions, courses, photos }
   })
   const [missionId, setMissionId] = useState<number | null>(null)
   const [declaring, setDeclaring] = useState<Course | null>(null)
   const [sent, setSent] = useState(false)
-  const [chat, setChat] = useState(false)
   const [detail, setDetail] = useState<Course | null>(null)
+
+  const [aSupprimer, setASupprimer] = useState<Course | null>(null)
+  const [errSuppr, setErrSuppr] = useState('')
+  const [suppression, setSuppression] = useState(false)
+  const supprimer = async () => {
+    if (!aSupprimer) return
+    setSuppression(true)
+    setErrSuppr('')
+    try { await supprimerCours(aSupprimer); setASupprimer(null); await data.reload() } catch (x) { setErrSuppr(errorMessage(x)) } finally { setSuppression(false) }
+  }
 
   const [vue, setVue] = useState<'en_cours' | 'terminees' | 'toutes'>('en_cours')
   const toutes = data.data?.missions ?? []
@@ -270,7 +281,7 @@ export default function EnsSeance() {
       <PageHero eyebrow="Espace enseignant" title="Mes séances"
         text={aDeclarer > 0
           ? `${aDeclarer} séance${aDeclarer > 1 ? 's' : ''} à déclarer : envoyez le compte rendu pour être rémunéré.`
-          : 'Planifiez vos cours, déclarez-les après chaque séance et échangez avec la famille.'}
+          : 'Planifiez vos cours, puis déclarez-les après chaque séance.'}
         action={<Link to="/enseignant/historique" className="ks-btn ch-hero-cta"><Icon name="list" size={16} /> Historique</Link>} />
       {sent && (
         <div className="ch-todo es-sent" role="status">
@@ -323,7 +334,7 @@ export default function EnsSeance() {
             <div className="ks-card cm-head">
               <div className="cm-id">
                 {mission.beneficiaire
-                  ? <EleveAvatar avatar={null} prenom={mission.beneficiaire.prenom} graine={graineDe(mission.beneficiaire)} size={44} />
+                  ? <EleveAvatar avatar={mission.beneficiaire_id ? data.data?.photos.get(mission.beneficiaire_id) : null} prenom={mission.beneficiaire.prenom} graine={graineDe(mission.beneficiaire)} size={44} />
                   : <span className="cm-av">?</span>}
                 <div>
                   <b>{mission.beneficiaire ? `${mission.beneficiaire.prenom} ${mission.beneficiaire.nom}` : mission.titre}</b>
@@ -338,7 +349,6 @@ export default function EnsSeance() {
               </div>
               {mission.status === 'active' && <Contact mission={mission} />}
               <div className="ks-row">
-                <button type="button" className="ks-btn cm-chat" onClick={() => setChat(true)}><Icon name="chat" size={16} /> Écrire à la famille</button>
                 {mission.beneficiaire_id && <Link to={`/enseignant/progression/${mission.beneficiaire_id}`} className="ks-btn cm-chat"><Icon name="trend" size={16} /> Progression de l’élève</Link>}
               </div>
             </div>
@@ -346,12 +356,22 @@ export default function EnsSeance() {
             {mission.status === 'active' && <Planifier mission={mission} courses={data.data?.courses ?? []} missions={missions} onDone={data.reload} />}
 
             <SeancesListe seances={seances} mission={mission} status={status}
-              onDeclarer={(c) => { setDeclaring(c); setSent(false) }} onDetail={setDetail} />
+              onDeclarer={(c) => { setDeclaring(c); setSent(false) }} onDetail={setDetail} onSupprimer={(c) => { setErrSuppr(''); setASupprimer(c) }} />
             {detail && <SeanceSheet course={detail} mission={mission} role="enseignant" status={status(detail)} onClose={() => setDetail(null)} />}
-            {chat && <MissionChat missionId={mission.id} title={mission.beneficiaire?.prenom ?? mission.matiere} onClose={() => setChat(false)} />}
           </>
         )}
       </Loadable>
+      {aSupprimer && (
+        <Modal title="Supprimer ce cours ?" onClose={() => setASupprimer(null)}>
+          <p>{aSupprimer.sujet || mission?.matiere} · {dateFr(aSupprimer.date_heure_debut, true)}</p>
+          <p className="ks-mu ks-sm">Le cours disparaît de votre agenda et de celui de la famille. Prévenez-la par téléphone. La suppression est possible jusqu’à 2 h avant le début.</p>
+          <Msg error={errSuppr} />
+          <div className="ks-row">
+            <button type="button" className="ks-btn" onClick={() => setASupprimer(null)}>Garder le cours</button>
+            <button type="button" className="ks-btn er" disabled={suppression} onClick={supprimer}>{suppression ? 'Suppression…' : 'Supprimer le cours'}</button>
+          </div>
+        </Modal>
+      )}
     </AppShell>
   )
 }

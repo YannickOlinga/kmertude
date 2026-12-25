@@ -15,3 +15,25 @@ export function force(brut: string) {
   return s
 }
 export const FORCE = ['Trop court', 'Faible', 'Moyen', 'Bon', 'Excellent']
+
+// Conditions d'un nouveau mot de passe (inscription, changement, compte créé par l'admin).
+// Les majuscules ne comptent pas (voir normalisation ci-dessus) : on n'en exige donc pas.
+// Le serveur doit appliquer les mêmes règles : c'est lui qui fait foi.
+export const MDP_MIN = 8
+export const MDP_MAX = 64
+const COURANTS = new Set(['password1', 'azerty123', 'qwerty123', 'motdepasse1', 'skillway1', 'skillway123', 'cameroun1', 'cameroun237', 'abcd1234', 'abc12345', 'a1234567'])
+export const REGLES_MDP: { cle: string; label: string; ok: (pw: string) => boolean }[] = [
+  { cle: 'longueur', label: '8 caractères minimum', ok: (pw) => pw.length >= MDP_MIN },
+  { cle: 'lettre', label: 'Au moins une lettre', ok: (pw) => /\p{L}/u.test(pw) },
+  { cle: 'chiffre', label: 'Au moins un chiffre', ok: (pw) => /\d/.test(pw) },
+]
+// Message d'erreur du premier critère non rempli, '' si le mot de passe convient
+export function erreurMotDePasse(brut: string, identifiant = ''): string {
+  const pw = normaliserMotDePasse(brut)
+  const manque = REGLES_MDP.find((r) => !r.ok(pw))
+  if (manque) return `Mot de passe : ${manque.label.toLowerCase()}.`
+  if (pw.length > MDP_MAX) return '64 caractères maximum.'
+  if (COURANTS.has(pw)) return 'Ce mot de passe est trop courant. Choisissez-en un autre.'
+  if (identifiant && pw === normaliserIdentifiant(identifiant)) return 'Le mot de passe doit être différent du nom d’utilisateur.'
+  return ''
+}

@@ -3,7 +3,7 @@ import { Icon } from '../icons'
 import { Bd, type Status as BdStatus } from '../ui'
 import ContestResume from '../ContestResume'
 import { fmtDuree } from '../../lib/duree'
-import type { Course, Mission } from '../../lib/backend'
+import { coursSupprimable, type Course, type Mission } from '../../lib/backend'
 import './seances-liste.css'
 
 type Status = { label: string; tone?: string }
@@ -12,9 +12,9 @@ const jourSemaine = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', {
 
 // Séances d'une mission encore à traiter : à déclarer, à venir.
 // Les séances passées se consultent dans l'Historique, pas ici.
-export default function SeancesListe({ seances, mission, status, onDeclarer, onDetail }: {
+export default function SeancesListe({ seances, mission, status, onDeclarer, onDetail, onSupprimer }: {
   seances: Course[]; mission: Mission; status: (c: Course) => Status
-  onDeclarer: (c: Course) => void; onDetail: (c: Course) => void
+  onDeclarer: (c: Course) => void; onDetail: (c: Course) => void; onSupprimer: (c: Course) => void
 }) {
   const parDate = [...seances].sort((a, b) => a.date_heure_debut.localeCompare(b.date_heure_debut))
   const aDeclarer = parDate.filter((c) => c.status === 'planifiee' && c.is_past)
@@ -52,13 +52,17 @@ export default function SeancesListe({ seances, mission, status, onDeclarer, onD
             </small>
           </span>
           {mode !== 'todo' && <Bd s={s as BdStatus} />}
-          {mode !== 'todo' && <span className="sl-chev" aria-hidden="true"><Icon name="arrow" size={15} /></span>}
         </button>
         {mode === 'todo' && (
           <button type="button" className="ks-btn p sl-declare" onClick={() => onDeclarer(c)}>
             <Icon name="pen" size={15} /> Déclarer
           </button>
         )}
+        {mode === 'next' && (coursSupprimable(c) ? (
+          <button type="button" className="ks-btn sm er sl-suppr" onClick={() => onSupprimer(c)}><Icon name="trash" size={14} /> Supprimer</button>
+        ) : (
+          <small className="sl-verrou"><Icon name="lock" size={13} /> Moins de 2 h avant le cours : suppression impossible</small>
+        ))}
         {(c.motif_contestation || c.resolution_admin) && (
           <div className="sl-contest"><ContestResume c={c} role="enseignant" onDetail={() => onDetail(c)} /></div>
         )}

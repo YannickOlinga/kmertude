@@ -90,3 +90,9 @@
 .leaflet-marker-icon:hover .ec-pin.prof, .leaflet-marker-icon:hover .ec-pin.fam { transform: scale(1.2); }
 .ec-pop-tag.prof { background: #0b3d2e; }
 .ec-pop-tag.fam { background: #17803f; }
+
+/* Zones de l'enseignant et distance jusqu'au cours */
+.ec-pin.zone { border-radius: 50%; background: #0b7a41; box-shadow: 0 0 0 4px rgba(23, 163, 90, .3), 0 0 0 1px rgba(0, 0, 0, .35); }
+.ec-legend .ec-pin.zone { box-shadow: 0 0 0 2px rgba(23, 163, 90, .35); }
+.ec-trait { stroke: #0b7a41; stroke-opacity: .65; }
+.ec-pop .ec-pop-km { font-weight: 700; color: #0b7a41; }

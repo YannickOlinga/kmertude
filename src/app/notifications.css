@@ -104,21 +104,6 @@
 .nb-toast-x { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin: 4px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ks-mu); font-size: 18px; cursor: pointer; }
 .nb-toast-x:hover { background: var(--ks-so); color: var(--ks-ink); }
 
-/* Admin : la cloche est en bas de la barre latérale noire → le panneau s'ouvre à droite */
-.ks-side .nb-btn { border-color: rgba(255, 255, 255, .25); color: rgba(255, 255, 255, .85); }
-.ks-side .nb-btn:hover, .ks-side .nb-btn.on { border-color: #fff; color: #fff; }
-.ks-side .nb-count { border-color: var(--ks-ink); }
-@media (min-width: 769px) {
-  /* Ancré à droite de la barre latérale, aligné sur la rangée de la cloche */
-  .ks-side .nb-panel {
-    position: fixed; top: auto; right: auto; bottom: 12px; left: calc(var(--side-w, 248px) + 12px);
-    width: min(400px, calc(100vw - var(--side-w, 248px) - 24px));
-    max-height: min(560px, calc(100vh / var(--z, 1) - 24px));
-    transform-origin: bottom left;
-    animation-name: nb-in-side;
-  }
-}
-
 @media (max-width: 768px) {
   .nb-panel { position: fixed; top: 64px; right: 12px; left: 12px; width: auto; max-height: calc(100vh / var(--z, 1) - 160px); }
   .nb-toasts { right: 12px; left: 12px; bottom: 84px; width: auto; }
@@ -128,13 +113,11 @@
 .ks.ks-v .nb-btn { width: 30px; height: 30px; border-width: 1px; }
 .ks.ks-v .nb-count, .ks.ks-v .nb-dot { background: #0070f3; }
 .ks.ks-v .nb-panel, .ks.ks-v .nb-toast { border-radius: 12px; }
-.ks.ks-v .ks-side { --side-w: 240px; }
 .ks.ks-v .nb-panel { border-color: var(--v-ln); background: var(--v-card); box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 18px 48px rgba(0, 0, 0, .16); }
 :root[data-theme="dark"] .ks.ks-v .nb-panel { box-shadow: 0 0 0 1px rgba(255, 255, 255, .04), 0 18px 48px rgba(0, 0, 0, .6); }
 .ks.ks-v .nb-head-count { background: var(--v-bg2); color: var(--v-ink); }
 
 @keyframes nb-in { from { opacity: 0; transform: translateY(-4px); } }
-@keyframes nb-in-side { from { opacity: 0; transform: translateX(-6px); } }
 @keyframes nb-pop { from { transform: scale(.4); } }
 @keyframes nb-toast { from { opacity: 0; transform: translateY(12px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { .nb-panel, .nb-toast, .nb-count { animation: none; } }
@@ -152,3 +135,15 @@
 .nb-filtres { display: flex; gap: 4px; padding: 8px 12px 0; }
 .nb-filtres button { padding: 4px 10px; border: 1px solid var(--ks-ln, #e5e5e5); border-radius: 99px; background: none; color: var(--ks-mu, #666); font: inherit; font-size: 12.5px; cursor: pointer; }
 .nb-filtres button.on { border-color: var(--ks-ink, #111); background: var(--ks-ink, #111); color: #fff; }
+
+/* Admin : barre en haut du contenu, bouton nommé avec le nombre d'actions en attente */
+.ks-admin-bar { position: sticky; top: 0; z-index: 15; display: flex; justify-content: flex-end; padding: 10px 24px; border-bottom: 1px solid var(--v-ln, #ebebeb); background: var(--ks-bg, #fff); }
+.ks.ks-v .nb-btn.nb-large { display: inline-flex; align-items: center; gap: 8px; width: auto; height: 38px; padding: 0 14px; border-radius: 99px; background: var(--v-card, #fff); font: inherit; font-size: 14px; font-weight: 600; }
+.nb-btn-todo { padding: 2px 9px; border-radius: 99px; background: #c93237; color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.ks-admin-bar .nb-panel { right: 0; }
+@media (max-width: 768px) {
+  .ks-admin-bar { position: static; padding: 8px 16px; }
+  .ks-admin-bar .nb, .ks.ks-v .ks-admin-bar .nb-btn.nb-large { width: 100%; }
+  .nb-btn-t { flex: 1; text-align: left; }
+  .ks-admin-bar .nb-panel { position: absolute; top: calc(100% + 8px); right: 0; left: 0; }
+}

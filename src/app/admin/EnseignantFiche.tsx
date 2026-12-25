@@ -162,7 +162,6 @@ export default function EnseignantFiche() {
                       </span>
                       <Bd s={MISSION_STATUS[m.status]} />
                       <span className="cf2-actions">
-                        <Link to={`/messages?mission=${m.id}`} className="cf2-ibtn" title="Conversation" aria-label="Ouvrir la conversation"><Icon name="chat" size={15} /></Link>
                         {m.beneficiaire_id && <Link to={`/admin/beneficiaires/${m.beneficiaire_id}/progression`} className="cf2-ibtn" title="Progression de l’élève" aria-label="Progression de l’élève"><Icon name="trend" size={15} /></Link>}
                       </span>
                     </li>

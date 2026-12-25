@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '../icons'
 import { Modal, Msg } from '../ui'
+import ContactConseiller from '../ContactConseiller'
 import { EleveAvatar } from '../EleveAvatar'
 import { avatarDe, graineDe } from '../../lib/avatarEleve'
 import { deleteBeneficiaire, reactiverBeneficiaire, type Beneficiaire, type DemandeCours, type Mission } from '../../lib/backend'
@@ -77,11 +78,11 @@ export function RetirerEleve({ b, missions, demandes, onClose, onDone }: {
               {actives.map((m) => <li key={`m${m.id}`}><Icon name="book" size={14} /> Cours de {m.matiere} {m.status === 'paused' ? '(en pause)' : 'en cours'}</li>)}
               {ouvertes.map((d) => <li key={`d${d.id}`}><Icon name="inbox" size={14} /> Demande de {d.matiere} en traitement</li>)}
             </ul>
-            <p>Pour arrêter un cours ou annuler une demande, écrivez à votre conseiller : il s’occupe de la clôture et de la facturation.</p>
+            <p>Pour arrêter un cours ou annuler une demande, appelez votre conseiller : il s’occupe de la clôture et de la facturation.</p>
           </div>
           <div className="ks-row">
             <button type="button" className="ks-btn" onClick={onClose}>Fermer</button>
-            <Link to="/messages" className="ks-btn p"><Icon name="chat" size={15} /> Écrire à mon conseiller</Link>
+            <ContactConseiller />
           </div>
         </>
       ) : (

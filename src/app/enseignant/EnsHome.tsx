@@ -2,10 +2,12 @@ import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
+import ContactConseiller from '../ContactConseiller'
 import { BadgeCertifie } from '../Certifie'
 import { Icon } from '../icons'
 import { Loadable } from '../ui'
 import { useEnseignant } from './useEnseignant'
+import { useOrigines } from './useDistances'
 import { DOCS_OBLIGATOIRES, getCoordonnees, getDemande, obligatoiresEnvoyes, listCourses, listMesDocuments, listMesPropositions, listMissions, listZones } from '../../lib/backend'
 import type { PointCarte } from './EnsCarte'
 
@@ -39,6 +41,7 @@ function quand(iso: string) {
 export default function EnsHome() {
   const session = useSession()
   const ens = useEnseignant()
+  const origines = useOrigines(ens.data?.id)
   const counts = useApi(async () => {
     const [props, missions, courses] = await Promise.all([
       listMesPropositions().catch(() => []),
@@ -184,6 +187,7 @@ export default function EnsHome() {
                   <ul className="ec-legend" aria-label="Légende">
                     <li><span className="ec-pin prop" aria-hidden="true" /> Propositions en attente <b>{carte.data?.nbProps ?? '…'}</b></li>
                     <li><span className="ec-pin eleve" aria-hidden="true" /> Élèves actuels <b>{carte.data?.nbEleves ?? '…'}</b></li>
+                    {origines.length > 0 && <li><span className="ec-pin zone" aria-hidden="true" /> Mes zones</li>}
                     <li className="ec-direct" title={majCarte ? `Mis à jour à ${majCarte.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Synchronisée avec vos propositions et missions'}><i aria-hidden="true" /> En direct</li>
                   </ul>
                 </div>
@@ -191,7 +195,7 @@ export default function EnsHome() {
                   <p className="eh-empty"><span className="eh-empty-ico mu" aria-hidden="true"><Icon name="pin" size={16} /></span> Aucun cours à domicile pour l’instant : vos élèves et propositions apparaîtront ici.</p>
                 ) : (
                   <Suspense fallback={<div className="ec-map" aria-busy="true" />}>
-                    {carte.data && <EnsCarte points={carte.data.points} />}
+                    {carte.data && <EnsCarte points={carte.data.points} origines={origines} />}
                   </Suspense>
                 )}
                 {(carte.data?.enLigne ?? 0) > 0 && <p className="ec-online">+ {carte.data!.enLigne} cours en ligne (sans adresse, non affichés sur la carte).</p>}
@@ -231,7 +235,7 @@ export default function EnsHome() {
             <nav className="eh-panel eh-links" aria-label="Raccourcis">
               <Link to="/enseignant/gains"><Icon name="wallet" size={16} /> Mes gains <span className="eh-go" aria-hidden="true"><Icon name="arrow" size={14} /></span></Link>
               <Link to="/enseignant/historique"><Icon name="clock" size={16} /> Historique des séances <span className="eh-go" aria-hidden="true"><Icon name="arrow" size={14} /></span></Link>
-              <Link to="/messages"><Icon name="chat" size={16} /> Écrire à mon conseiller <span className="eh-go" aria-hidden="true"><Icon name="arrow" size={14} /></span></Link>
+              <ContactConseiller className="" />
             </nav>
           </aside>
         </div>

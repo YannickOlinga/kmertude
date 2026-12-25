@@ -1,7 +1,7 @@
 // Appels typés vers les endpoints métier du backend (tous authentifiés sauf mention contraire).
 // Les listes sont filtrées côté serveur selon l'utilisateur connecté (famille / enseignant).
 import { api, apiBlob, ApiError } from './api'
-import type { User } from './session'
+import { emailExige, type User } from './session'
 import { normaliserIdentifiant, normaliserMotDePasse } from './motDePasse'
 
 const get = <T>(path: string, query?: Record<string, string | number | boolean | undefined>) =>
@@ -293,6 +293,18 @@ export type DeclarationSeance = {
 export const declarerSeance = (id: number, data: DeclarationSeance) => send<Course>('POST', `/courses/${id}/declarer`, data)
 export type CourseCreate = { mission_id: number; date_heure_debut: string; date_heure_fin: string; duree_minutes: number; sujet?: string | null; mode_cours?: string }
 export const createCourse = (data: CourseCreate) => send<Course>('POST', '/courses', data)
+// Annulation d'un cours planifié : au plus tard 2 h avant le début.
+// Le serveur doit vérifier la même contrainte ; ici elle évite un envoi inutile.
+export const DELAI_ANNULATION_H = 2
+export const coursSupprimable = (c: Pick<Course, 'status' | 'date_heure_debut'>) =>
+  c.status === 'planifiee' && new Date(c.date_heure_debut).getTime() - Date.now() >= DELAI_ANNULATION_H * 3_600_000
+export async function supprimerCours(c: Course) {
+  if (!coursSupprimable(c)) throw new Error('Un cours ne peut plus être supprimé moins de 2 h avant son début.')
+  try { await send('DELETE', `/courses/${c.id}`) } catch (e) {
+    if (e instanceof ApiError && (e.status === 404 || e.status === 405)) throw new Error('La suppression d’un cours sera disponible après la prochaine mise à jour du serveur.')
+    throw e
+  }
+}
 export const confirmerSeance = (id: number) => send<Course>('POST', `/courses/${id}/confirmer`)
 export const contesterSeance = (id: number, motif: string) => send<Course>('POST', `/courses/${id}/contester`, { motif })
 // Arbitrage d'une séance contestée (admin)
@@ -309,36 +321,6 @@ export const SEANCE_STATUT: Record<SeanceStatut, { label: string; tone?: 'ok' | 
   absence_enseignant: { label: 'Absence enseignant' },
   absence_eleve: { label: 'Absence élève' },
 }
-
-/* ---------- Messagerie de mission ---------- */
-
-export type Conversation = {
-  id: number
-  mission_id: number
-  famille_id: number
-  enseignant_id: number
-  is_active: boolean
-  unread_count: number
-  dernier_message_at: string | null
-  created_at: string
-}
-export type Message = {
-  id: number
-  conversation_id: number
-  sender_user_id: number
-  sender_role: string
-  contenu: string
-  date_envoi: string
-  lu_par_destinataire: boolean
-  date_lecture: string | null
-}
-// Mes conversations (famille / enseignant) ; toutes pour l'admin (supervision)
-export const listConversations = () => get<Conversation[]>('/conversations', { limit: 100 })
-// Attention : lire les messages les marque comme lus pour l'utilisateur connecté
-export const getConversationMission = (missionId: number) => get<Conversation>(`/conversations/mission/${missionId}`)
-export const listMessages = (conversationId: number) => get<Message[]>(`/conversations/${conversationId}/messages`)
-export const sendMessage = (conversationId: number, contenu: string) =>
-  send<Message>('POST', `/conversations/${conversationId}/messages`, { contenu })
 
 /* ---------- Facturation & paiements (famille) ---------- */
 
@@ -456,6 +438,22 @@ export function slotDocument(slot: DocumentSlot, docs: DocumentEnseignant[]): Do
 // Dossier complet = chaque pièce obligatoire envoyée (validée ou en vérification)
 export const obligatoiresEnvoyes = (docs: DocumentEnseignant[]) =>
   DOCS_OBLIGATOIRES.filter((s) => { const d = slotDocument(s, docs); return d && d.statut !== 'refuse' }).length
+
+// Pièces envoyées pour remplacer un document rejeté, encore à vérifier : id du nouveau document → document rejeté.
+// « autre » est exclu : deux fichiers de ce type n'ont pas forcément de rapport.
+export function documentsRemplaces(docs: DocumentEnseignant[]): Map<number, DocumentEnseignant> {
+  const out = new Map<number, DocumentEnseignant>()
+  for (const d of docs) {
+    if (d.statut !== 'en_attente' || d.type_document === 'autre') continue
+    const rejete = docs.filter((x) => x.statut === 'refuse' && x.type_document === d.type_document && x.date_soumission < d.date_soumission)
+      .sort((a, b) => b.date_soumission.localeCompare(a.date_soumission))[0]
+    if (rejete) out.set(d.id, rejete)
+  }
+  return out
+}
+// Document rejeté déjà remplacé par un envoi plus récent du même type : inutile de le remontrer à l'enseignant
+export const dejaRemplace = (d: DocumentEnseignant, docs: DocumentEnseignant[]) =>
+  d.statut === 'refuse' && d.type_document !== 'autre' && docs.some((x) => x.type_document === d.type_document && x.date_soumission > d.date_soumission)
 
 export const DOCUMENT_STATUT = {
   en_attente: { label: 'En vérification', tone: 'warn' },
@@ -678,8 +676,8 @@ export type PaymentAdmin = Payment & { famille_id: number | null; reference_sms_
 export const listPaymentsAdmin = (familleId: number) => getAll<PaymentAdmin>('/payments', { famille_id: familleId })
 
 // Création d'un compte famille par l'admin : n'ouvre PAS de session (l'admin reste connecté)
-export const createCompteFamille = (data: { username: string; email: string; password: string; first_name: string; last_name: string; phone: string }) =>
-  api<{ user: User }>('/auth/register', { method: 'POST', body: JSON.stringify({ ...data, username: normaliserIdentifiant(data.username), email: normaliserIdentifiant(data.email), password: normaliserMotDePasse(data.password), user_type: 'famille', nombre_enfants: 0 }) })
+export const createCompteFamille = (data: { username: string; email?: string; password: string; first_name: string; last_name: string; phone: string }) =>
+  api<{ user: User }>('/auth/register', { method: 'POST', body: JSON.stringify({ ...data, username: normaliserIdentifiant(data.username), email: data.email ? normaliserIdentifiant(data.email) : undefined, password: normaliserMotDePasse(data.password), user_type: 'famille', nombre_enfants: 0 }) }).catch((e) => { throw emailExige(e, data.email) })
 
 /* ---------- Matching (suivi des propositions) ---------- */
 // GET /propositions-missions (admin) — branche feat/propositions-liste-admin.

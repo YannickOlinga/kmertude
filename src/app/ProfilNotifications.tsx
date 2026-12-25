@@ -2,7 +2,7 @@
 // Les notifications dans l'espace restent toujours actives. Tant que le serveur
 // n'expose pas ces routes (404), la section l'indique au lieu d'échouer.
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import ContactConseiller from './ContactConseiller'
 import { Icon } from './icons'
 import { Msg } from './ui'
 import { ApiError } from '../lib/api'
@@ -80,7 +80,7 @@ export default function ProfilNotifications({ telephone }: { telephone?: string 
             <table className="pn-table">
               <thead><tr><th scope="col">Catégorie</th><th scope="col">E-mail</th><th scope="col">SMS</th></tr></thead>
               <tbody>
-                {p.categories.map((c) => (
+                {p.categories.filter((c) => !/^messages?$/.test(c.cle)).map((c) => (
                   <tr key={c.cle}>
                     <th scope="row"><b>{c.libelle}</b><small>{c.description}</small></th>
                     <td><Interrupteur actif={c.email} label={`${c.libelle} par e-mail`} onChange={(v) => void basculer(c.cle, 'email', v)} /></td>
@@ -90,7 +90,7 @@ export default function ProfilNotifications({ telephone }: { telephone?: string 
               </tbody>
             </table>
             <Msg {...msg} />
-            <p className="ks-mu ks-sm pn-pied">Pour les messages, vous n’êtes prévenu que si vous n’êtes pas connecté, au plus une fois par quart d’heure et par discussion. Une question ? <Link to="/messages">Écrivez-nous</Link>.</p>
+            <p className="ks-mu ks-sm pn-pied">Une question ? <ContactConseiller className="" /></p>
           </>}
       </div>
     </section>

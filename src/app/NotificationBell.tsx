@@ -5,13 +5,13 @@ import { CloseButton } from './ui'
 import { NOTIF_EVENT, listNotifications, markAllRead, markRead, subscribe, type AppNotification } from '../lib/notifications'
 import { cheminInterne } from '../lib/securite'
 import { useSession } from '../lib/session'
-import { getSupervision, listCourses, listPropositionsAdmin } from '../lib/backend'
+import { surNouveauATraiter, useATraiter, type CleATraiter } from '../lib/aTraiter'
 import './notifications.css'
 
 const ICONS: [RegExp, IconName][] = [
   [/^message/, 'chat'], [/^proposition/, 'inbox'], [/^affectation/, 'users'], [/^demande/, 'list'],
   [/^seance_contestee|arbitree/, 'scale'], [/^seance/, 'pen'], [/^facture/, 'receipt'], [/^paiement/, 'checkCircle'],
-  [/^bordereau/, 'money'], [/^profil_valide/, 'checkCircle'], [/^profil/, 'ban'], [/^document/, 'file'],
+  [/^bordereau/, 'money'], [/^profil_valide/, 'checkCircle'], [/^profil/, 'ban'], [/^document/, 'file'], [/^accords/, 'users'], [/^enseignants/, 'cap'], [/^clients/, 'home'], [/^litiges/, 'scale'],
 ]
 const iconFor = (type: string): IconName => ICONS.find(([re]) => re.test(type))?.[1] ?? 'bell'
 
@@ -27,20 +27,10 @@ function ilya(iso: string | null) {
 
 type Toast = AppNotification & { key: number }
 
-// Admin : ce qui attend une action, recalculé à chaque ouverture du panneau
-type ATraiter = { label: string; n: number; to: string; icon: IconName }
-async function chargerATraiter(): Promise<ATraiter[]> {
-  const [sup, accords, litiges] = await Promise.all([
-    getSupervision().catch(() => null),
-    listPropositionsAdmin({ statut: 'option_posee' }).catch(() => null),
-    listCourses({ status: 'contestee' }).then((l) => l.length).catch(() => 0),
-  ])
-  return [
-    { label: 'Demandes à traiter', n: sup?.demandes_en_attente ?? 0, to: '/admin/demandes', icon: 'list' as IconName },
-    { label: 'Accords d’enseignants à confirmer', n: accords?.length ?? 0, to: '/admin#accords', icon: 'users' as IconName },
-    { label: 'Dossiers enseignants à valider', n: sup?.enseignants_en_attente_validation ?? 0, to: '/admin#profs', icon: 'file' as IconName },
-    { label: 'Séances contestées', n: litiges, to: '/admin/litiges', icon: 'scale' as IconName },
-  ].filter((x) => x.n > 0)
+// Notifications du serveur équivalentes à une alerte calculée ici : évite d'afficher deux fois la même nouvelle
+const EQUIVALENT: Record<CleATraiter, RegExp> = {
+  accords: /^(proposition|affectation)/, enseignants: /^(profil|compte|inscription|enseignant)/, documents: /^document/,
+  clients: /^(compte|inscription|client|famille|demande)/, demandes: /^demande/, litiges: /^seance_contestee/,
 }
 
 export default function NotificationBell() {
@@ -56,9 +46,10 @@ export default function NotificationBell() {
   const [, tick] = useState(0) // rafraîchit les « il y a … »
   const rootRef = useRef<HTMLDivElement>(null)
   const admin = useSession()?.user.user_type === 'administrateur'
-  const [aTraiter, setATraiter] = useState<ATraiter[] | null>(null)
+  const aTraiter = useATraiter(admin)
+  const total = aTraiter.reduce((n, x) => n + x.n, 0)
+  const recentes = useRef<{ type: string; at: number }[]>([])
   const [filtre, setFiltre] = useState<'toutes' | 'non_lues'>('toutes')
-  useEffect(() => { if (open && admin) void chargerATraiter().then(setATraiter) }, [open, admin])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -74,6 +65,7 @@ export default function NotificationBell() {
     if (e.kind === 'unread') setUnread(e.unread)
     if (e.kind === 'notification') {
       const n = e.notification
+      recentes.current = [...recentes.current.slice(-19), { type: n.type, at: Date.now() }]
       if (e.unread >= 0) setUnread(e.unread)
       setItems((list) => (list ? [n, ...list.filter((x) => x.id !== n.id)].slice(0, 30) : list))
       const key = n.id * 1000 + Math.floor(Math.random() * 1000)
@@ -86,6 +78,18 @@ export default function NotificationBell() {
       }
     }
   }), [])
+
+  // Admin : nouveau compte à valider, accord, document remplacé… détecté par les compteurs
+  useEffect(() => {
+    if (!admin) return
+    return surNouveauATraiter((a) => {
+      if (recentes.current.some((r) => Date.now() - r.at < 120_000 && EQUIVALENT[a.cle].test(r.type))) return
+      const key = -Date.now() - Math.floor(Math.random() * 1000)
+      const t: Toast = { id: key, key, type: a.cle, titre: a.nouveau, message: a.n > 1 ? `${a.n} nouveaux éléments à traiter` : 'À traiter dans le cockpit', lien: a.to, lu: true, created_at: null }
+      setToasts((x) => [...x.slice(-2), t])
+      window.setTimeout(() => setToasts((x) => x.filter((y) => y.key !== key)), 10_000)
+    })
+  }, [admin])
 
   useEffect(() => { if (open && !items && !unavailable) void load() }, [open, items, unavailable, load])
   useEffect(() => { const t = window.setInterval(() => tick((x) => x + 1), 60_000); return () => window.clearInterval(t) }, [])
@@ -120,9 +124,11 @@ export default function NotificationBell() {
 
   return (
     <div className="nb" ref={rootRef}>
-      <button type="button" data-tour="notifications" className={`nb-btn ${open ? 'on' : ''}`} onClick={() => setOpen((o) => !o)}
-        aria-label={unread > 0 ? `Notifications : ${unread} non lues` : 'Notifications'} aria-expanded={open} aria-haspopup="dialog" title="Notifications">
+      <button type="button" data-tour="notifications" className={`nb-btn ${admin ? 'nb-large' : ''} ${open ? 'on' : ''}`} onClick={() => setOpen((o) => !o)}
+        aria-label={['Notifications', unread > 0 && `${unread} non lues`, total > 0 && `${total} à traiter`].filter(Boolean).join(' : ')} aria-expanded={open} aria-haspopup="dialog" title="Notifications">
         <Icon name="bell" size={18} />
+        {admin && <span className="nb-btn-t">Notifications</span>}
+        {total > 0 && <span className="nb-btn-todo">{total > 99 ? '99+' : total} à traiter</span>}
         {unread > 0 && <span className="nb-count">{unread > 99 ? '99+' : unread}</span>}
       </button>
 
@@ -141,11 +147,11 @@ export default function NotificationBell() {
               {unread > 0 && <button type="button" className="nb-link" onClick={readAll}>Tout marquer comme lu</button>}
             </div>
           </div>
-          {admin && aTraiter && aTraiter.length > 0 && (
+          {aTraiter.length > 0 && (
             <div className="nb-todo">
               <span className="nb-todo-t">À traiter</span>
               {aTraiter.map((t) => (
-                <button key={t.label} type="button" className="nb-todo-i" onClick={() => { setOpen(false); navigate(t.to) }}>
+                <button key={t.cle} type="button" className="nb-todo-i" onClick={() => { setOpen(false); navigate(t.to) }}>
                   <Icon name={t.icon} size={15} /><span>{t.label}</span><b>{t.n}</b>
                 </button>
               ))}
@@ -171,7 +177,7 @@ export default function NotificationBell() {
               <div className="nb-empty">
                 <span className="nb-empty-ico" aria-hidden="true"><Icon name="bell" size={22} /></span>
                 <b>Rien de nouveau</b>
-                <p>Vous serez prévenu ici dès qu’il se passe quelque chose : message, proposition, séance, facture…</p>
+                <p>Vous serez prévenu ici dès qu’il se passe quelque chose : proposition, séance, facture…</p>
               </div>
             )}
             {filtre === 'non_lues' && items && items.length > 0 && items.every((n) => n.lu) && <p className="nb-state">Tout est lu.</p>}

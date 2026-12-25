@@ -6,9 +6,10 @@ import { BadgeCertifie } from '../Certifie'
 import { avatarCompte, graineCompte, initialesDe } from '../../lib/avatarEleve'
 import { Icon } from '../icons'
 import {
-  DOCS_OBLIGATOIRES, DOCUMENT_LABEL, MISSION_STATUS, slotDocument, dateFr, downloadDocument, fcfa, getCoordonneesEnseignant, listDocumentsEnseignant, listMissionsAdmin,
+  DOCS_OBLIGATOIRES, DOCUMENT_LABEL, MISSION_STATUS, slotDocument, dateFr, deleteDocument, documentsRemplaces, downloadDocument, fcfa, getCoordonneesEnseignant, listDocumentsEnseignant, listMissionsAdmin,
   setDocumentStatut, validerEnseignant, type DocumentEnseignant, type Enseignant,
 } from '../../lib/backend'
+import { actualiserATraiter } from '../../lib/aTraiter'
 import { errorMessage, useApi } from '../../lib/useApi'
 
 const DOC = { valide: { label: 'Validé', tone: 'ok' }, refuse: { label: 'Refusé', tone: 'er' }, en_attente: { label: 'À vérifier', tone: 'wn' } } as const
@@ -33,6 +34,7 @@ export default function DossierReview({ ens, onClose, onDone }: { ens: Enseignan
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
 
+  const remplaces = documentsRemplaces(docs.data ?? [])
   const docAction = async (d: DocumentEnseignant, statut: 'valide' | 'refuse') => {
     let m: string | undefined
     if (statut === 'refuse') {
@@ -40,7 +42,14 @@ export default function DossierReview({ ens, onClose, onDone }: { ens: Enseignan
       if (!m) return
       if (m.length < 3) { window.alert('Le motif doit contenir au moins 3 caractères.'); return }
     }
-    try { await setDocumentStatut(d.id, statut, m); await docs.reload() } catch (x) { window.alert(errorMessage(x)) }
+    try {
+      await setDocumentStatut(d.id, statut, m)
+      // Le remplaçant est validé : le document rejeté n'a plus à être conservé
+      const rejete = remplaces.get(d.id)
+      if (statut === 'valide' && rejete) await deleteDocument(rejete.id).catch(() => null)
+      await docs.reload()
+      void actualiserATraiter(true)
+    } catch (x) { window.alert(errorMessage(x)) }
   }
   const open = async (d: DocumentEnseignant) => {
     try { window.open(URL.createObjectURL(await downloadDocument(d.id)), '_blank') } catch (x) { window.alert(errorMessage(x)) }
@@ -115,6 +124,7 @@ export default function DossierReview({ ens, onClose, onDone }: { ens: Enseignan
               <span className="ad-doc-ico" aria-hidden="true"><Icon name={d.type_document === 'cni' ? 'idcard' : d.type_document === 'diplome' || d.type_document === 'justificatif_etudes' ? 'cap' : d.type_document === 'casier_judiciaire' ? 'shield' : 'file'} size={18} /></span>
               <span className="ad-doc-txt">
                 <b>{DOCUMENT_LABEL[d.type_document]}{DOCS_OBLIGATOIRES.some((sl) => sl.types.includes(d.type_document)) && <em className="ad-req">Obligatoire</em>}</b><Bd s={DOC[d.statut]} />
+                {remplaces.has(d.id) && <small className="ad-doc-remp"><Icon name="refresh" size={12} /> Remplace un document rejeté{remplaces.get(d.id)!.motif_rejet ? ` (motif : ${remplaces.get(d.id)!.motif_rejet})` : ''}</small>}
                 {d.statut === 'refuse' && d.motif_rejet && <small className="ks-mu">Motif : {d.motif_rejet}</small>}
               </span>
               <span className="ad-doc-act">

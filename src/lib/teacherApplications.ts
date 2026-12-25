@@ -49,7 +49,7 @@ export const NIVEAUX_ETUDES = ['Licence en cours', 'Licence', 'Master en cours',
 export const DOCUMENTS: { type: DocumentType; label: string; required: boolean }[] = [
   { type: 'cni', label: 'Pièce d’identité (CNI ou passeport)', required: true },
   { type: 'cv', label: 'CV', required: true },
-  { type: 'justificatif_etudes', label: 'Attestation ou certificat de scolarité', required: true },
+  { type: 'justificatif_etudes', label: 'Attestation ou certificat de scolarité', required: false },
   { type: 'diplome', label: 'Dernier diplôme obtenu', required: false },
   { type: 'casier_judiciaire', label: 'Extrait de casier judiciaire', required: false },
 ]
@@ -92,10 +92,26 @@ export const isCanonicalPhone = (raw: string) => /^\+2376\d{8}$/.test(normalizeP
 export const parseFcfa = (raw: string) => Number.parseInt(raw.replace(/\D/g, ''), 10)
 export const formatFcfa = (n: number) => `${new Intl.NumberFormat('fr-FR').format(n).replace(/ | /g, ' ')} FCFA`
 
+// Contrôle immédiat : extension, type annoncé et taille
 export function fileError(file: File) {
   if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) return 'Formats acceptés : PDF, JPG ou PNG.'
+  if (file.type && !/^(application\/pdf|image\/(jpeg|jpg|pjpeg|png))$/.test(file.type)) return 'Formats acceptés : PDF, JPG ou PNG.'
+  if (file.size === 0) return 'Ce fichier est vide.'
   if (file.size > MAX_FILE_SIZE) return 'Fichier trop lourd (10 Mo maximum).'
   return ''
+}
+
+// Contrôle complet : le début du fichier doit correspondre à son extension (un .exe renommé en .pdf est refusé)
+export async function verifierFichier(file: File): Promise<string> {
+  const e = fileError(file)
+  if (e) return e
+  let o: Uint8Array
+  try { o = new Uint8Array(await file.slice(0, 1024).arrayBuffer()) } catch { return 'Impossible de lire ce fichier. Réessayez.' }
+  const reel = o[0] === 0xff && o[1] === 0xd8 && o[2] === 0xff ? 'jpg'
+    : o[0] === 0x89 && o[1] === 0x50 && o[2] === 0x4e && o[3] === 0x47 ? 'png'
+      : String.fromCharCode(...o).includes('%PDF-') ? 'pdf' : null
+  const annonce = file.name.split('.').pop()!.toLowerCase().replace('jpeg', 'jpg')
+  return reel === annonce ? '' : 'Le contenu du fichier ne correspond pas à son format. Envoyez un vrai PDF, JPG ou PNG.'
 }
 
 type RegisterResponse = {

@@ -85,7 +85,8 @@ export default function Chatbot() {
   }, [disponible])
 
   // Back-office : l'admin teste le bot depuis sa page dédiée
-  if (!config || pathname.startsWith('/admin')) return null
+  // Pas de chat dans les espaces connectés (famille, enseignant, admin, profil)
+  if (!config || /^\/(admin|client|enseignant|profil)(\/|$)/.test(pathname)) return null
 
   const demander = async (question: string) => {
     const q = question.trim()

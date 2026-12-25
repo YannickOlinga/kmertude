@@ -50,14 +50,15 @@ function PhotoCompte({ user }: { user: User }) {
 }
 
 function Infos({ user }: { user: User }) {
-  const [f, setF] = useState({ first_name: user.first_name ?? '', last_name: user.last_name ?? '', email: user.email })
+  const [f, setF] = useState({ first_name: user.first_name ?? '', last_name: user.last_name ?? '', email: user.email ?? '' })
+  const facultatif = user.user_type === 'famille'
   const [tel, setTel] = useState(() => decomposerTelephone(user.phone))
   const { msg, busy, submit } = useForm(async () => {
-    if (!isValidEmail(f.email)) throw new Error('Adresse email invalide.')
+    if (!(facultatif && !f.email.trim()) && !isValidEmail(f.email)) throw new Error('Adresse email invalide.')
     if (tel.local.trim() && !telephoneValide(tel.pays, tel.local)) throw new Error(messageTelephone(tel.pays))
     updateStoredUser(await updateUser(user.id, {
       first_name: f.first_name.trim() || null, last_name: f.last_name.trim() || null,
-      email: f.email.trim(), phone: tel.local.trim() ? composerTelephone(tel.pays, tel.local) : null,
+      email: f.email.trim() || null, phone: tel.local.trim() ? composerTelephone(tel.pays, tel.local) : null,
     }))
     return 'Informations enregistrées.'
   })
@@ -68,7 +69,7 @@ function Infos({ user }: { user: User }) {
         <Field label="Prénom"><input value={f.first_name} onChange={(e) => setF({ ...f, first_name: e.target.value })} /></Field>
         <Field label="Nom"><input value={f.last_name} onChange={(e) => setF({ ...f, last_name: e.target.value })} /></Field>
       </div>
-      <Field label="Email"><input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
+      <Field required={!facultatif} label={facultatif ? 'Email (facultatif)' : 'Email'}><input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
       <Field label="Téléphone"><ChampTelephone value={tel} onChange={setTel} /></Field>
       <Msg {...msg} />
       <button type="submit" className="ks-btn p" disabled={busy}>Enregistrer</button>

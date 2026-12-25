@@ -104,7 +104,6 @@ export default function EleveFiche() {
                         </span>
                         <Bd s={MISSION_STATUS[m.status]} />
                         <span className="cf2-actions">
-                          <Link to={`/messages?mission=${m.id}`} className="cf2-ibtn" title="Conversation" aria-label="Ouvrir la conversation"><Icon name="chat" size={15} /></Link>
                         </span>
                       </li>
                     )

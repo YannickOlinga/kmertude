@@ -20,6 +20,7 @@ import { composerTelephone, localCamerounais, MSG_MOMO, telephoneValide } from '
 import { ChampTelephone } from '../../components/IndicatifPays'
 import { lienTel } from '../../lib/securite'
 import type { User } from '../../lib/session'
+import { classeAvecSerie, erreurFicheEleve } from '../../lib/classes'
 import { errorMessage, useApi } from '../../lib/useApi'
 import '../space.css'
 import './admin.css'
@@ -64,11 +65,13 @@ export function EleveForm({ familleId, edit, self, onDone, onCancel }: { famille
   const [avatar, setAvatar] = useState<string | null>(edit ? avatarDe(edit) : null)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
-  const set = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v }))
+  const series = refs?.systeme_educatif.series_secondaire ?? []
+  const seriesOptions = f.serie && !series.includes(f.serie) ? [...series, f.serie] : series
+  const set = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v, ...(k === 'classe_niveau' && !classeAvecSerie(v) ? { serie: '' } : {}) }))
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!f.classe_niveau) { setErr('Choisissez le niveau.'); return }
-    if (!self && (f.prenom.trim().length < 2 || f.nom.trim().length < 2)) { setErr('Prénom et nom (2 caractères minimum).'); return }
+    const incoherent = erreurFicheEleve(f, { identite: !self || Boolean(f.prenom.trim() || f.nom.trim()), series })
+    if (incoherent) { setErr(incoherent); return }
     const data = {
       prenom: f.prenom.trim(), nom: f.nom.trim(), classe_niveau: f.classe_niveau, serie: f.serie || null,
       etablissement_scolaire: f.etablissement_scolaire.trim() || null, besoins_specifiques: f.besoins_specifiques.trim() || null,
@@ -100,7 +103,7 @@ export function EleveForm({ familleId, edit, self, onDone, onCancel }: { famille
           <Field required={!self} label={`Nom${self ? ' (facultatif)' : ''}`}><input value={f.nom} onChange={(e) => set('nom', e.target.value)} /></Field>
         </div>
         <SelectOther required label="Niveau" options={[...(refs?.systeme_educatif.toutes_les_classes ?? []), 'Adulte']} value={f.classe_niveau} onChange={(v) => set('classe_niveau', v)} />
-        <SelectOther label="Série (facultatif)" options={refs?.systeme_educatif.series_secondaire ?? []} value={f.serie} onChange={(v) => set('serie', v)} placeholder="Aucune" />
+        {classeAvecSerie(f.classe_niveau) && <SelectOther label="Série (facultatif)" other={false} options={seriesOptions} value={f.serie} onChange={(v) => set('serie', v)} placeholder="Aucune" />}
         <Field label="Établissement"><input value={f.etablissement_scolaire} onChange={(e) => set('etablissement_scolaire', e.target.value)} /></Field>
         <Field label="Besoins spécifiques (visibles par l’enseignant)"><textarea rows={2} value={f.besoins_specifiques} onChange={(e) => set('besoins_specifiques', e.target.value)} /></Field>
         <Field label="Notes internes (équipe uniquement)"><textarea rows={2} value={f.notes_administratives} onChange={(e) => set('notes_administratives', e.target.value)} /></Field>
@@ -348,7 +351,6 @@ function Missions({ missions, reload }: { missions: Mission[]; reload: () => voi
                 </span>
                 <Bd s={MISSION_STATUS[m.status]} />
                 <span className="cf2-actions">
-                  <Link to={`/messages?mission=${m.id}`} className="cf2-ibtn" title="Conversation" aria-label="Ouvrir la conversation"><Icon name="chat" size={15} /></Link>
                   <button type="button" className="ks-btn sm" onClick={() => setDetails(m)}>Détails</button>
                   <button type="button" className="ks-btn sm" onClick={() => setEdit(m)}>Gérer</button>
                 </span>
@@ -627,7 +629,7 @@ export default function ClientFiche() {
         { label: 'Missions actives', valeur: String(d?.missions.filter((m) => m.status === 'active').length ?? r.missionsActives) },
       ],
       blocs: [
-        { titre: 'Compte', champs: [['Nom', nom], ['Identifiant', u.username], ['E-mail', u.email], ['Téléphone', u.phone ?? '—']] },
+        { titre: 'Compte', champs: [['Nom', nom], ['Identifiant', u.username], ['E-mail', u.email ?? '—'], ['Téléphone', u.phone ?? '—']] },
         ...(d ? [
           { titre: 'Élèves', entetes: ['Élève', 'Classe', 'Établissement', 'Statut'], vide: 'Aucun élève.',
             lignes: d.eleves.map((b) => [`${b.prenom} ${b.nom}`, b.classe_niveau, b.etablissement_scolaire ?? '—', b.is_active ? 'Actif' : 'Archivé']) },

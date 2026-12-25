@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ACCEPTED_FILES, DOCUMENTS, EMPTY_APPLICATION, NIVEAUX_ENSEIGNES, NIVEAUX_ETUDES, OTHER, SPECIALITES, VILLES,
-  fileError, formatFcfa, newSession, parseFcfa, submitApplication,
+  formatFcfa, newSession, parseFcfa, submitApplication, verifierFichier,
   type DocumentType, type TeacherApplication,
 } from '../lib/teacherApplications'
 import { isValidEmail } from '../lib/teacherRequests'
@@ -10,7 +10,10 @@ import './RequestFlow.css'
 import './TeacherSignupFlow.css'
 import { Illu } from './Illu'
 import { useReferentiels } from '../app/referentiels'
-import { normaliserMotDePasse } from '../lib/motDePasse'
+import { erreurMotDePasse } from '../lib/motDePasse'
+import { genererNomUtilisateur, nomUtilisateurSuivant } from '../lib/nomUtilisateur'
+import { MSG_USERNAME_PRIS } from '../lib/api'
+import ReglesMotDePasse from '../app/ReglesMotDePasse'
 import { chiffresLocaux, exempleTelephone, messageTelephone, MSG_MOMO, telephoneValide } from '../lib/telephone'
 import IndicatifPays from './IndicatifPays'
 
@@ -23,7 +26,8 @@ function validate(step: number, a: TeacherApplication): Errors {
   if (step === 0) {
     if (a.first_name.trim().length < 2) e.first_name = 'Prénom requis.'
     if (a.last_name.trim().length < 2) e.last_name = 'Nom requis.'
-    if (!isValidEmail(a.email)) e.email = 'Adresse email invalide.'
+    if (!a.email.trim()) e.email = 'L’email est obligatoire pour un enseignant.'
+    else if (!isValidEmail(a.email)) e.email = 'Adresse email invalide.'
     if (!telephoneValide(a.pays_tel, a.phone)) e.phone = messageTelephone(a.pays_tel)
   }
   if (step === 1) {
@@ -47,7 +51,8 @@ function validate(step: number, a: TeacherApplication): Errors {
   }
   if (step === 5) {
     if (!/^[a-zA-Z0-9._-]{3,50}$/.test(a.username.trim())) e.username = '3 à 50 caractères : lettres, chiffres, . _ -'
-    if (normaliserMotDePasse(a.password).length < 8) e.password = '8 caractères minimum.'
+    const ePw = erreurMotDePasse(a.password, a.username)
+    if (ePw) e.password = ePw
     if (!a.consent) e.consent = 'Votre accord est nécessaire pour étudier votre dossier.'
     if (!a.cgu) e.cgu = 'Veuillez accepter les conditions pour continuer.'
   }
@@ -61,6 +66,7 @@ export default function TeacherSignupFlow() {
   const [fileErrors, setFileErrors] = useState<Partial<Record<DocumentType, string>>>({})
   const [showPassword, setShowPassword] = useState(false)
   const [done, setDone] = useState<Awaited<ReturnType<typeof submitApplication>> | null>(null)
+  const [userTouched, setUserTouched] = useState(false)
   const [sending, setSending] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const session = useRef(newSession())
@@ -76,11 +82,11 @@ export default function TeacherSignupFlow() {
   const errors = validate(step, data)
   const err = (key: string) => (showErrors && errors[key] ? <p className="rf-error" role="alert">{errors[key]}</p> : null)
 
-  const pickFile = (type: DocumentType, file: File | undefined) => {
+  const pickFile = async (type: DocumentType, file: File | undefined) => {
     if (!file) return
-    const message = fileError(file)
+    const message = await verifierFichier(file)
     setFileErrors((f) => ({ ...f, [type]: message }))
-    if (!message) set('documents', { ...data.documents, [type]: file })
+    if (!message) setData((d) => ({ ...d, documents: { ...d.documents, [type]: file } }))
   }
   const removeFile = (type: DocumentType) => {
     const next = { ...data.documents }
@@ -97,6 +103,7 @@ export default function TeacherSignupFlow() {
       // Préremplit le Mobile Money et le titulaire à partir de l'identité
       setData((d) => ({
         ...d,
+        username: userTouched ? d.username : genererNomUtilisateur(d.first_name, d.last_name),
         // Mobile Money : uniquement un numéro camerounais
         numero_momo: d.numero_momo || (d.pays_tel === 'CM' ? chiffresLocaux('CM', d.phone) : ''),
         nom_titulaire_compte: d.nom_titulaire_compte || `${d.first_name.trim()} ${d.last_name.trim()}`,
@@ -109,7 +116,12 @@ export default function TeacherSignupFlow() {
       setDone(await submitApplication(data, session.current))
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Une erreur est survenue.'
-      setSubmitError(session.current.token
+      // Nom d'utilisateur déjà pris : on en génère un autre, l'enseignant valide ou le modifie
+      if (message === MSG_USERNAME_PRIS) {
+        const suivant = nomUtilisateurSuivant(data.username.trim())
+        set('username', suivant)
+        setSubmitError(`« ${data.username.trim()} » est déjà pris. Nous vous proposons « ${suivant} » : envoyez à nouveau ou modifiez-le.`)
+      } else setSubmitError(session.current.token
         ? `Votre compte est créé, mais l’envoi du dossier s’est interrompu : ${message} Cliquez à nouveau pour reprendre.`
         : message)
     } finally {
@@ -292,7 +304,7 @@ export default function TeacherSignupFlow() {
         {step === 4 && (
           <fieldset>
             <legend>Vos pièces justificatives</legend>
-            <p className="ts-note">PDF, JPG ou PNG, 10 Mo maximum par fichier. Elles sont vérifiées par notre équipe avant toute mission.</p>
+            <p className="ts-note">PDF, JPG ou PNG, 10 Mo maximum par fichier : le format et la taille sont contrôlés à l’ajout. Les pièces sont vérifiées par notre équipe avant toute mission.</p>
             <ul className="ts-docs">
               {DOCUMENTS.map((d) => {
                 const file = data.documents[d.type]
@@ -309,7 +321,7 @@ export default function TeacherSignupFlow() {
                     <div className="ts-doc-actions">
                       <label className="rf-btn rf-btn-ghost ts-upload">
                         {file ? 'Remplacer' : 'Téléverser'}
-                        <input type="file" accept={ACCEPTED_FILES} onChange={(e) => { pickFile(d.type, e.target.files?.[0]); e.target.value = '' }} />
+                        <input type="file" accept={ACCEPTED_FILES} onChange={(e) => { void pickFile(d.type, e.target.files?.[0]); e.target.value = '' }} />
                       </label>
                       {file && <button type="button" className="ts-remove" onClick={() => removeFile(d.type)} aria-label={`Retirer ${d.label}`}>Retirer</button>}
                     </div>
@@ -326,7 +338,8 @@ export default function TeacherSignupFlow() {
             <div className="rf-grid">
               <div>
                 <label className="rf-label" htmlFor="ts-user">Nom d’utilisateur *</label>
-                <input id="ts-user" className="rf-input" value={data.username} onChange={(e) => set('username', e.target.value)} autoComplete="username" />
+                <input id="ts-user" className="rf-input" value={data.username} onChange={(e) => { setUserTouched(true); set('username', e.target.value) }} autoComplete="username" />
+                <p className="ts-note ts-user-note">Généré à partir de votre nom, modifiable.</p>
                 {err('username')}
               </div>
               <div>
@@ -336,6 +349,7 @@ export default function TeacherSignupFlow() {
                   <button type="button" onClick={() => setShowPassword((v) => !v)}>{showPassword ? 'Masquer' : 'Afficher'}</button>
                 </div>
                 {err('password')}
+                <ReglesMotDePasse value={data.password} />
               </div>
             </div>
             <label className="rf-consent">

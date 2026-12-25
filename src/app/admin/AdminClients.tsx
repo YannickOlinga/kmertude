@@ -6,7 +6,7 @@ import { Icon } from '../icons'
 import { EleveAvatar } from '../EleveAvatar'
 import { avatarCompte, graineCompte, initialesDe } from '../../lib/avatarEleve'
 import { Bd, CarteAjout, Field, Loadable, Modal, Msg } from '../ui'
-import { loadClients, type ClientRow } from './clientsData'
+import { enAttente, loadClients, type ClientRow } from './clientsData'
 import { createCompteFamille, fcfa } from '../../lib/backend'
 import { composerTelephone, messageTelephone, TEL_VIDE, telephoneValide, type Tel } from '../../lib/telephone'
 import { ChampTelephone } from '../../components/IndicatifPays'
@@ -15,12 +15,12 @@ import '../space.css'
 import './admin.css'
 import './client-fiche.css'
 import '../history.css'
-import { normaliserMotDePasse } from '../../lib/motDePasse'
+import { erreurMotDePasse, normaliserMotDePasse } from '../../lib/motDePasse'
 
-type Filtre = 'tous' | 'actifs' | 'demandes' | 'sans_eleve' | 'impayes' | 'inactifs'
+type Filtre = 'tous' | 'attente' | 'actifs' | 'demandes' | 'sans_eleve' | 'impayes' | 'inactifs'
 // [clé, libellé, couleur de la pastille]
 const FILTRES: [Filtre, string, string][] = [
-  ['tous', 'Tous', ''], ['actifs', 'Avec cours en cours', 'green'], ['demandes', 'Demande en attente', 'amber'],
+  ['tous', 'Tous', ''], ['attente', 'En attente', 'amber'], ['actifs', 'Avec cours en cours', 'green'], ['demandes', 'Demande en attente', 'amber'],
   ['sans_eleve', 'Sans élève', 'gray'], ['impayes', 'Impayés', 'red'], ['inactifs', 'Désactivés', 'gray'],
 ]
 type Eleves = '' | '0' | '1' | '2+'
@@ -52,13 +52,15 @@ function NouveauClient({ onClose, onCreated }: { onClose: () => void; onCreated:
     e.preventDefault()
     if (f.first_name.trim().length < 2 || f.last_name.trim().length < 2) { setErr('Prénom et nom obligatoires.'); return }
     if (!telephoneValide(tel.pays, tel.local)) { setErr(messageTelephone(tel.pays)); return }
-    if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) { setErr('Email invalide.'); return }
+    if (f.email.trim() && !/^\S+@\S+\.\S+$/.test(f.email.trim())) { setErr('Email invalide.'); return }
+    const eMdp = erreurMotDePasse(f.password)
+    if (eMdp) { setErr(eMdp); return }
     setBusy(true)
     setErr('')
     const phone = composerTelephone(tel.pays, tel.local)
     const username = `${f.first_name}.${f.last_name}`.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[^a-z0-9.]/g, '').slice(0, 40) + phone.slice(-3)
     try {
-      const res = await createCompteFamille({ username, email: f.email.trim(), password: f.password, first_name: f.first_name.trim(), last_name: f.last_name.trim(), phone })
+      const res = await createCompteFamille({ username, email: f.email.trim() || undefined, password: f.password, first_name: f.first_name.trim(), last_name: f.last_name.trim(), phone })
       setDone({ id: res.user.id, login: username })
     } catch (x) { setErr(errorMessage(x)) } finally { setBusy(false) }
   }
@@ -68,7 +70,7 @@ function NouveauClient({ onClose, onCreated }: { onClose: () => void; onCreated:
         <p>Transmettez ces identifiants à {f.first_name} (il pourra changer son mot de passe) :</p>
         <dl className="ad-facts">
           <div><dt>Identifiant</dt><dd>{done.login}</dd></div>
-          <div><dt>ou email</dt><dd>{f.email}</dd></div>
+          {f.email.trim() && <div><dt>ou email</dt><dd>{f.email}</dd></div>}
           <div className="full"><dt>Mot de passe provisoire</dt><dd>{f.password}</dd></div>
         </dl>
         <div className="ks-row">
@@ -86,7 +88,7 @@ function NouveauClient({ onClose, onCreated }: { onClose: () => void; onCreated:
           <Field required label="Nom"><input value={f.last_name} onChange={(e) => set('last_name', e.target.value)} /></Field>
         </div>
         <Field required label="Téléphone"><ChampTelephone value={tel} onChange={setTel} /></Field>
-        <Field required label="Email"><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} /></Field>
+        <Field label="Email (facultatif)"><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} /></Field>
         <Field required label="Mot de passe provisoire">
           <span className="cf2-pass">
             <input value={f.password} onChange={(e) => set('password', normaliserMotDePasse(e.target.value))} autoCapitalize="none" />
@@ -96,7 +98,7 @@ function NouveauClient({ onClose, onCreated }: { onClose: () => void; onCreated:
         <Msg error={err} />
         <div className="ks-row">
           <button type="button" className="ks-btn" onClick={onClose}>Annuler</button>
-          <button type="submit" className="ks-btn p" disabled={busy || normaliserMotDePasse(f.password).length < 8}>{busy ? 'Création…' : 'Créer le compte'}</button>
+          <button type="submit" className="ks-btn p" disabled={busy}>{busy ? 'Création…' : 'Créer le compte'}</button>
         </div>
       </form>
     </Modal>
@@ -107,7 +109,7 @@ function NouveauClient({ onClose, onCreated }: { onClose: () => void; onCreated:
 export default function AdminClients() {
   const navigate = useNavigate()
   const data = useApi(loadClients)
-  const [filtre, setFiltre] = useState<Filtre>('tous')
+  const [filtre, setFiltre] = useState<Filtre>(() => (new URLSearchParams(window.location.search).get('filtre') === 'attente' ? 'attente' : 'tous'))
   const [q, setQ] = useState('')
   const [eleves, setEleves] = useState<Eleves>('')
   const [tri, setTri] = useState<Tri>('recents')
@@ -116,6 +118,7 @@ export default function AdminClients() {
   const all = data.data?.rows ?? []
   const match = (c: ClientRow, f: Filtre) =>
     f === 'tous' ? true
+      : f === 'attente' ? enAttente(c)
       : f === 'inactifs' ? !c.user.is_active
         : f === 'impayes' ? c.du > 0
           : f === 'demandes' ? c.demandesEnCours > 0

@@ -701,3 +701,30 @@
 .cm-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cm-acts .cm-chat { flex: 1 1 200px; width: auto; }
 .cm-noter { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 6px; }
+
+/* Confirmation après l'envoi d'une demande de cours, et demande tout juste créée */
+.cm-envoyee { display: flex; gap: 18px; margin-bottom: 28px; padding: 22px; border: 2px solid #17a35a; border-radius: 18px; background: var(--ks-okb); }
+.cm-envoyee-ico { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%; background: #0b7a41; color: #fff; }
+.ks.ks-v .cm-envoyee h2 { margin: 0 0 6px; font-size: 20px; font-weight: 700; }
+.cm-envoyee p { margin: 0 0 6px; }
+.cm-envoyee-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ks.ks-v .cd-dem.cd-new { border-color: #17a35a; box-shadow: 0 0 0 1px #17a35a; }
+.cd-new-tag { margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: #0b7a41; color: #fff; font-size: 11px; font-style: normal; font-weight: 700; }
+.cd-nouveau { cursor: default; }
+@media (max-width: 560px) { .cm-envoyee { flex-direction: column; gap: 12px; padding: 18px; } .cm-envoyee-acts > * { flex: 1 1 100%; } }
+
+/* Détails de la mission : photos de l'enseignant et de l'élève */
+.cm-duo { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-bottom: 14px; }
+.cm-duo > span { display: inline-flex; align-items: center; gap: 12px; }
+.cm-duo > span > span:last-child { display: grid; }
+.cm-duo small { color: var(--ks-mu); font-size: 12px; }
+
+/* Boutons du haut (bandeau des pages) : pleine largeur et confortables au doigt sur mobile */
+.ks.ks-v .ch-hero .ks-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+@media (max-width: 768px) {
+  .ch-hero > .ks-btn { width: 100%; }
+  .ks.ks-v .ch-hero .ks-btn { min-height: 44px; }
+  .ch-hero-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .ks.ks-v .ch-hero-acts .ks-btn { width: 100%; padding-inline: 10px; }
+}
+@media (max-width: 400px) { .ch-hero-acts { grid-template-columns: 1fr; } }

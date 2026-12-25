@@ -5,6 +5,8 @@ import PageHero from '../PageHero'
 import { Icon } from '../icons'
 import { Bd, Field, Illu, Loadable, Modal, Msg, type Status } from '../ui'
 import { useEnseignant } from './useEnseignant'
+import { useDistances, useOrigines } from './useDistances'
+import { kmTexte } from '../../lib/distance'
 import {
   MODALITE_LABEL, PROPOSITION_STATUT, fcfa, heuresRestantes, listMesPropositions, repondreProposition, type Proposition,
 } from '../../lib/backend'
@@ -104,6 +106,9 @@ export default function EnsPropositions() {
       detail: `${p.demande.classe_niveau} · ${fcfa(p.tarif_horaire_propose)}/h`,
       lieu: { ville: p.demande.localisation_ville, quartier: p.demande.localisation_quartier },
     })), [props.data])
+  // Distance entre chaque proposition et la zone d'intervention la plus proche
+  const origines = useOrigines(ens.data?.id)
+  const distances = useDistances(points, origines)
   const enLigne = actives.filter((p) => p.statut !== 'acceptee' && p.demande.modalite === 'en_ligne').length
 
   return (
@@ -142,7 +147,7 @@ export default function EnsPropositions() {
               </span>
             </div>
             <Suspense fallback={<div className="ec-map" aria-busy="true" />}>
-              <EnsCarte points={points} label="Carte des propositions de mission" />
+              <EnsCarte points={points} origines={origines} label="Carte des propositions de mission" />
             </Suspense>
           </section>
         )}
@@ -219,6 +224,7 @@ export default function EnsPropositions() {
               <dl className="ep-facts">
                 <div><dt>Élève</dt><dd>{p.demande.prenom_eleve}</dd></div>
                 <div><dt>Lieu</dt><dd>{p.demande.modalite === 'en_ligne' ? 'En ligne' : `${p.demande.localisation_quartier}, ${p.demande.localisation_ville}`}</dd></div>
+                {distances.has(`p${p.id}`) && <div><dt>Distance</dt><dd>≈ {kmTexte(distances.get(`p${p.id}`)!.km)} <small className="ks-mu">de {distances.get(`p${p.id}`)!.zone}</small></dd></div>}
                 <div><dt>Format</dt><dd>{MODALITE_LABEL[p.demande.modalite]}</dd></div>
                 <div><dt>Volume</dt><dd>{p.demande.heures_semaine_souhaitees} h / semaine{p.demande.rythme ? ` · ${p.demande.rythme}` : ''}</dd></div>
                 {p.demande.disponibilites && <div className="full"><dt>Disponibilités</dt><dd>{p.demande.disponibilites}</dd></div>}
@@ -228,7 +234,7 @@ export default function EnsPropositions() {
               {p.message_admin && <div className="cm-report"><b>Message du conseiller</b><p>{p.message_admin}</p></div>}
 
               {p.statut === 'acceptee' ? (
-                <div className="ep-note ok"><b>Mission active.</b> Retrouvez les séances et le chat dans <Link to="/enseignant/seance">Séance</Link>.</div>
+                <div className="ep-note ok"><b>Mission active.</b> Retrouvez les séances dans <Link to="/enseignant/seance">Séance</Link>.</div>
               ) : (
                 <div className="ep-note lock"><Icon name="lock" size={15} /> Nom de famille, téléphone et point de repère restent masqués jusqu’à la confirmation de l’affectation.</div>
               )}

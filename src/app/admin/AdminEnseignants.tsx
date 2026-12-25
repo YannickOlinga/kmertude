@@ -9,6 +9,7 @@ import { Bd, Loadable, Modal, Msg } from '../ui'
 import DossierReview, { ENS_STATUT } from './DossierReview'
 import { BadgeCertifie } from '../Certifie'
 import { zonesTxt } from './annuaire'
+import MatieresTags from './MatieresTags'
 import {
   PROPOSITION_STATUT, createProposition, fcfa, listDemandesAdmin, listEnseignants, listMissionsAdmin, listPropositionsAdmin, listZones,
   type DemandeAdmin, type Enseignant, type PropositionAdmin, type Zone,
@@ -214,9 +215,7 @@ export default function AdminEnseignants() {
                   <span className="ad-prof-id"><b><Link to={`/admin/enseignants/${e.id}`} className="ad-tlink">{e.user.full_name}</Link>{e.statut_validation === 'valide' && <BadgeCertifie />}</b><small>{e.user.phone ?? e.user.email}</small></span>
                   {e.statut_validation !== 'valide' && <Bd s={ENS_STATUT[e.statut_validation]} />}
                 </div>
-                <div className="ch-tags">
-                  {(e.specialites ?? '').split(/[,;]/).map((x) => x.trim()).filter(Boolean).slice(0, 3).map((x) => <span key={x}>{x}</span>)}
-                </div>
+                <MatieresTags specialites={e.specialites} />
                 <small className="ks-mu ad-loc"><Icon name="pin" size={13} /> {zonesTxt(zones.get(e.id) ?? []) || 'Zones non renseignées'}</small>
                 <div className="ad-prof-meta">
                   <span>{data.data?.charge.get(e.id) ?? 0} mission(s) · {e.nombre_avis > 0 ? `★ ${e.note_sur_5.toFixed(1)}` : 'sans avis'}</span>

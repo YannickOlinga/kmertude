@@ -7,10 +7,10 @@ import { AdresseFields } from '../fields'
 import { EMPTY_ADRESSE, type Adresse } from '../referentiels'
 import { useEnseignant } from './useEnseignant'
 import {
-  DOCS_FACULTATIFS, DOCS_OBLIGATOIRES, DOCUMENT_LABEL, addZone, obligatoiresEnvoyes, slotDocument, deleteDocument, deleteZone, downloadDocument, getCoordonnees, listMesDocuments, listZones,
+  DOCS_FACULTATIFS, DOCS_OBLIGATOIRES, DOCUMENT_LABEL, addZone, dejaRemplace, obligatoiresEnvoyes, slotDocument, deleteDocument, deleteZone, downloadDocument, getCoordonnees, listMesDocuments, listZones,
   saveCoordonnees, uploadDocument, type DocumentEnseignant, type DocumentType,
 } from '../../lib/backend'
-import { ACCEPTED_FILES, fileError } from '../../lib/teacherApplications'
+import { ACCEPTED_FILES, verifierFichier } from '../../lib/teacherApplications'
 import { composerTelephone, localCamerounais, MSG_MOMO, telephoneValide } from '../../lib/telephone'
 import { ChampTelephone } from '../../components/IndicatifPays'
 import { errorMessage, useApi } from '../../lib/useApi'
@@ -191,15 +191,17 @@ function Documents() {
   }
   const upload = async (file: File | undefined) => {
     if (!file) return
-    const fe = fileError(file)
+    const fe = await verifierFichier(file)
+    if (input.current) input.current.value = ''
     if (fe) { setMsg({ error: fe }); return }
     const { type: t, replace, key } = pending.current
     setBusy(key)
     setMsg({})
     try {
       await uploadDocument(t, file)
-      // Remplacement d'un document refusé : l'ancien (non validé) est supprimé
-      if (replace) await deleteDocument(replace.id).catch(() => null)
+      // Remplacement d'un document rejeté : l'ancien reste sur le serveur, c'est ce qui permet à l'équipe de voir
+      // qu'il s'agit d'un remplacement. Il est supprimé quand le nouveau est validé. (« autre » : pas de suivi)
+      if (replace && t === 'autre') await deleteDocument(replace.id).catch(() => null)
       setMsg({ ok: `${DOCUMENT_LABEL[t]} envoyé : il sera vérifié par notre équipe.` })
       await docs.reload()
     } catch (x) {
@@ -229,7 +231,7 @@ function Documents() {
   const total = DOCS_OBLIGATOIRES.length
   // Fichiers déjà rattachés à une pièce obligatoire (affichés dans leur créneau)
   const enCreneau = new Set(DOCS_OBLIGATOIRES.map((sl) => slotDocument(sl, all)?.id).filter(Boolean))
-  const autres = all.filter((d) => !enCreneau.has(d.id))
+  const autres = all.filter((d) => !enCreneau.has(d.id) && !dejaRemplace(d, all))
 
   const actions = (d: DocumentEnseignant, key: string) => (
     <span className="ed-doc-act">

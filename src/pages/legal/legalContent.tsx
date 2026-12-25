@@ -48,7 +48,7 @@ const FR: LegalDoc[] = [
           <dl className="lg-dl">
             <div><dt>Téléphone</dt><dd>{TEL}, du lundi au samedi, de 8 h à 19 h</dd></div>
             <div><dt>Email</dt><dd>{todoFr('adresse de contact')}</dd></div>
-            <div><dt>Clients et enseignants</dt><dd>la messagerie de votre espace, rubrique « Écrire à mon conseiller »</dd></div>
+            <div><dt>Clients et enseignants</dt><dd>par téléphone, bouton « Appeler mon conseiller » de votre espace</dd></div>
           </dl>
         ),
       },
@@ -203,9 +203,9 @@ const FR: LegalDoc[] = [
         h: '8. Engagements de chacun',
         body: (
           <ul>
-            <li>Utiliser la messagerie avec courtoisie, uniquement pour l’organisation et le suivi des cours.</li>
+            <li>Échanger avec courtoisie, uniquement pour l’organisation et le suivi des cours.</li>
             <li>Pour un élève mineur, un adulte responsable est joignable pendant les séances à domicile.</li>
-            <li>Prévenir le plus tôt possible en cas d’empêchement, par la messagerie de la mission.</li>
+            <li>Prévenir le plus tôt possible en cas d’empêchement, par téléphone.</li>
           </ul>
         ),
       },
@@ -460,7 +460,7 @@ const EN: LegalDoc[] = [
           <dl className="lg-dl">
             <div><dt>Phone</dt><dd>{TEL}, Monday to Saturday, 8am to 7pm</dd></div>
             <div><dt>Email</dt><dd>{todoEn('contact address')}</dd></div>
-            <div><dt>Clients and teachers</dt><dd>the messaging in your account, “Write to my advisor”</dd></div>
+            <div><dt>Clients and teachers</dt><dd>by phone, using the “Call my advisor” button in your account</dd></div>
           </dl>
         ),
       },
@@ -614,9 +614,9 @@ const EN: LegalDoc[] = [
         h: '8. Everyone’s commitments',
         body: (
           <ul>
-            <li>Use the messaging courteously, only to organise and follow up the lessons.</li>
+            <li>Communicate courteously, only to organise and follow up the lessons.</li>
             <li>For a minor student, a responsible adult can be reached during home sessions.</li>
-            <li>Give notice as early as possible if something comes up, through the assignment’s messaging.</li>
+            <li>Give notice as early as possible if something comes up, by phone.</li>
           </ul>
         ),
       },

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { CENTRE_DEFAUT, geocoder, type Coord, type Lieu } from '../../lib/geocode'
+import { kmTexte, plusProche, situerOrigines, type Origine, type OrigineSituee } from '../../lib/distance'
 import './ens-carte.css'
 
 // proposition / élève : carte de l'enseignant ; enseignant / famille : carte du réseau (admin)
@@ -53,7 +54,7 @@ function etaler(coords: (Coord | null)[]): (Coord | null)[] {
 }
 
 // Contenu des bulles : construit en DOM (textContent), jamais en HTML brut
-function bulle(p: PointCarte, approx: boolean, aller: (to: string) => void) {
+function bulle(p: PointCarte, approx: boolean, distance: string, aller: (to: string) => void) {
   const el = document.createElement('div')
   el.className = 'ec-pop'
   const tag = document.createElement('span')
@@ -69,13 +70,22 @@ function bulle(p: PointCarte, approx: boolean, aller: (to: string) => void) {
   a.href = p.lien
   a.textContent = LIEN[p.type]
   a.addEventListener('click', (e) => { e.preventDefault(); aller(p.lien) })
-  el.append(tag, b, s, lieu, a)
+  el.append(tag, b, s, lieu)
+  if (distance) {
+    const km = document.createElement('small')
+    km.className = 'ec-pop-km'
+    km.textContent = distance
+    el.append(km)
+  }
+  el.append(a)
   return el
 }
 
+const AUCUNE: Origine[] = []
+const iconeZone = L.divIcon({ className: 'ec-pin-wrap', html: '<span class="ec-pin zone"></span>', iconSize: [22, 22], iconAnchor: [11, 11] })
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
-export default function EnsCarte({ points, label = 'Carte des propositions en attente et des élèves actuels' }: { points: PointCarte[]; label?: string }) {
+export default function EnsCarte({ points, label = 'Carte des propositions en attente et des élèves actuels', origines = AUCUNE }: { points: PointCarte[]; label?: string; origines?: Origine[] }) {
   const navigate = useNavigate()
   const boite = useRef<HTMLDivElement>(null)
   const carte = useRef<L.Map | null>(null)
@@ -85,7 +95,9 @@ export default function EnsCarte({ points, label = 'Carte des propositions en at
   const [aide, setAide] = useState<string | null>(null)
   const bornesRef = useRef<L.LatLngExpression[]>([])
   // Mise à jour en direct : mêmes données → rien ne bouge ; nouveaux points → mis en évidence
-  const sig = useMemo(() => empreinte(points), [points])
+  const sig = useMemo(() => empreinte(points) + JSON.stringify(origines), [points, origines])
+  const originesRef = useRef(origines)
+  originesRef.current = origines
   const pointsRef = useRef(points)
   pointsRef.current = points
   const clesVues = useRef<Set<string> | null>(null)
@@ -167,6 +179,9 @@ export default function EnsCarte({ points, label = 'Carte des propositions en at
     ;(async () => {
       const coords: ((Coord & { precis: boolean }) | null)[] = []
       let manquants = 0
+      // Zones de l'enseignant : point de départ des distances
+      const departs: OrigineSituee[] = points.length ? await situerOrigines(originesRef.current) : []
+      if (!vivant) return
       for (let i = 0; i < points.length; i++) {
         const c = await geocoder(points[i]!.lieu)
         if (!vivant) return
@@ -179,11 +194,19 @@ export default function EnsCarte({ points, label = 'Carte des propositions en at
         g.clearLayers()
         const places = etaler(coords)
         const bornes: L.LatLngExpression[] = []
+        departs.forEach((o) => {
+          L.marker([o.lat, o.lng], { icon: iconeZone, title: `Votre zone : ${o.nom}`, keyboard: false, interactive: false }).addTo(g)
+          bornes.push([o.lat, o.lng])
+        })
         places.forEach((pos, j) => {
           if (!pos) return
           const p = points[j]!
+          const c = coords[j]!
+          const proche = c.precis ? plusProche(c, departs) : null
+          if (proche && proche.km >= 0.3) L.polyline([[proche.origine.lat, proche.origine.lng], [pos.lat, pos.lng]], { className: 'ec-trait', weight: 2, dashArray: '5 6', interactive: false }).addTo(g)
+          const distance = proche ? `À ${kmTexte(proche.km)} de votre zone ${proche.origine.nom} (à vol d’oiseau)` : ''
           const mk = L.marker([pos.lat, pos.lng], { icon: (nouveaux.has(p.cle) ? ICONES_NOUVEAUX : ICONES)[p.type], title: `${TITRE[p.type]} : ${p.titre}`, keyboard: true, riseOnHover: true })
-            .bindPopup(bulle(p, !coords[j]!.precis, navigate), { closeButton: true, maxWidth: 260, cle: p.cle } as L.PopupOptions)
+            .bindPopup(bulle(p, !c.precis, distance, navigate), { closeButton: true, maxWidth: 260, cle: p.cle } as L.PopupOptions)
             .addTo(g)
           // La bulle ouverte avant la mise à jour reste ouverte
           if (i === points.length - 1 && p.cle === cleOuverte) mk.openPopup()

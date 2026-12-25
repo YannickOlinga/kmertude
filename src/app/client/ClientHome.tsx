@@ -1,5 +1,5 @@
 import { useCallback, useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import AppShell from '../AppShell'
 import PageHero from '../PageHero'
 import '../space.css'
@@ -13,13 +13,14 @@ import {
   createAutoBeneficiaire, createBeneficiaire, fcfa, getPresentationEnseignant, reactiverBeneficiaire, getEncours, listBeneficiaires, resolveFamilleId, listCourses, listDemandes, listMissions, updateBeneficiaire,
   type Beneficiaire, type Course, type Mission,
 } from '../../lib/backend'
+import { classeAvecSerie, erreurFicheEleve } from '../../lib/classes'
 import { useSession } from '../../lib/session'
 import { errorMessage, useApi } from '../../lib/useApi'
 
 type Mode = 'list' | 'child' | 'self' | { edit: Beneficiaire }
 const EMPTY = { prenom: '', nom: '', classe_niveau: '', serie: '', etablissement_scolaire: '', besoins_specifiques: '' }
 
-function BenefForm({ mode, onDone, onCancel }: { mode: Mode; onDone: () => void; onCancel: () => void }) {
+function BenefForm({ mode, onDone, onCancel }: { mode: Mode; onDone: (nouveau?: number) => void; onCancel: () => void }) {
   const refs = useReferentiels()
   const editing = typeof mode === 'object' ? mode.edit : null
   const self = mode === 'self' || (editing?.user_id != null)
@@ -34,12 +35,16 @@ function BenefForm({ mode, onDone, onCancel }: { mode: Mode; onDone: () => void;
   const [avatar, setAvatar] = useState<string | null>(editing ? avatarDe(editing) : null)
   const [msg, setMsg] = useState<{ error?: string }>({})
   const [busy, setBusy] = useState(false)
-  const set = (k: keyof typeof EMPTY, v: string) => setF((x) => ({ ...x, [k]: v }))
+  const series = refs?.systeme_educatif.series_secondaire ?? []
+  // Une ancienne valeur hors liste reste visible, pour pouvoir être corrigée
+  const seriesOptions = f.serie && !series.includes(f.serie) ? [...series, f.serie] : series
+  // Changement de classe : la série disparaît si elle n'a plus de sens (ex. passage de Tle à 3e)
+  const set = (k: keyof typeof EMPTY, v: string) => setF((x) => ({ ...x, [k]: v, ...(k === 'classe_niveau' && !classeAvecSerie(v) ? { serie: '' } : {}) }))
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!f.classe_niveau) { setMsg({ error: 'Choisissez le niveau scolaire.' }); return }
-    if (!self && (f.prenom.trim().length < 2 || f.nom.trim().length < 2)) { setMsg({ error: 'Prénom et nom requis.' }); return }
+    const incoherent = erreurFicheEleve(f, { identite: !self || (!identiteCompte && Boolean(f.prenom.trim() || f.nom.trim())), series })
+    if (incoherent) { setMsg({ error: incoherent }); return }
     setBusy(true)
     setMsg({})
     const data = {
@@ -57,7 +62,7 @@ function BenefForm({ mode, onDone, onCancel }: { mode: Mode; onDone: () => void;
           : await createBeneficiaire(data)
       // Copie locale tant que l'API ne renvoie pas le champ (sinon l'API fait foi)
       if (b?.avatar === undefined) memoriserAvatar(b?.id ?? editing!.id, avatar)
-      onDone()
+      onDone(editing ? undefined : b?.id)
     } catch (err) {
       setMsg({ error: errorMessage(err) })
     } finally {
@@ -93,7 +98,7 @@ function BenefForm({ mode, onDone, onCancel }: { mode: Mode; onDone: () => void;
         </>
       )}
       <SelectOther required label="Niveau scolaire" options={[...(refs?.systeme_educatif.toutes_les_classes ?? []), 'Adulte']} value={f.classe_niveau} onChange={(v) => set('classe_niveau', v)} />
-      <SelectOther label="Série (facultatif)" options={refs?.systeme_educatif.series_secondaire ?? []} value={f.serie} onChange={(v) => set('serie', v)} placeholder="Aucune" />
+      {classeAvecSerie(f.classe_niveau) && <SelectOther label="Série (facultatif)" other={false} options={seriesOptions} value={f.serie} onChange={(v) => set('serie', v)} placeholder="Aucune" />}
       <Field label={self ? 'Établissement ou formation (facultatif)' : 'Établissement'}><input value={f.etablissement_scolaire} onChange={(e) => set('etablissement_scolaire', e.target.value)} placeholder={self ? 'Ex. BTS comptabilité, préparation concours' : 'Lycée de Bonamoussadi'} /></Field>
       <Field label={self ? 'Objectifs d’apprentissage' : 'Besoins spécifiques'}><textarea rows={2} value={f.besoins_specifiques} onChange={(e) => set('besoins_specifiques', e.target.value)} placeholder={self ? 'Ex. reprendre l’anglais professionnel' : 'Ex. difficultés en algèbre'} /></Field>
       <Msg error={msg.error} />
@@ -224,7 +229,13 @@ export default function ClientHome() {
   const [retire, setRetire] = useState<Beneficiaire | null>(null)
   const fermerToast = useCallback(() => setRetire(null), [])
 
-  const done = async () => { setMode('list'); await benefs.reload() }
+  // Nouvelle fiche : on enchaîne directement sur la demande de cours pour cet élève
+  const navigate = useNavigate()
+  const done = async (nouveau?: number) => {
+    if (nouveau) { navigate(`/client/demande?beneficiaire=${nouveau}&nouveau=1`); return }
+    setMode('list')
+    await benefs.reload()
+  }
   const list = (benefs.data ?? []).filter((b) => b.is_active)
   const retires = (benefs.data ?? []).filter((b) => !b.is_active)
   const annulerRetrait = async (b: Beneficiaire) => {
