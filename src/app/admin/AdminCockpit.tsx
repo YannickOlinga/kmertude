@@ -211,7 +211,7 @@ export default function AdminCockpit() {
                 </div>
                 <div className="ad-prof-meta">
                   <span>{c.demandesEnCours > 0 ? 'Demande à traiter' : 'Compte sans élève'}</span>
-                  <b>Inscrit le {dateFr(c.user.created_at)}</b>
+                  <b>{`Inscrit le ${dateFr(c.user.created_at)}`}</b>
                 </div>
                 <Link to={`/admin/clients/${c.user.id}`} className="ks-btn p w">Ouvrir la fiche</Link>
               </article>

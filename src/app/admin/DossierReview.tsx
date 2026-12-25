@@ -124,7 +124,7 @@ export default function DossierReview({ ens, onClose, onDone }: { ens: Enseignan
               <span className="ad-doc-ico" aria-hidden="true"><Icon name={d.type_document === 'cni' ? 'idcard' : d.type_document === 'diplome' || d.type_document === 'justificatif_etudes' ? 'cap' : d.type_document === 'casier_judiciaire' ? 'shield' : 'file'} size={18} /></span>
               <span className="ad-doc-txt">
                 <b>{DOCUMENT_LABEL[d.type_document]}{DOCS_OBLIGATOIRES.some((sl) => sl.types.includes(d.type_document)) && <em className="ad-req">Obligatoire</em>}</b><Bd s={DOC[d.statut]} />
-                {remplaces.has(d.id) && <small className="ad-doc-remp"><Icon name="refresh" size={12} /> Remplace un document rejeté{remplaces.get(d.id)!.motif_rejet ? ` (motif : ${remplaces.get(d.id)!.motif_rejet})` : ''}</small>}
+                {remplaces.has(d.id) && <small className="ad-doc-remp"><Icon name="refresh" size={12} /> {`Remplace un document rejeté${remplaces.get(d.id)!.motif_rejet ? ` (motif : ${remplaces.get(d.id)!.motif_rejet})` : ''}`}</small>}
                 {d.statut === 'refuse' && d.motif_rejet && <small className="ks-mu">Motif : {d.motif_rejet}</small>}
               </span>
               <span className="ad-doc-act">

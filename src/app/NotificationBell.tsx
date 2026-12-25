@@ -128,7 +128,7 @@ export default function NotificationBell() {
         aria-label={['Notifications', unread > 0 && `${unread} non lues`, total > 0 && `${total} à traiter`].filter(Boolean).join(' : ')} aria-expanded={open} aria-haspopup="dialog" title="Notifications">
         <Icon name="bell" size={18} />
         {admin && <span className="nb-btn-t">Notifications</span>}
-        {total > 0 && <span className="nb-btn-todo">{total > 99 ? '99+' : total} à traiter</span>}
+        {total > 0 && <span className="nb-btn-todo">{`${total > 99 ? '99+' : total} à traiter`}</span>}
         {unread > 0 && <span className="nb-count">{unread > 99 ? '99+' : unread}</span>}
       </button>
 
